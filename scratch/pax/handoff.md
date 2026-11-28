@@ -15,6 +15,7 @@ Work on one area per session: read this file, [`common.md`](common.md), then tha
 | Attachments: shields, claws, blades | [`attachments/notes.md`](attachments/notes.md) |
 | Secondary weapons (grenade key, jetpack slot) | [`secondary-weapons/notes.md`](secondary-weapons/notes.md) |
 | Repair bot (BARB1E) | [`repair-bot/notes.md`](repair-bot/notes.md) |
+| Engineer collection (backstory, note hunt, recipe unlocks) | [`collection/notes.md`](collection/notes.md) |
 
 Shared: [`concept-spec.md`](concept-spec.md) is the unverified starting draft. `fo4-pax` has only a README and `CLAUDE.md` (`types: [fo4-mod]`). Test plugin for all areas: `test1/build_test1.py`, installed on the Deck as MO2 mod "PAX Test 1" (it holds attachment items and two perk proofs).
 
@@ -69,3 +70,10 @@ State: design notes only (BARB1E, a repair follower). A repair option is wanted,
 Next: test whether a script can read and repair a worn power armor piece's condition.
 
 Open: can it repair in combat, threshold, kit restock rate and cap, bot or perk does the repair, where the wreck goes and what the repair costs, whether Repair shows while not active, player voice lines, which bleep set, whether it repairs while not active, whether the plain Automatron eyebot works as the body.
+
+## Engineer collection
+State (2026-11-28, from phone): design notes only, nothing built or tested; added by a phone session, so the Steam Deck session has not seen it. An independent engineer's scattered notes unlock recipe sets in any order; the first note found grants a master holotape; the advanced manual is an owned holotape at Cambridge Police Station. Details and place ideas: [`collection/notes.md`](collection/notes.md).
+
+Next: owner to decide the open questions there; then a research check in xEdit and the Creation Kit (terminal menu conditions on a holotape, an immovable case, the home location).
+
+Open: all of them are in `collection/notes.md`, "Open questions". The main clash to settle first: its T-51 military and Gunner theme near Quincy versus `common.md`'s T-51 as the Far Harbor and Nuka-World suit.
