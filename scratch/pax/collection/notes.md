@@ -20,6 +20,10 @@ Brainstormed 2026-11-28 on a phone (claude.ai); nothing built or tested. Shared 
 - Each note sits in a **custom-skinned tool case or box**, a recurring visual cue. It must not be movable by an explosion.
 - Notes are placed where they are easy to see. Owner is leaning toward clustering them in similar, findable places such as junkyards and Red Rockets.
 
+## Phasing (owner, 2026-11-28)
+
+- Focus on the **base game area first**. A Nuka-World T-51 set and a Quantum X-01 set come later, in addition. This is not a clash with the suit themes in `common.md`: the base game T-51 (military and Gunner, Quincy) and the Nuka-World T-51 are separate sets. Far Harbor was not mentioned.
+
 ## Mechanics (assistant, unverified)
 
 - Use one **quest stage per note**, checked with `GetStageDone`. Stages are independent flags, not a ladder: setting stage 20 does not set stage 10. Do not use `GetStage` for this, and do not derive a count from stages.
@@ -53,8 +57,6 @@ Candidate sites found online (unverified):
 2. Master holotape: list every note including missing ones, or only those found?
 3. Home: new location (leaning) or a vanilla one? Which spot works for power armor and avoids overlap with the modded start area (check in xEdit)?
 4. Which sets exist and how many notes? X-01: a top tier needing other notes first, or just another theme?
-5. Themes clash: `common.md` says T-51 is the Far Harbor and Nuka-World suit. This hunt puts a military and Gunner T-51 note near Quincy. Which stands?
-6. Cost: the rules in `common.md` want upgrades on top of the game to cost SPECIAL or a perk. Does finding a note replace that cost, add to it, or stand in for "research"?
-7. How far does the hunt reach: base game only, or notes in Far Harbor and Nuka-World too (see `common.md`'s core-plus-add-ons idea)?
-8. Engineer's name, and what "boomer" meant.
-9. To check in the tools: terminal menu conditions on a holotape; whether stage and flag behavior is as above; immovable case under explosion; Brotherhood behavior at Cambridge; whether Big John's and the Red Rocket by the factory are the same; the static spawns and named NPC outfits.
+5. Cost: the rules in `common.md` want upgrades on top of the game to cost SPECIAL or a perk. Does finding a note replace that cost, add to it, or stand in for "research"?
+6. Engineer's name, and what "boomer" meant.
+7. To check in the tools: terminal menu conditions on a holotape; whether stage and flag behavior is as above; immovable case under explosion; Brotherhood behavior at Cambridge; whether Big John's and the Red Rocket by the factory are the same; the static spawns and named NPC outfits.

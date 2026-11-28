@@ -76,4 +76,4 @@ State (2026-11-28, from phone): design notes only, nothing built or tested; adde
 
 Next: owner to decide the open questions there; then a research check in xEdit and the Creation Kit (terminal menu conditions on a holotape, an immovable case, the home location).
 
-Open: all of them are in `collection/notes.md`, "Open questions". The main clash to settle first: its T-51 military and Gunner theme near Quincy versus `common.md`'s T-51 as the Far Harbor and Nuka-World suit.
+Open: all of them are in `collection/notes.md`, "Open questions". Phasing (owner): base game area first; a Nuka-World T-51 and a Quantum X-01 come later, in addition.
