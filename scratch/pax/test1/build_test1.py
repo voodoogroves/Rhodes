@@ -49,6 +49,10 @@ Round 5, crafted power armor piece spike, no scripts:
   "Scrappy Raider Torso" likewise from the Raider torso (320 / 290 / 290 welded; six aluminum and
   eight steel and six plastic); its model goes at Meshes\\PAX\\Armor\\ScrappyTorso.nif.
 
+  "Scrappy Raider Bladed Right Arm" from the Raider right arm, with its own naming copy; its recipe
+  asks for three aluminum, steel and the sacrificial blade from Kremvh's Tooth. Its model goes at
+  Meshes\\PAX\\Armor\\ScrappyBladedArm.nif. No damage boost or on-hit effects yet.
+
   Backup recipes at the chemistry station make a teddy bear, a cooking pot or a hubcap from many
   more components than they scrap into.
 
@@ -297,26 +301,26 @@ def english_strings():
     return out
 
 
-def naming():
+def naming(formid=OWN_NAMING, edid="PAXScrapNaming", swaps=NAME_SWAPS):
     """Our copy of the power armor naming rules, with the Raider words changed."""
     words = english_strings()
     fields = next(fields for _, formid, fields in esp.records(str(GAME), {"INNR"}) if formid == PA_NAMING)
     body, swapped = [], set()
     for tag, data in fields:
         if tag == "EDID":
-            body.append(text("EDID", "PAXScrapNaming"))
+            body.append(text("EDID", edid))
         elif tag == "WNAM":
             word = words.get(struct.unpack("<I", data)[0], b"")
             old = word.decode("cp1252")
-            if old in NAME_SWAPS:
+            if old in swaps:
                 swapped.add(old)
-                word = NAME_SWAPS[old].encode("cp1252")
+                word = swaps[old].encode("cp1252")
             body.append(sub("WNAM", word + b"\0"))
         else:
             body.append(sub(tag, data))
-    if swapped != set(NAME_SWAPS):
+    if swapped != set(swaps):
         raise SystemExit("FAIL: the naming rules do not hold the Raider words")
-    return record("INNR", OWN_NAMING, b"".join(body))
+    return record("INNR", formid, b"".join(body))
 
 
 RIGHT_LEG_MODEL = r"PAX\Armor\ScrappyRightLeg.nif"
@@ -325,6 +329,10 @@ COOKING_POT, HUBCAP = 0x00059ABA, 0x0007E941        # the right leg's junk (it w
 # health, armor, energy as crafted; welded-lining mod; vanilla welding recipe; extra steel
 LIMB = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, LEG_LINING, "co_PA_Raider_Leg_Lining_B", LEG_STEEL)
 TORSO = (220, 270, 290, 0x0018418E, "co_PA_Raider_Torso_Lining_B", 8)   # 320 / 290 / 290 welded
+ARM = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, 0x0018418A, "co_PA_Raider_Arm_Lining_B", LEG_STEEL)
+TOOTH_BLADE = 0x0022576E                    # the loose sacrificial blade mod taken off Kremvh's Tooth
+BLADED_NAMING = 0x0100086D                  # its names read "Scrappy Raider Bladed"
+BLADED_SWAPS = {"Raider Power": "Scrappy Raider Bladed", "Raider Power II": "Scrappy Raider Bladed"}
 LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our model, editor ids, name, junk
     ((OWN_LEG_MOD, OWN_LEG, OWN_LEG_RECIPE), RAIDER_LEFT_LEG, RAIDER_LEG_MOD, SPIKE_LEG_MODEL,
      ("PAXScrapLegModel", "PAXScrapLegLeft", "PAXScrapLegRecipe"), LEG_NAME,
@@ -337,11 +345,14 @@ LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our m
     ((0x01000867, 0x01000868, 0x01000869), 0x00140C57, 0x00137B7C, r"PAX\Armor\ScrappyTorso.nif",
      ("PAXScrapTorsoModel", "PAXScrapTorso", "PAXScrapTorsoRecipe"),
      "Scrappy Raider Torso", ((PLASTIC, 6),), TORSO),
+    ((0x0100086A, 0x0100086B, 0x0100086C), 0x00140C53, 0x00137B7F, r"PAX\Armor\ScrappyBladedArm.nif",
+     ("PAXScrapBladedModel", "PAXScrapBladedArm", "PAXScrapBladedRecipe"),
+     "Scrappy Raider Bladed Right Arm", ((TOOTH_BLADE, 1),), ARM),
 ]
 
 
 def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
-    """A new leg or torso, its model mod and its recipe."""
+    """A new leg, torso or arm, its model mod and its recipe."""
     own_mod, own, own_recipe = ids
     health_, armor_, energy_, lining, weld_recipe, steel = stats
     def vanilla(kind, wanted):
@@ -372,7 +383,7 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
             body.append(sub(tag, b"".join(struct.pack("<II", kind, energy_
                                                       if kind == ENERGY else amount) for kind, amount in pairs)))
         elif tag == "INRD":
-            body.append(u32("INRD", OWN_NAMING))
+            body.append(u32("INRD", BLADED_NAMING if "Bladed" in name else OWN_NAMING))
         elif tag == "OBTE":
             body += [u32("OBTE", 1), sub("OBTS", combination)]
         elif tag != "OBTS":
@@ -433,7 +444,7 @@ def build():
     leg_mods, legs, leg_recipes = map(list, zip(*(crafted_leg(*spec) for spec in LEGS)))
     groups = [("MGEF", claw["MGEF"]), ("ENCH", [drawback] + claw["ENCH"]), ("ARMO", armor + claw["ARMO"] + legs),
               ("ARMA", addons + claw["ARMA"]), ("COBJ", [recipe] + claw["COBJ"] + swap_recipes + leg_recipes + backups()),
-              ("PERK", perks + claw["PERK"]), ("OMOD", swaps + leg_mods), ("INNR", [naming()])]
+              ("PERK", perks + claw["PERK"]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS)])]
     count = sum(len(r) for _, r in groups) + len(groups)        # records and groups
     header = record("TES4", 0, b"".join([
         sub("HEDR", struct.pack("<fiI", 1.0, count, 0x880)), text("CNAM", "PAX test"),

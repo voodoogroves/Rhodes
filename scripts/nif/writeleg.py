@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Write a Scrappy leg or torso: the base game's Raider piece with junk merged in. Standard library.
+"""Write a Scrappy leg, torso or bladed arm: the base game's Raider piece with junk merged in. Standard library.
 
   python3 -I writeleg.py MESHES OUT.nif
 
 MESHES holds what placeharness.py asks for, extracted from "Fallout4 - Meshes.ba2", and from
 "DLCNukaWorld - Main.ba2" actors/dlc04/overbosspowerarmor/overboss_lleg.nif, whose chain-link
-shader the cage copies (the texture it names is the base game's). Step 1: the street sign on the
+shader the cage copies (the texture it names is the base game's). --piece bladed (what
+placeblade.py asks for) writes the right arm: heavy raider armor's bladed plate, one ritual blade,
+two bolts and a turn of chain. Step 1: the street sign on the
 thigh. The vanilla leg's blocks are kept byte for byte and new blocks are added
 after them: for each piece of junk a skinned shape wholly weighted to one leg bone (stored in that
 bone's coordinates, identity skin transform), its skin, bone data, shader, textures and, where the
@@ -31,7 +33,10 @@ SKINNED, STATIC, SKINNED_FLAG, ROOT_MATERIAL, NODE_HEAD = (
     claw["SKINNED_LAYOUT"], claw["STATIC_LAYOUT"], claw["SKINNED_FLAG"], claw["ROOT_MATERIAL"], claw["NODE_HEAD"])
 ARMOR = {"left": "actors/powerarmor/characterassets/mods/pa_raider_lleg.nif",
          "right": "actors/powerarmor/characterassets/mods/pa_raider_rleg.nif",
-         "torso": "actors/powerarmor/characterassets/mods/pa_raider_body.nif"}
+         "torso": "actors/powerarmor/characterassets/mods/pa_raider_body.nif",
+         "bladed": "actors/powerarmor/characterassets/mods/pa_raider_rarm.nif"}
+HEAVY_ARM, HEAVY_SHAPE = "armor/raiderheavy02/heavyarmsr_2", "ArmsHeavy_R_2:0"
+HEAVY_BONE = "RArm_ForeArm3_skin"      # the plate moves as one with this bone's rest position
 FLAMINGO = "setdressing/flamingo/lawnflamingo02static"
 CHAIN_SOURCE = "actors/dlc04/overbosspowerarmor/overboss_lleg.nif"
 CHAIN_SHAPE = "ChainLleg:0"
@@ -43,7 +48,8 @@ SPLITS = {"STREET": 3, "SIGN": 4}                      # times each triangle is 
 # The junk: the harness piece's colour name, and the leg bone it rides on.
 JUNK = {"left": (("STREET", "LLeg_Thigh"), ("BEAR", "LLeg_Calf")),
         "right": (("PAN", "RLeg_Thigh"), ("CAP", "RLeg_Calf")),
-        "torso": (("SIGN", "Chest"), ("FLAMINGO", "Tank_Armor"))}
+        "torso": (("SIGN", "Chest"), ("FLAMINGO", "Tank_Armor")),
+        "bladed": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1"))}
 
 
 def split(positions, raw, tris, times):
@@ -153,7 +159,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("meshes")
     ap.add_argument("out")
-    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso"))
+    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed"))
     args = ap.parse_args()
     meshes = args.meshes
     if os.path.isdir(os.path.join(meshes, "meshes")):
@@ -234,9 +240,31 @@ def main():
                                                           refs[0] or "textures in the model"))
 
 
-    jobs, bird_parts = [], []
+    jobs, bird_parts, mount = [], [], {}
+    if args.leg == "bladed":
+        blade = runpy.run_path(os.path.join(HERE, "placeblade.py"))
+        blade["build"](meshes, mount)
     for colour, bone in JUNK[args.leg]:
-        if colour == "FLAMINGO":
+        if colour in ("PLATE", "TOOTH"):
+            tris, fit_ = mount[colour.lower()]
+            on_arm = lambda p, f=fit_, b=bone: place["to_model"](bones[b], mount["roll"](f(p)))
+            if colour == "TOOTH":
+                path, name = "weapons/machete/sacrificalblade", "SacrificalBlade:0"
+                shape = blade["claws"]["shape_of"](os.path.join(meshes, path + ".nif"), name)
+                jobs.append((colour, bone, path, [dict(shape, tris=tris)], on_arm))
+            else:
+                # The plate is skinned human armor: its stored points go to the human rest pose
+                # through one bone, then onto the power armor arm.
+                shapes = list(Nif(os.path.join(meshes, HEAVY_ARM + ".nif")).shapes())
+                shape = next(q for q in shapes if q["name"] == HEAVY_SHAPE)
+                human = place["skeleton"](os.path.join(meshes, "actors/character/characterassets/skeleton.nif"))
+                rest = place["skin_to_bone"](Nif(os.path.join(meshes, HEAVY_ARM + ".nif")))
+                index = [q["name"] for q in shapes if q["weights"]].index(HEAVY_SHAPE)
+                turn = rest[index][shape["bones"].index(HEAVY_BONE)]
+                posed = lambda v, t=turn, h=human: place["to_model"](h[HEAVY_BONE], place["apply"](t, v))
+                jobs.append((colour, bone, HEAVY_ARM, [dict(shape, tris=tris)],
+                             lambda v, f=on_arm, g=posed: f(g(v))))
+        elif colour == "FLAMINGO":
             mapping = []
             bird_parts = harness["flamingo"](meshes, surface, mapping)
             shape, body, world = mapping[0]
@@ -251,7 +279,7 @@ def main():
         source = Nif(os.path.join(meshes, path + ".nif"))
         for kept_shape in kept_shapes:
             data = shape_data(source, kept_shape["name"])
-            if data["desc"] != STATIC:
+            if data["desc"] not in (STATIC, SKINNED):
                 raise SystemExit("%s: unexpected vertex layout %x" % (kept_shape["name"], data["desc"]))
             used = sorted({i for t in kept_shape["tris"] for i in t})
             index = {old: n for n, old in enumerate(used)}
@@ -310,6 +338,11 @@ def main():
     metal = {}                             # bone -> the mockup's bolts, straps and chain links
     if args.leg == "left":
         metal["LLeg_Thigh"] = [q for c, q in junk_parts if c == harness["BOLT"]]
+    elif args.leg == "bladed":
+        # Generated solids are in the forearm bone's own coordinates before the roll.
+        metal["RArm_ForeArm1"] = [
+            dict(q, verts=[place["to_model"](bones["RArm_ForeArm1"], mount["roll"](v)) for v in q["verts"]])
+            for q in mount["bolts"] + mount["chain"]]
     elif args.leg == "torso":
         metal["Chest"] = [q for c, q in junk_parts if c == harness["BOLT"]]
         metal["Tank_Armor"] = [q for c, q in bird_parts if c == harness["CHAIN"]]
