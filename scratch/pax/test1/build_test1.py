@@ -34,8 +34,9 @@ Round 4, Raider right arm swap spike, no scripts and no new models:
 
 Round 5, crafted power armor piece spike, no scripts:
   "Scrappy Raider Left Leg": a new armor piece copied from the vanilla Raider left leg, crafted with
-  Welded Plate already on it. Its own values are health 110, armor 130 and energy resistance 150,
-  so it comes out at 160 / 150 / 150 (above Raider II, armor just under Overboss). The recipe
+  Welded Plate already on it. Its own values are health 200, armor 50 and energy resistance 25,
+  so it comes out at 250 / 70 / 25 (Raider II protection, two and a half times its health: the set
+  is for durability, not protection; the arms are the same). The recipe
   charges the vanilla welding components, steel and a teddy bear. It has its own copy of the power armor naming
   rules so it reads "Scrappy Raider" (English only, read from the game's string table at build time),
   and one combination that fits our own
@@ -46,8 +47,8 @@ Round 5, crafted power armor piece spike, no scripts:
   "Scrappy Raider Right Leg" is the same from the Raider right leg, its recipe asking for a cooking
   pot and a hubcap; its model goes at Meshes\\PAX\\Armor\\ScrappyRightLeg.nif.
 
-  "Scrappy Raider Torso" likewise from the Raider torso (320 / 290 / 290 welded; six aluminum and
-  eight steel and six plastic); its model goes at Meshes\\PAX\\Armor\\ScrappyTorso.nif.
+  "Scrappy Raider Torso" likewise from the Raider torso (500 / 220 / 100 welded; six aluminum,
+  eight steel, six plastic and a double-barrel shotgun); its model goes at Meshes\\PAX\\Armor\\ScrappyTorso.nif.
 
   "Scrappy Raider Bladed Right Arm" from the Raider right arm, with its own naming copy; its recipe
   asks for three aluminum, steel and the sacrificial blade from Kremvh's Tooth. Its model goes at
@@ -64,6 +65,18 @@ Round 5, crafted power armor piece spike, no scripts:
 
   Backup recipes at the chemistry station make a teddy bear, a cooking pot or a hubcap from many
   more components than they scrap into.
+
+  "Scrappy Raider Helmet" from the Raider helmet (health 200, armor 100, energy 50 as crafted;
+  three aluminum and six steel); its model goes at Meshes\\PAX\\Armor\\ScrappyHelmet.nif.
+
+  The volley's weapon: a copy of the double barrel firing one pellet of 5 damage, fired only by
+  script, once from each of several points. (Its aim model, cone 24 degrees, seems to be ignored
+  by script fire.)
+
+  The Scrappy torso carries an enchantment whose effect runs the script PAX:TorsoVolley while worn.
+
+  The arm recipes also take the junk behind their shoulder fences: an alarm clock and a baseball
+  glove (bladed), a dog bowl and a lunchbox (brick).
 
 Writes PAXTest1.esp (light; master Fallout4.esm) in a zip that MO2 can install. It holds only
 records that point at base game models; the add-perk magic effect's data is copied from
@@ -281,7 +294,7 @@ TEDDY_BEAR = 0x00059B14                             # MISC TeddyBear, the junk t
 # Our model: build it with scripts/nif/writeleg.py and put it at this path under Meshes in the mod.
 SPIKE_LEG_MODEL = r"PAX\Armor\ScrappyLeftLeg.nif"
 OWN_LEG_MOD, OWN_LEG, OWN_LEG_RECIPE = 0x01000860, 0x01000861, 0x01000862
-LEG_HEALTH, LEG_ARMOR, LEG_ENERGY = 110, 130, 150  # as crafted, before the lining
+LEG_HEALTH, LEG_ARMOR, LEG_ENERGY = 200, 50, 25    # as crafted, before the lining
 LEG_NAME = "Scrappy Raider Left Leg"
 PA_NAMING, OWN_NAMING = 0x00188160, 0x01000863     # INNR dn_PowerArmor and our copy of it
 NAME_SWAPS = {"Raider Power": "Scrappy Raider", "Raider Power II": "Scrappy Raider"}
@@ -337,12 +350,19 @@ PLASTIC = 0x0001FAB7                                # component, for the flaming
 COOKING_POT, HUBCAP = 0x00059ABA, 0x0007E941        # the right leg's junk (it wears a frying pan)
 # health, armor, energy as crafted; welded-lining mod; vanilla welding recipe; extra steel
 LIMB = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, LEG_LINING, "co_PA_Raider_Leg_Lining_B", LEG_STEEL)
-TORSO = (220, 270, 290, 0x0018418E, "co_PA_Raider_Torso_Lining_B", 8)   # 320 / 290 / 290 welded
+TORSO = (400, 200, 100, 0x0018418E, "co_PA_Raider_Torso_Lining_B", 8)   # 500 / 220 / 100 welded
 ARM = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, 0x0018418A, "co_PA_Raider_Arm_Lining_B", LEG_STEEL)
+# Every piece: Raider II protection, about two and a half times its health. The helmet welds to
+# 250 / 120 / 50.
+HELM = (200, 100, 50, 0x00184189, "co_PA_Raider_Helmet_Lining_B", 6)
+HEADLAMP = 0x001CFE4B                       # OMOD PA_Raider_Helmet_Headlamp, in the vanilla helmet
 TOOTH_BLADE = 0x0022576E                    # the loose sacrificial blade mod taken off Kremvh's Tooth
 BLADED_NAMING = 0x0100086D                  # its names read "Scrappy Raider Bladed"
 BLADED_SWAPS = {"Raider Power": "Scrappy Raider Bladed", "Raider Power II": "Scrappy Raider Bladed"}
 POWER_FIST = 0x0011B336                     # WEAP PowerFist
+ALARM_CLOCK, BASEBALL_GLOVE = 0x00059B27, 0x00059A77   # MISC, worn behind the bladed arm's shoulder
+DOG_BOWL, LUNCHBOX = 0x00059A7E, 0x001E55E5            # MISC, behind the brick arm's shoulder
+DOUBLE_BARREL = 0x00092217                  # WEAP DoubleBarrelShotgun, for the torso's guns
 BRICK_NAMING = 0x01000893
 BRICK_SWAPS = {"Raider Power": "Scrappy Raider Brick", "Raider Power II": "Scrappy Raider Brick"}
 LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our model, editor ids, name, junk
@@ -353,16 +373,20 @@ LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our m
      ("PAXScrapLegModelRight", "PAXScrapLegRight", "PAXScrapLegRecipeRight"),
      "Scrappy Raider Right Leg", ((COOKING_POT, 1), (HUBCAP, 1)), LIMB),
     # The torso wears a road sign and a lawn flamingo, which are no inventory items: metal for the
-    # sign and plastic for the bird.
+    # sign and plastic for the bird. One shotgun stands for the guns built into it.
     ((0x01000867, 0x01000868, 0x01000869), 0x00140C57, 0x00137B7C, r"PAX\Armor\ScrappyTorso.nif",
      ("PAXScrapTorsoModel", "PAXScrapTorso", "PAXScrapTorsoRecipe"),
-     "Scrappy Raider Torso", ((PLASTIC, 6),), TORSO),
+     "Scrappy Raider Torso", ((PLASTIC, 6), (DOUBLE_BARREL, 1)), TORSO),
     ((0x0100086A, 0x0100086B, 0x0100086C), 0x00140C53, 0x00137B7F, r"PAX\Armor\ScrappyBladedArm.nif",
      ("PAXScrapBladedModel", "PAXScrapBladedArm", "PAXScrapBladedRecipe"),
-     "Scrappy Raider Bladed Right Arm", ((TOOTH_BLADE, 1),), ARM),
+     "Scrappy Raider Bladed Right Arm", ((TOOTH_BLADE, 1), (ALARM_CLOCK, 1), (BASEBALL_GLOVE, 1)), ARM),
     ((0x01000890, 0x01000891, 0x01000892), 0x00140C52, 0x00137B7D, r"PAX\Armor\ScrappyBrickArm.nif",
      ("PAXScrapBrickModel", "PAXScrapBrickArm", "PAXScrapBrickRecipe"),
-     "Scrappy Raider Brick Left Arm", ((POWER_FIST, 1),), ARM),
+     "Scrappy Raider Brick Left Arm", ((POWER_FIST, 1), (DOG_BOWL, 1), (LUNCHBOX, 1)), ARM),
+    # The helmet wears a road sign, no inventory item: the extra steel in HELM pays for it.
+    ((0x010008A0, 0x010008A1, 0x010008A2), 0x00140C54, 0x00137B7B, r"PAX\Armor\ScrappyHelmet.nif",
+     ("PAXScrapHelmetModel", "PAXScrapHelmet", "PAXScrapHelmetRecipe"),
+     "Scrappy Raider Helmet", (), HELM, (HEADLAMP,)),
 ]
 
 
@@ -371,8 +395,8 @@ RECIPE_WARNING = ("Uses up a Raider piece, yours or one in the workshop. Nothing
                   "over. Keep any you value out of both.")
 
 
-def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
-    """A new leg, torso or arm, its model mod and its recipe."""
+def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats, kept_mods=()):
+    """A new leg, torso, arm or helmet, its model mod and its recipe."""
     own_mod, own, own_recipe = ids
     health_, armor_, energy_, lining, weld_recipe, steel = stats
     def vanilla(kind, wanted):
@@ -381,9 +405,10 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
     omod = record("OMOD", own_mod, b"".join([
         text("EDID", edids[0]), text("FULL", "Scrap Leg Frame"), text("DESC", ""),
         text("MODL", model), sub("DATA", mod["DATA"])]))
-    # One default combination: no keywords, three included mods (7 bytes each).
-    combination = (struct.pack("<II", 3, 0) + bytes(4) + struct.pack("<hBBH", -1, 1, 0, 0)
-                   + b"".join(struct.pack("<IBBB", m, 0, 0, 1) for m in (own_mod, lining, LEG_PAINT)))
+    # One default combination: no keywords, the included mods (7 bytes each).
+    included = (own_mod, lining, LEG_PAINT) + kept_mods
+    combination = (struct.pack("<II", len(included), 0) + bytes(4) + struct.pack("<hBBH", -1, 1, 0, 0)
+                   + b"".join(struct.pack("<IBBB", m, 0, 0, 1) for m in included))
     body, seen = [], set()
     for tag, data in vanilla("ARMO", piece):
         seen.add(tag)
@@ -395,6 +420,8 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
                 body.append(u32("EITM", OWN_TOOTH_ENCH))
             if "Brick" in name:                     # harder punches that ignore some armor
                 body.append(u32("EITM", OWN_BRICK_ENCH))
+            if name.endswith("Torso"):              # the guns' script
+                body.append(u32("EITM", OWN_VOLLEY_ENCH))
         elif tag == "DESC":
             body.append(text("DESC", ""))
         elif tag == "DATA":
@@ -528,6 +555,87 @@ def brick_effects():
     return perk_, effect, ench
 
 
+# The torso's blast: our own copy of the double barrel, one weak pellet a shot.
+VOLLEY_GUN, VOLLEY_AIM = 0x010008B2, 0x010008B1    # 8B0 was a short-lived sound record
+DOUBLE_BARREL_AIM = 0x0001F63E              # AMDL DoubleBarrelShotgun_AM, cone 12 degrees
+DAMAGE_AT, VANILLA_DAMAGE, VOLLEY_DAMAGE = 67, 45, 5       # offset of the damage in a weapon's DNAM
+# A script's shot does not spread, so the script fires one pellet from each of several points.
+PELLETS_AT, VANILLA_PELLETS, VOLLEY_PELLETS = 28, 8, 1     # offset of the projectile count in FNAM
+VANILLA_CONE, VOLLEY_CONE = 12.0, 24.0      # the aim model's least and most cone of fire
+
+
+def volley_gun():
+    """A weapon only the volley script fires (fo4-pax PAX:VolleyProof). It has no object
+    templates, mods or naming rules: nothing but the base shot."""
+    def vanilla(kind, wanted):
+        return next(fields for _, formid, fields in esp.records(str(GAME), {kind}) if formid == wanted)
+    aim = []
+    for tag, data in vanilla("AMDL", DOUBLE_BARREL_AIM):
+        if tag == "EDID":
+            data = b"PAXVolleyAim\0"
+        elif tag == "DNAM":
+            if struct.unpack_from("<2f", data) != (VANILLA_CONE, VANILLA_CONE):
+                raise SystemExit("FAIL: the shotgun's aim model is not as expected")
+            data = struct.pack("<2f", VOLLEY_CONE, VOLLEY_CONE) + data[8:]
+        aim.append(sub(tag, data))
+    body = []
+    for tag, data in vanilla("WEAP", DOUBLE_BARREL):
+        if tag in ("APPR", "OBTE", "OBTF", "OBTS", "STOP", "INRD") or \
+                (tag == "FULL" and any(b.startswith(b"FULL") for b in body)):
+            continue
+        if tag == "EDID":
+            data = b"PAXVolleyGun\0"
+        elif tag == "FULL":                 # the master's names are string table numbers
+            data = b"PAX Torso Guns\0"
+        elif tag == "DESC":
+            data = b"\0"
+        elif tag == "DNAM":
+            if struct.unpack_from("<H", data, DAMAGE_AT)[0] != VANILLA_DAMAGE:
+                raise SystemExit("FAIL: the double barrel's damage is not where expected")
+            data = data[:DAMAGE_AT] + struct.pack("<H", VOLLEY_DAMAGE) + data[DAMAGE_AT + 2:]
+        elif tag == "FNAM":
+            if data[PELLETS_AT] != VANILLA_PELLETS:
+                raise SystemExit("FAIL: the pellet count is not where expected")
+            data = data[:PELLETS_AT] + bytes((VOLLEY_PELLETS,)) + data[PELLETS_AT + 1:]
+        elif tag == "WAMD":
+            if struct.unpack("<I", data)[0] != DOUBLE_BARREL_AIM:
+                raise SystemExit("FAIL: the double barrel has another aim model")
+            data = struct.pack("<I", VOLLEY_AIM)
+        body.append(sub(tag, data))
+    return record("AMDL", VOLLEY_AIM, b"".join(aim)), record("WEAP", VOLLEY_GUN, b"".join(body))
+
+
+# The torso guns as a worn effect: a constant enchantment on the Scrappy torso whose magic effect
+# runs our script (fo4-pax PAX:TorsoVolley), the way the Medic Pump torso mod runs its own.
+OWN_VOLLEY_EFFECT, OWN_VOLLEY_ENCH = 0x010008C0, 0x010008C1
+MEDIC_EFFECT, MEDIC_ENCH = 0x001C67F4, 0x0007C716   # PA_MedicPumpEffect, EnchPA_MedicPump
+VOLLEY_SCRIPT = "PAX:TorsoVolley"
+
+
+def attached_script(name):
+    """A VMAD field attaching one script with no properties: version 6, object format 2, one
+    script, its name, status 0, no properties."""
+    return sub("VMAD", struct.pack("<hhHH", 6, 2, 1, len(name)) + name.encode() + struct.pack("<BH", 0, 0))
+
+
+def torso_effects():
+    def vanilla(kind, wanted):
+        return next(fields for _, formid, fields in esp.records(str(GAME), {kind}) if formid == wanted)
+    medic = dict(vanilla("MGEF", MEDIC_EFFECT))
+    if not medic["VMAD"].startswith(struct.pack("<hhH", 6, 2, 1)):
+        raise SystemExit("FAIL: the Medic Pump's script attachment is not laid out as expected")
+    effect = record("MGEF", OWN_VOLLEY_EFFECT, b"".join([
+        text("EDID", "PAXTorsoVolleyEffect"), attached_script(VOLLEY_SCRIPT), text("FULL", "Torso Guns"),
+        sub("DATA", medic["DATA"]), sub("SNDD", b""), sub("DNAM", bytes(4))]))
+    ench = dict(vanilla("ENCH", MEDIC_ENCH))
+    if struct.unpack("<I", ench["EFID"])[0] != MEDIC_EFFECT:
+        raise SystemExit("FAIL: the Medic Pump's enchantment is not as expected")
+    worn = record("ENCH", OWN_VOLLEY_ENCH, b"".join([
+        text("EDID", "PAXTorsoVolleyEnch"), sub("OBND", bytes(12)), text("FULL", "Torso Guns"),
+        sub("ENIT", ench["ENIT"]), u32("EFID", OWN_VOLLEY_EFFECT), sub("EFIT", ench["EFIT"])]))
+    return effect, worn
+
+
 def build():
     armor, addons = [], []
     for n, (edid, name, slot, model, piece) in enumerate(ITEMS):
@@ -549,8 +657,10 @@ def build():
     leg_mods, legs, leg_recipes = map(list, zip(*(crafted_leg(*spec) for spec in LEGS)))
     tooth_spell, tooth_perk, tooth_effect, tooth_ench = tooth_effects()
     brick_perk, brick_effect, brick_ench = brick_effects()
-    groups = [("MGEF", claw["MGEF"] + [tooth_effect, brick_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench, brick_ench]),
-              ("SPEL", [tooth_spell]), ("ARMO", armor + claw["ARMO"] + legs),
+    volley_aim, volley_weapon = volley_gun()
+    torso_effect, torso_ench = torso_effects()
+    groups = [("MGEF", claw["MGEF"] + [tooth_effect, brick_effect, torso_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench, brick_ench, torso_ench]),
+              ("SPEL", [tooth_spell]), ("AMDL", [volley_aim]), ("WEAP", [volley_weapon]), ("ARMO", armor + claw["ARMO"] + legs),
               ("ARMA", addons + claw["ARMA"]), ("COBJ", [recipe] + claw["COBJ"] + swap_recipes + leg_recipes + backups()),
               ("PERK", perks + claw["PERK"] + [tooth_perk, brick_perk]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS),
                                                       naming(BRICK_NAMING, "PAXBrickNaming", BRICK_SWAPS)])]

@@ -8,16 +8,21 @@ MESHES holds what placeharness.py asks for, extracted from "Fallout4 - Meshes.ba
 shader the cage copies (the texture it names is the base game's). --piece bladed (what
 placeblade.py asks for) writes the right arm: heavy raider armor's bladed plate, one ritual blade,
 two bolts and a turn of chain; --piece bladed1st the first-person arm, with a smaller blade and
-lower fins, to sit beside it as <name>_1st.nif. --piece brick writes the left arm from what
+lower fins, to sit beside it as <name>_1st.nif; its blade rides the hand bone, which it reads from
+actors/powerarmor/characterassets/1stpersonpowerarmor.nif. --piece brick writes the left arm from what
 placeram.py mocks up: the brick, rebar, chain and Power Fist cuff with a bolted band;
 --piece brick1st the first-person arm, smaller and without the band. Step 1: the street sign on the
-thigh. The vanilla leg's blocks are kept byte for byte and new blocks are added
+thigh. (A second round of junk from placeextras.py goes on both legs and both arms: it replaces
+the left thigh's street sign, which now straps down the brick arm's cuff.) The vanilla leg's blocks are kept byte for byte and new blocks are added
 after them: for each piece of junk a skinned shape wholly weighted to one leg bone (stored in that
 bone's coordinates, identity skin transform), its skin, bone data, shader, textures and, where the
 source has one, alpha settings. Step 2 adds the teddy bear on the calf; step 3 a ragged
 chain-link cage round the calf and the bear, and bolt heads on the sign. --leg right writes the
 right leg instead: the frying pan on the thigh and the hubcap chained to the calf. --piece torso
-writes the chest: the "Employees Only" sign beaten to the front and the lawn flamingo chained on the back. The output is derived from game files: keep it out of every repo.
+writes the chest: the "Employees Only" sign beaten to the front, the lawn flamingo chained on the back
+and placerack.py's four shotguns with their clamps, struts and side straps (it also needs what that
+script asks for, the handmade shotgun from its Creation Club archive included).
+--piece helmet writes the helmet: the ONE WAY road sign bent over the crown (placehelm.py) and bolted. The output is derived from game files: keep it out of every repo.
 """
 import argparse
 import math
@@ -40,26 +45,35 @@ ARMOR = {"left": "actors/powerarmor/characterassets/mods/pa_raider_lleg.nif",
          "bladed": "actors/powerarmor/characterassets/mods/pa_raider_rarm.nif",
          "bladed1st": "actors/powerarmor/characterassets/mods/pa_raider_rarm_1st.nif",
          "brick": "actors/powerarmor/characterassets/mods/pa_raider_larm.nif",
-         "brick1st": "actors/powerarmor/characterassets/mods/pa_raider_larm_1st.nif"}
+         "brick1st": "actors/powerarmor/characterassets/mods/pa_raider_larm_1st.nif",
+         "helmet": "actors/powerarmor/characterassets/mods/pa_raider_helmet.nif"}
 # The ram's source shapes, by the shape name the mockup's parts carry.
 RAM_SOURCES = {"RebarFist:0": "weapons/powerfist/rebarfist", "DeathclawGauntlet:1": "weapons/powerfist/powerfist"}
 HEAVY_ARM, HEAVY_SHAPE = "armor/raiderheavy02/heavyarmsr_2", "ArmsHeavy_R_2:0"
 HEAVY_BONE = "RArm_ForeArm3_skin"      # the plate moves as one with this bone's rest position
 FLAMINGO = "setdressing/flamingo/lawnflamingo02static"
 CHAIN_SOURCE = "actors/dlc04/overbosspowerarmor/overboss_lleg.nif"
+FIRST_FRAME = "1stpersonpowerarmor.nif"     # beside the third-person skeleton
 CHAIN_SHAPE = "ChainLleg:0"
 DENSITY = 0.0176                       # texture distance per model unit, as on the Overboss leg
 VERTEX_COLOURS = 0x20                  # in the shader's second flag word; our vertices have none
+COLOURED = 0x3b00005430206             # a static layout with a colour on the end of each vertex
+WAIST = 115.0                          # torso guns and straps below this height ride the pelvis
 CAGE_LOW, CAGE_HIGH, CAGE_TORN = 22.0, 39.5, 5.0     # heights, and how far the top is torn down
 COLUMNS, ROWS = 36, 6
-SPLITS = {"STREET": 3, "SIGN": 4}                      # times each triangle is cut in four, so a flat board can bend
+SPLITS = {"STREET": 3, "SIGN": 4, "ROADSIGN": 4, "DEADEND": 4, "STRAP": 3}   # as placeextras.CUTS
+# Pieces whose second round of junk comes from placeextras.py.
+EXTRAS = ("left", "right", "bladed", "brick")                      # times each triangle is cut in four, so a flat board can bend
 # The junk: the harness piece's colour name, and the leg bone it rides on.
-JUNK = {"left": (("STREET", "LLeg_Thigh"), ("BEAR", "LLeg_Calf")),
+JUNK = {"left": (("BEAR", "LLeg_Calf"),),    # the street sign moved to the brick arm
         "right": (("PAN", "RLeg_Thigh"), ("CAP", "RLeg_Calf")),
         "torso": (("SIGN", "Chest"), ("FLAMINGO", "Tank_Armor")),
         "bladed": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
-        "bladed1st": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
-        "brick": (), "brick1st": ()}       # built from the arm mockup's parts, below
+        # In first person the long blade bobs with the forearm while the hand stays fairly still,
+        # so there it rides the hand.
+        "bladed1st": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_Hand")),
+        "brick": (), "brick1st": (),       # built from the arm mockup's parts, below
+        "helmet": (("ROADSIGN", "HEAD"),)}
 
 
 def split(positions, raw, tris, times):
@@ -169,7 +183,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("meshes")
     ap.add_argument("out")
-    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed", "bladed1st", "brick", "brick1st"))
+    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed", "bladed1st", "brick", "brick1st", "helmet"))
     args = ap.parse_args()
     meshes = args.meshes
     if os.path.isdir(os.path.join(meshes, "meshes")):
@@ -205,7 +219,9 @@ def main():
 
     def add(label, bone, vertices, tris, shader_from, shader_at, alpha_at, clear=0):
         """Append one skinned shape on `bone`, with a copy of another model's shader."""
-        node = next(i for i, n in enumerate(names) if n in NODES and leg.av_object(i)[0] == bone)
+        node = own_nodes.get(bone)
+        if node is None:
+            node = next(i for i in range(len(leg.blocks)) if names[i] in NODES and leg.av_object(i)[0] == bone)
         shader = block_of(shader_from, shader_at)
         textures = struct.unpack_from("<i", shader, 40)[0]
         if (textures >= 0 and shader_from.blocks[textures][0] != "BSShaderTextureSet") or \
@@ -250,7 +266,34 @@ def main():
                                                           refs[0] or "textures in the model"))
 
 
-    jobs, bird_parts, mount = [], [], {}
+    jobs, bird_parts, mount, rack_metal = [], [], {}, {}
+    own_nodes, own_frames = {}, {}         # bones the vanilla model does not name, added as nodes
+    for _, bone in JUNK[args.leg]:
+        if bone not in own_nodes and not any(names[i] in NODES and leg.av_object(i)[0] == bone
+                                             for i in range(len(leg.blocks))):
+            # The first-person suit's own skeleton pose: its forearm is shorter than in third person.
+            frame = Nif(os.path.join(pa, FIRST_FRAME))
+            pose = {frame.av_object(i)[0]: frame.av_object(i)[1]
+                    for i, b in enumerate(frame.blocks) if b[0] in NODES}
+            (ta, ra, _), (tb, rb, _) = pose["RArm_ForeArm1"], pose[bone]
+            apart = [tb[k] - ta[k] for k in range(3)]
+            own_frames[bone] = (                  # where the bone sits as the forearm sees it
+                [sum(ra[3 * k + i] * apart[k] for k in range(3)) for i in range(3)],
+                [[sum(ra[3 * k + i] * rb[3 * k + j] for k in range(3)) for j in range(3)] for i in range(3)])
+            own_nodes[bone] = len(blocks)
+            names.append("NiNode")
+            # Name, no extra data, no controller, usual flags, the bone's place, no collision, no
+            # children.
+            blocks.append(struct.pack("<iIiI13fiI", string(bone), 0, -1, 14, *tb, *rb, 1.0, -1, 0))
+            print("%s from the forearm: %s" % (bone, [round(x, 2) for x in own_frames[bone][0]]))
+
+    def stored_at(bone, p):
+        """A suit point in the coordinates the model stores for `bone`."""
+        if bone not in own_frames:
+            return place["to_bone"](bones[bone], p)
+        at, turn = own_frames[bone]
+        local = place["to_bone"](bones["RArm_ForeArm1"], p)
+        return tuple(sum(turn[k][i] * (local[k] - at[k]) for k in range(3)) for i in range(3))
     if args.leg.startswith("bladed"):
         blade = runpy.run_path(os.path.join(HERE, "placeblade.py"))
         mount["first"] = args.leg == "bladed1st"
@@ -258,7 +301,8 @@ def main():
     for colour, bone in JUNK[args.leg]:
         if colour in ("PLATE", "TOOTH"):
             tris, fit_ = mount[colour.lower()]
-            on_arm = lambda p, f=fit_, b=bone: place["to_model"](bones[b], mount["roll"](f(p)))
+            # The mockup's coordinates are the forearm's, whichever bone the part then rides.
+            on_arm = lambda p, f=fit_: place["to_model"](bones["RArm_ForeArm1"], mount["roll"](f(p)))
             if colour == "TOOTH":
                 path, name = "weapons/machete/sacrificalblade", "SacrificalBlade:0"
                 shape = blade["claws"]["shape_of"](os.path.join(meshes, path + ".nif"), name)
@@ -275,6 +319,15 @@ def main():
                 posed = lambda v, t=turn, h=human: place["to_model"](h[HEAVY_BONE], place["apply"](t, v))
                 jobs.append((colour, bone, HEAVY_ARM, [dict(shape, tris=tris)],
                              lambda v, f=on_arm, g=posed: f(g(v))))
+        elif colour == "ROADSIGN":
+            helm = runpy.run_path(os.path.join(HERE, "placehelm.py"))
+            mapping = []
+            fitted = helm["sign"](meshes, helm["shell_of"](meshes, bones), mapping)
+            for number, (shade, (q, _)) in enumerate(fitted):
+                if shade == helm["BOLT"]:
+                    junk_parts.append((harness["BOLT"], q))
+            path = helm["SIGN"]["path"]
+            jobs.append((colour, bone, path, harness["model"](meshes, path), mapping[0]))
         elif colour == "FLAMINGO":
             mapping = []
             bird_parts = harness["flamingo"](meshes, surface, mapping)
@@ -286,10 +339,32 @@ def main():
             junk_parts += harness["fit"](piece, meshes, surface, mapping)
             # The same shapes and triangles the mockup keeps (for the street sign, one board).
             jobs.append((colour, bone, piece[1], harness["model"](meshes, piece[1]), mapping[0]))
-    for colour, bone, path, kept_shapes, to_suit in jobs:
+    guns = []                              # the torso's shotguns, clamps, struts and straps
+    if args.leg == "torso":
+        rack = runpy.run_path(os.path.join(HERE, "placerack.py"))
+        mapping = []
+        placed = rack["build"](meshes, bones, mapping)
+        for shape, tris, fn, height in mapping:
+            guns.append(("GUN " + shape["name"], "Pelvis" if height < WAIST else "Chest", shape["path"],
+                         [dict(shape, tris=tris)], fn))
+        for colour, q in placed:
+            if colour in (rack["BAND"], rack["BOLT"]):
+                low = sum(v[2] for v in q["verts"]) / len(q["verts"]) < WAIST
+                rack_metal.setdefault("Pelvis" if low else "Chest", []).append(q)
+    # The harness sources pass through two node transforms (see below); the guns through one.
+    extras = {"jobs": [], "metal": {}}
+    if args.leg in EXTRAS:
+        extra = runpy.run_path(os.path.join(HERE, "placeextras.py"))
+        extras = extra["build"](meshes, bones)[args.leg]
+        jobs += extras["jobs"]
+    for colour, bone, path, kept_shapes, to_suit, passes in [j + (2,) for j in jobs] + [g + (1,) for g in guns]:
         source = Nif(os.path.join(meshes, path + ".nif"))
         for kept_shape in kept_shapes:
             data = shape_data(source, kept_shape["name"])
+            clear = 0
+            if data["desc"] == COLOURED:       # drop the colours, and tell the shader
+                data = dict(data, desc=STATIC, vertices=[v[:20] for v in data["vertices"]])
+                clear = VERTEX_COLOURS
             if data["desc"] not in (STATIC, SKINNED):
                 raise SystemExit("%s: unexpected vertex layout %x" % (kept_shape["name"], data["desc"]))
             used = sorted({i for t in kept_shape["tris"] for i in t})
@@ -308,7 +383,7 @@ def main():
             def turned(v):
                 # Twice: nifpreview's shapes already carry the node transforms and the harness's
                 # model() applies them again, so the positions have them twice.
-                for r in turns * 2:
+                for r in turns * passes:
                     v = tuple(sum(r[3 * a + b] * v[b] for b in range(3)) for a in range(3))
                 return v
             packed = lambda v: bytes(max(0, min(255, round((x + 1) * 127.5))) for x in v)
@@ -325,7 +400,7 @@ def main():
                                          SPLITS.get(colour, 0))
             data["local"] = (data["local"][0], (1, 0, 0, 0, 1, 0, 0, 0, 1))
             part = {"used": list(range(len(positions))), "source": {"verts": positions},
-                    "fn": lambda v, f=to_suit, b=bone: place["to_bone"](bones[b], f(v))}
+                    "fn": lambda v, f=to_suit, b=bone: stored_at(b, f(v))}
             vertices = carried(part, {"local": data["local"], "vertices": raw}, lambda p: p)
             facing = sum(claw["dot"](claw["cross"](claw["sub"](vertices[b][0], vertices[a][0]),
                                                    claw["sub"](vertices[c][0], vertices[a][0])),
@@ -337,7 +412,7 @@ def main():
             shape_at = next(i for i, b in enumerate(source.blocks)
                             if b[0].endswith("TriShape") and source.av_object(i)[0] == kept_shape["name"])
             alpha_at = struct.unpack_from("<i", source.d, source.av_object(shape_at)[2] + 24)[0]
-            add(colour, bone, vertices, tris, source, data["shader"], alpha_at)
+            add(colour, bone, vertices, tris, source, data["shader"], alpha_at, clear)
 
     def in_bone(bone, p, *directions):
         origin = place["to_bone"](bones[bone], p)
@@ -395,15 +470,19 @@ def main():
     if args.leg.startswith("brick"):
         pass
     elif args.leg == "left":
-        metal["LLeg_Thigh"] = [q for c, q in junk_parts if c == harness["BOLT"]]
+        pass                                   # its bolts and chain come with the extras
     elif args.leg.startswith("bladed"):
         # Generated solids are in the forearm bone's own coordinates before the roll.
         metal["RArm_ForeArm1"] = [
             dict(q, verts=[place["to_model"](bones["RArm_ForeArm1"], mount["roll"](v)) for v in q["verts"]])
             for q in mount["bolts"] + mount["chain"]]
+    elif args.leg == "helmet":
+        metal["HEAD"] = [q for c, q in junk_parts if c == harness["BOLT"]]
     elif args.leg == "torso":
         metal["Chest"] = [q for c, q in junk_parts if c == harness["BOLT"]]
         metal["Tank_Armor"] = [q for c, q in bird_parts if c == harness["CHAIN"]]
+        for bone, solids in rack_metal.items():
+            metal[bone] = metal.get(bone, []) + solids
     else:
         for colour, bone in JUNK["right"]:
             piece = next(p for p in harness["PIECES"] if p[0] == harness[colour])
@@ -411,10 +490,14 @@ def main():
             metal[bone] = [q for c, q in fitted if c in (harness["BOLT"], harness["BAND"])]
             if piece[11] == "chain":
                 own = [p for p in fitted if p[0] == piece[0]]
-                metal[bone] += [q for c, q in harness["wrap"](piece, own, surface) if c == harness["CHAIN"]]
+                over = surface + extras.get("over", [])       # round any extra piece in its way
+                metal[bone] += [q for c, q in harness["wrap"](piece, own, over) if c == harness["CHAIN"]]
+    for bone, solids in extras["metal"].items():
+        metal[bone] = metal.get(bone, []) + solids
     # Bolt heads, straps and chain where the mockup has them, in the leg's own metal.
     leg_data = shape_data(leg, leg.av_object(vanilla_shape)[0])
-    posed = place["posed"](os.path.join(meshes, leg_path), bones)[0]
+    originals = place["posed"](os.path.join(meshes, leg_path), bones)
+    posed = next(q for q in originals if q["name"] == leg.av_object(vanilla_shape)[0])
     leg_shader = struct.unpack_from("<i", leg.d, leg.av_object(vanilla_shape)[2] + 20)[0]
     for bone, solids in metal.items():
         vertices, tris = [], []
@@ -441,7 +524,8 @@ def main():
     count = struct.unpack_from("<I", root, at)[0]
     if len(root) != at + 4 + 4 * count:
         raise SystemExit("the root node is not laid out as expected")
-    children = struct.unpack_from("<%di" % count, root, at + 4) + tuple(a[0] for a in added)
+    children = (struct.unpack_from("<%di" % count, root, at + 4) + tuple(own_nodes.values())
+                + tuple(a[0] for a in added))
     blocks[0] = root[:at] + struct.pack("<I", len(children)) + ints(*children)
 
     (before, after), _ = header_parts(leg.d)
@@ -481,9 +565,9 @@ def main():
     if found != expected:
         raise SystemExit("FAIL: shader names read back wrong: %s" % found)
     shapes = place["posed"](args.out, bones)
-    if len(shapes) != 1 + len(added):
-        raise SystemExit("FAIL: expected %d shapes" % (1 + len(added)))
-    for shape, (_, bone, nv, nt) in zip(shapes[1:], added):
+    if len(shapes) != len(originals) + len(added):
+        raise SystemExit("FAIL: expected %d shapes" % (len(originals) + len(added)))
+    for shape, (_, bone, nv, nt) in zip(shapes[len(originals):], added):
         if shape["bones"] != [bone] or len(shape["tris"]) != nt or len(shape["verts"]) != nv:
             raise SystemExit("FAIL: a junk shape does not read back")
         print("on the skeleton: %s to %s" % ([round(min(v[k] for v in shape["verts"]), 1) for k in range(3)],

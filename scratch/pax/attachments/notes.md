@@ -528,3 +528,132 @@ To decide:
 - Owner: lower armor will make pieces lose condition faster (not checked by us); see how the values play and tune. Arms keep their effects. Open: whether the SPECIAL cost still suits the torso and legs.
 - Change needed: the `LIMB`, `ARM` and `TORSO` figures in `test1/build_test1.py` (values before the Welded Plate bonus of +50 health and +20 armor, torso +100 health); no model changes.
 
+## Compiler and block detection (2026-11-29)
+- Scripts live in `fo4-pax` (branch `feature/papyrus-compile`): `build/compile.sh`, `build/install-mo2.sh` (MO2 mod "PAX Script Spike"), `papyrus/PAX/{Hello,BlockWatch}.psc`.
+- **Passed in game (owner screenshot):** `PAX:BlockWatch` ran and counted **5 blocks in power armor** and 9 outside, reading the animation variable `IsBlocking` every 0.2 s. So our compiled scripts run, and a script can see a block in the suit. Sneak control read 0; not needed, since blocks were counted. Whether the counts match the blocks made is not reported.
+- Next for the volley: fire a blast on a block, with a cooldown and shell use. Not tried: firing from a script, blast direction, how the watching is started and kept running (the spike polls for a fixed time).
+
+## Helmet mockups (offline, 2026-11-29; not yet judged)
+- `scripts/nif/placehelm.py`; pictures `~/Downloads/PAX-claw-previews/raider/helm/helm_{crown,mask}.png`.
+- Source: base game `setdressing\brahminskull\brahminskull.nif` (one shape: cranium, jaw, three horns). One outer horn kept at 1.5 times size, the other cut to a jagged stump, the middle horn and jaw left off; skull at 0.72; two bolts at the brow.
+- **Crown:** skull on top, snout reaching about 13 forward of the helmet and over the upper face. **Mask:** skull hung down the face, covering the front window.
+- Not checked: textures, clipping with the torso and collar guns, head turning, first person, whether the writer can handle this shape.
+
+### Helmet, second round (offline, 2026-11-29; replaces the skull layouts, not yet judged)
+- Owner: lose the skull (the mask looked better, but could not be seen out of); try a sign wrapped over the crown ear to ear, or a hat.
+- `placehelm.py` now draws four toppers: the base game ONE WAY road sign (`setdressing\signage\roadsigns\signroad_onewayr_nopost01.nif`, 0.84 size, bent, slanted 7 degrees, a bolt at each end), hard hat, historic navy hat, traffic cone. All leave the front window clear. The skull code is gone from the script (never committed).
+- Pictures `~/Downloads/PAX-claw-previews/raider/helm/helm_compare.png` and one per topper; `road_signs_to_pick.png` is the road sign texture sheet (Stop, Yield, Wrong Way, Caution, Dead End and others).
+- Faults: the sign's ends stand a little off the helmet sides. Not checked: textures on the model, clipping, head turning, whether the writer can handle these shapes.
+
+### Scrappy helmet (2026-11-29; installed, not yet tested)
+- Owner chose the **ONE WAY sign**.
+- Owner (2026-11-29): the set is changing toward **more ablative armor** (see "Balance idea: durability over protection"); more pieces on other parts of the armor may be added later. **Finish the helmet and shotgun harness first.**
+- "Scrappy Raider Helmet" `xx0008A1` (from `00140C54`), model mod `xx0008A0`, recipe `xx0008A2`: aluminum 3, steel 6, the Raider helmet. Welded with the headlamp kept. First piece on the ablative numbers: 200 / 100 / 50 as crafted (health / armor / energy), expected 250 / 120 / 50 welded (assistant's reading of the proposal; not seen in game). The other five pieces keep their old numbers.
+- `writeleg.py --piece helmet` merges the sign (ends bent in against the sides, lettering facing out and reading from in front) and two bolts onto bone `HEAD`; about 315 KB. Preview `helmet_built.png`. The other seven models rebuild byte for byte; no earlier record changed.
+- Previous plugin kept as `~/Downloads/PAXTest1.esp.before-helmet`.
+- To test: crafting, look in third person (lettering, which way it reads), head turning, clipping with the torso, the view from inside, stats, headlamp, save and reload.
+
+### Shotgun harness: feasibility (2026-11-29)
+- Shotgun shapes read: all but `CombatShotgunBarrelShort:0` (another vertex layout) are layouts the writer takes. `SightBar:0` and `ShotgunTrigger:0` are turned; the writer's turning is written for the harness sources and needs a case for these.
+
+### Durability over protection on the whole set (2026-11-29; replaces the "above Raider II" target)
+- Owner: switch all pieces. `test1/build_test1.py` now builds, welded (health / armor / energy): limbs 250 / 70 / 25, torso 500 / 220 / 100, helmet 250 / 120 / 50. Only those three values changed, on the five older armor records.
+- Built while the game was running and installed after it closed; previous plugin kept as `~/Downloads/PAXTest1.esp.before-ablative`. Not seen in game. To test: stats, whether pieces already crafted take the new values, and how fast they wear.
+- **In game (owner screenshots, 2026-11-29):** pieces crafted earlier show the new values. The bladed right arm reads 70 / 25 / 150 and health 250/250. The **helmet sign "looks good"**; "WAY" is readable on it from in front. Not separately reported: torso, leg and helmet stats, head turning, view from inside, headlamp, save and reload, wear rate.
+
+### Shotgun harness model (2026-11-29; built, not yet tested)
+- `writeleg.py --piece torso` now also merges `placerack.py`'s fifth layout into the Scrappy torso: collar pair (handmade triple, combat shotgun) and rebar on `Chest`, belt pair (handmade double, sawed-off) and rebar on `Pelvis`, clamps, bolts and side straps in the torso's metal. `CombatShotgunBarrelShort:0` has its vertex colours dropped. About 1.18 MB (was about 540 KB). The other seven models rebuild byte for byte; no plugin change.
+- Needs Creation Club `ccFRSFO4001-HandmadeShotgun` (in the Test profile load order).
+- Preview `~/Downloads/PAX-claw-previews/raider/guns/torso_built.png`. In the preview the collar guns pass right by the ends of the helmet sign: watch head turning.
+- Installs when the game closes; previous model kept as `~/Downloads/ScrappyTorso.v2-before-guns.nif`.
+- To test: loads without a crash, textures, arm movement and clipping, belt guns while walking and crouching, first person, save and reload. The recipe does not yet ask for shotguns (not decided).
+
+### Volley rules and first firing spike (owner, 2026-11-29; built, not yet run)
+- **2 to 4 blasts** per block, tied to ammo. The owner is not worried about power creep: it is no legendary weapon, aim will be poor, and shotguns are generally outclassed without per-pellet legendary effects.
+- **The torso recipe requires a shotgun:** Double-Barrel Shotgun `00092217` added to `xx000869` (installs when the game closes; previous plugin `~/Downloads/PAXTest1.esp.before-torso-shotgun`).
+- **Fallback (owner):** if the volley cannot track ammo, the recipe also consumes shells.
+- `fo4-pax` `papyrus/PAX/VolleyProof.psc` (compiled and installed in "PAX Script Spike"): in power armor, on a new block, fires the base double barrel from the player 2 to 4 times with a shell each, about 3 s cooldown; removes a shell itself when `Weapon.Fire` takes none, and reports which did. Unknown: where the blast comes from, whether it hits the wearer, its damage.
+
+### Gun torso and volley, first run (in game, owner, 2026-11-29)
+- The gun torso shows, textured (screenshot). The collar triple barrel runs through the cage wire.
+- `VolleyProof` fired: blasts appear to come from the **right hip** (owner's impression), sound **very muted**; four shots seen in a volley. Final box: 13 volleys, 37 blasts, shells 1000 to 963, **taken by firing 0, by script 37**. So `Weapon.Fire` takes no shells and the script's removal tracks them: **ammo works, no crafting fallback needed.** The box came well after 90 s.
+- Owner: **drop to one shell** (one blast per block; replaces 2 to 4). The shot seems to pick up the set's melee additions (owner's impression, cause unknown). Wants the sound of a double barrel blast.
+
+### Second round (built 2026-11-29; installs when the game closes, not tested)
+- One blast and one shell per block, 3 s cooldown, timed in real seconds. The script plays our `SOUN` `xx0008B0` (descriptor `WPNShotgunDoubleBarrelFirePlayer` `0016D542`), added to `PAXTest1.esp`.
+- Triple barrel rolled 45 degrees counter-clockwise (seen from in front) and moved 1 out: no barrel edge crosses the vanilla torso or helmet ahead of the breech in an offline check (a 90 degree roll did cross).
+- Backups: `~/Downloads/PAXTest1.esp.before-volley-sound`, `~/Downloads/ScrappyTorso.v3-before-roll.nif`.
+- Later: lower damage and spread through our own weapon record, firing without a console command, origin.
+- In game (owner screenshot, 2026-11-29): the rolled triple barrel "looks good". The volley's second round is not yet reported.
+- In game (owner screenshot, 2026-11-29): 9 blasts, shells 994 to 985, so **one blast and one shell per block works**. **Sound: MISSING.** Cause: a Papyrus `Sound` is the sound descriptor (`SNDR`) itself, not a `SOUN` marker (offline CK wiki, "Sound Script"; vanilla script properties checked point at `SNDR`). The script now takes `0016D542` directly; `xx0008B0` is removed from the plugin. Awaiting test.
+- In game (owner screenshot, 2026-11-29): **Sound: found**; 7 blasts, shells 1000 to 993. How it sounds is not yet reported.
+
+- Owner (2026-11-29): the blast sounds like a double barrel, "it was good". Melee mods carrying into the shot is normal Fallout 4 behaviour (owner recalls grenades doing the same) and accepted. Wants a **wider, looser spread** so fewer pellets hit one target.
+
+### Volley gun: own weapon record (installed 2026-11-29, not tested)
+- `PAXTest1.esp`: weapon `xx0008B2` "PAX Torso Guns", a copy of the double barrel without templates or naming rules, damage 22 (stock 45), aim model `xx0008B1` with cone of fire 24 degrees (stock 12).
+- `PAX:VolleyProof.Run <seconds> <0 our gun | 1 stock>` for comparison.
+- Previous plugin kept as `~/Downloads/PAXTest1.esp.before-volley-gun`.
+- To test: does it fire and sound as before, is the spread visibly wider (**unknown whether `Weapon.Fire` uses the aim model**), is damage about half.
+
+### Volley spread from firing points (built 2026-11-29; installs when the game closes, not tested)
+- **In game (owner screenshot): the torso gun's shots do not spread**, three tight marks on a wall; the aim model seems to be ignored by script fire (stock comparison and box not yet reported).
+- Owner: collateral damage is fine; wants **about a 45 degree arc**; range may be cut a lot if needed.
+- The script now fires one pellet from each of several invisible `XMarker` points ahead of the chest: `cgf "PAX:VolleyProof.Run" <seconds> <pellets> <arc>`, one pellet in each slice of the arc, 6 degrees up or down. The torso gun fires one pellet of 5 damage (8 pellets = 40). Range unchanged.
+- Unknown: whether `Weapon.Fire` works from a marker and follows its angle, whether kills and bonuses count for the player, whether it hurts the wearer.
+- **First spread run (in game, owner screenshot, 2026-11-29):** 6 blasts, 48 firing points, shells 1000 to 994 (8 pellets, 45 degrees). The spread "may be a little wide"; it is **not a volley but a chain lasting several seconds**. XP, damage to the wearer and visuals not reported.
+- Cause (offline CK wiki): `PlaceAtMe`, `MoveTo`, `SetAngle`, `Fire` and random numbers wait for a game frame (inferred for those not marked either way), and the script did them one pellet at a time. Fix, installs when the game closes: points made once at the start; each pellet runs on its own thread (`Utility.CallGlobalFunctionNoWait`). Suggested arc now 35. Not tested.
+- **In game (owner, 2026-11-29): the volley goes off as one blast.** The owner is "not sure" kills give XP; the final box was missed.
+- If shots from the markers are not credited to the player: first measure with `player.getav experience`. Options: also fire one pellet from the player; or a spell cast from each marker with `Spell.RemoteCast(source, blame actor, target)`, which names who is to blame (offline CK wiki, untested).
+- **XP test (in game, owner screenshots, 2026-11-29): no XP.** Experience 101985.68 before and after a ghoul spawn and a run (15 blasts, 120 pellets, shells 1000 to 985); the owner reports no XP (how the ghoul died not stated). So shots from the markers are not credited to the player.
+- Try (installs when the game closes, not tested): one extra pellet fired by the player with each blast. Unproven: whether damage from that one pellet is enough for XP.
+- **With the player-fired pellet (in game, owner screenshot, 2026-11-29): experience unchanged** (101985.68). **Control:** a feral ghoul killed by punching raised it to 102001.41 (about 16). The owner is "pretty sure" the ghouls died in the volley runs and is checking again.
+
+### Volley without a console command, step 1: attachment proof (installed 2026-11-29, not tested)
+- Volley results to date, in game: one blast and one shell per block, double barrel sound, a fan of pellets at 35 degrees (owner has not judged the width), XP for a kill with the extra player pellet (ghoul, 101985.68 to 102001.41, as a punch kill).
+- Prior art (records and vanilla scripts read): the Medic Pump and Stealth Boy torso mods run scripted effects while worn; `PowerArmorFXScript` places a marker, sets off an explosion and credits the wearer with a spell.
+- `PAXTest1.esp`: magic effect `xx0008C0` (Medic Pump's data, our `VMAD` naming `PAX:TorsoVolley`, no properties), enchantment `xx0008C1`, on the Scrappy torso's `EITM`. The script only reports "PAX torso guns: on / off" for the player. Previous plugin `~/Downloads/PAXTest1.esp.before-torso-script`.
+- To test: message on wearing and on leaving the suit or removing the torso; a torso crafted earlier; save and reload.
+- **Attachment proof passed in game (owner screenshot, 2026-11-29):** "on / off" follows wearing; the owner reports all checks work, and unequipping and equipping in the Pip-Boy switches it.
+
+### Volley without a console command, step 2 (built 2026-11-29; installs when the game closes, not tested)
+- `fo4-pax` `PAX:TorsoVolley` now holds the volley: 8 fan pellets at 35 degrees plus the player's, one shell, 3 s cooldown by timer, looked for every 0.1 s while the torso is worn; points made when the effect starts and deleted when it ends. `VolleyProof.psc` is removed (in git history).
+- To test: block fires once without a command; nothing when unequipped; no shells message; save and reload; exit and re-entry; frame rate; XP.
+- **Automatic volley in game (owner, 2026-11-29): "looks good"**; the no-shells message shows; fires only with the torso equipped, as expected. Save and reload, XP in this form, frame rate and the 35 degree width not separately reported.
+- Owner: **remove the 3 second delay** ("tuned it too much back"; the spread is detriment enough). Done: one volley for each new block. Installs when the game closes.
+
+### Bladed arm, first person: blade on the hand (built 2026-11-29; installs when the game closes, not tested)
+- Owner: the blade still bounces a lot in first person while the hand hardly moves.
+- `writeleg.py --piece bladed1st` now binds the Tooth to `RArm_Hand` (a node added to the model), using the pose in `1stpersonpowerarmor.nif`, where the hand sits 18.46 from the forearm bone (26.96 in the third-person skeleton). Plate and bolts stay on the forearm. At rest the blade is where it was (largest gap 0.02); third person unchanged.
+- Risk to watch: the blade turning with the wrist, apart from the plate. Previous model `~/Downloads/ScrappyBladedArm_1st.forearm-blade.nif`.
+- **Both pass in game (owner, 2026-11-29):** the first-person blade "looks good"; rapid blocks fire, paced by the blocking itself. "Good job." **The helmet and the shotgun harness are done.** Pellet damage stays at 5 (the owner did not ask for more).
+- Not reported in game: save and reload with the torso script, frame rate, the 35 degree width, crafting the new torso recipe, helmet headlamp.
+
+## Second round of junk (owner, 2026-11-29; mockup, not yet judged)
+- Owner: a few items on the upper arms **between the chain-link and the plate**, two on one side and one on the other (alarm clock, dog food bowl, baseball glove); a **pot lid** on the back of one calf and something different on the other; **move the "First St" street sign to help hold down the Power Fist**. Asked what else to add. (Assistant reading: the shoulder fences, and the sign strapped over the left forearm's cuff.)
+- `scripts/nif/placeextras.py` (draws the fence as lines): alarm clock and glove behind the right shoulder fence, dog bowl behind the left (gaps 6 to 8 units), pot lid on the right calf, toaster with a strap on the left calf, street sign bent over the cuff. Pictures `~/Downloads/PAX-claw-previews/raider/extras/`.
+- Items: AlarmClock `00059B27`, DogBowl `00059A7E`, BaseballGlove `00059A77` (inventory items, possible ingredients; cost not decided).
+- Faults: the toaster strap stands off the leg; the left thigh is left bare. Not checked: textures, movement, clipping, whether the writer takes these shapes.
+
+### Second round of junk, revision (owner, 2026-11-29; mockup, not yet judged)
+- Owner: a **lunchbox** behind an arm cage if it fits; loves the **"Dead End" sign**; things **can slide down and sit off right angles**. (The owner also enjoys watching the mockups come together.)
+- `placeextras.py`: the lunchbox (`LunchBoxKids01` `001E55E5`) joins the dog bowl behind the left fence; all four shoulder items slid down and rolled 21 to 38 degrees, and in the preview all sit under the fences. `signroad_deadend_nopost01` beaten to the left thigh, tilted, two bolts. The toaster is now chained on. The script takes about 8 minutes.
+- Fault: the Dead End sign creases sharply across the middle where it follows the thigh. Not checked: textures, movement, clipping, whether the writer takes these shapes.
+
+### Second round of junk, built (installed 2026-11-29, not tested)
+- Owner: "let's build it and see". All four limb models rebuilt from `placeextras.build()` (used by both the preview and `writeleg.py`): bladed arm (clock, glove on `R_Pauldron`), brick arm (bowl, lunchbox on `L_Pauldron`; street sign on `LArm_ForeArm1`), left leg (Dead End on the thigh, chained toaster on the calf; the street sign is gone), right leg (pot lid on the calf). The other four models rebuild byte for byte.
+- Recipes (assistant's proposal, applied on that go-ahead): bladed arm also takes AlarmClock `00059B27` and BaseballGlove `00059A77`; brick arm DogBowl `00059A7E` and LunchBoxKids01 `001E55E5`. No backup recipes for these yet. Only the two recipes changed.
+- Differences from the approved mockup: the calf pot lid and toaster are no longer beaten to the leg (that was a colour-number bug, which also cut them into very many triangles); the thigh sign is bowed instead of creased and stands off more. The first-person brick arm has no sign.
+- Build trouble: a bad edit made the builder call itself; parallel builds used all memory and the Deck's low-memory guard stopped them. Fixed; each model builds in about 25 s. Run builds one at a time with `ulimit -v`.
+- Backups: `~/Downloads/PAX-before-second-junk/`.
+
+- **In game (owner screenshots, 2026-11-29):** the clock looks small and touches neither grating nor base (scale it up, a pillow below it); the Dead End sign is well off the leg (put it on the knee or upper thigh); tip the toaster and move it off the teddy bear's level; the First St sign is good but could wrap tighter.
+- **Fit pass (built 2026-11-29, not tested):** clock 12.5 (was 8), resting against the fence on a pillow (`setdressing\mattress\pillowstatic01`, looks only); Dead End wrapped onto the upper thigh (`placeextras.wrapping`); toaster raised and tipped; street sign wraps the forearm closer. Bladed arm, left leg and brick arm models changed; right leg byte for byte the same. Previous models `~/Downloads/PAX-before-fit-pass/`.
+- **In game (owner screenshots, 2026-11-29):** the clock is a little big; the hubcap's chain goes through the pot lid; the glove was hard to notice and should take the plate's shape; the pillow was meant to sit **under in the gravity sense**, further down the shoulder, with the clock possibly fine in size once it is out from behind.
+- **Shoulder pass (built 2026-11-29, not tested):** clock 11, lying on the plate; pillow smaller and below it; glove moulded to a dish fitted to the plate and flattened to 0.75, on the front half of the cage; the right calf's chain now goes round the pot lid. Bladed arm and right leg models changed. Previous models `~/Downloads/PAX-before-shoulder-pass/`.
+- **In game (owner screenshots, 2026-11-29):** the glove's turn is good but it faces out and should face in; the pillow looks very small (put it further down under the cage and size it up); the dog bowl clips outside the cage (slide it down).
+- **Pillow pass (built 2026-11-29; installs when the game closes, not tested):** glove turned half round (face reversed); pillow 14 (was 10.5), moulded to the plate below the clock; dog bowl lower and moulded to the plate. Bladed and brick arm models changed. Previous models `~/Downloads/PAX-before-pillow-pass/`.
+- **In game (owner screenshots, 2026-11-29):** the glove is oriented well, move it up inside the cage; slide the dog bowl to the right inside the cage; bring the pot lid's bottom out a little.
+- **Nudge pass (built 2026-11-29, not tested):** glove about 3 higher; dog bowl moved toward the back and outward (assistant's reading of "right"); pot lid tipped bottom out and standing about 1 further off. Bladed arm, brick arm and right leg models changed. Previous models `~/Downloads/PAX-before-nudge-pass/`.
+- Owner (2026-11-29): the dog bowl could be a bit bigger; "that's the only thing I'd consider changing right now" (the rest of the second round of junk reads as accepted). Bowl upsized from 12 to 14.5; brick arm model rebuilt; installs when the game closes. Previous model `~/Downloads/ScrappyBrickArm.before-bigger-bowl.nif`.
+- **Second round of junk passed in game (owner, 2026-11-29): "looks fantastic"**, bigger dog bowl included. Not separately reported: crafting with the new arm ingredients, movement clipping, save and reload.

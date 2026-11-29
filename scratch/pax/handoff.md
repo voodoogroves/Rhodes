@@ -1,15 +1,21 @@
 # Handoff: pax
-Updated: 2026-11-28, from Steam Deck (VS Code)
+Updated: 2026-11-29, from Steam Deck (VS Code)
 
 **Any other device (phone, iPad):** branch from `dev` and open the PR into `dev`.
 
 ## Next session
-Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider set, current", then "Helmet and shotguns". Two threads, which can run in separate sessions:
+Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider set, current", then the sections from "Helmet and shotguns" on.
 
-1. **Compiler:** get one trivial Papyrus script compiling on the Deck and running in game. The Creation Kit is already installed (see "Shared").
-2. **Mockups:** brahmin skull and one horn on the helmet; the shotguns built into the torso.
+**The helmet and shotgun harness are done** (owner, in game 2026-11-29); the owner wanted them finished before adding ablative pieces to other parts of the armor. The volley is the torso's own script (`fo4-pax` `PAX:TorsoVolley`).
 
-**Future: Raider balance, durability over protection** (owner idea, 2026-11-28; saved for later, not built). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Proposed numbers in the notes, "Balance idea: durability over protection". The owner notes lower armor will make pieces wear faster; tune the values in play.
+**The second round of junk passes in game** (owner, 2026-11-29: "looks fantastic").
+
+Open after that:
+1. Backup recipes for the shoulder junk (clock, glove, dog bowl, lunchbox), like the ones for the leg junk.
+2. Checks not yet reported: save and reload with the torso script, frame rate, the volley's 35 degree width, crafting the torso and the new arm recipes, helmet headlamp, wear rate, movement with the new junk.
+3. Packaging: one MO2 mod (plugin, models and scripts are split over "PAX Test 1" and "PAX Script Spike"), a real plugin name, the crafting warning on a holotape or the download page, the SPECIAL cost.
+
+**Raider balance, durability over protection** (owner idea, 2026-11-28; adopted for all six pieces 2026-11-29; new values show in game, wear not yet judged). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Numbers in the notes, "Durability over protection on the whole set". The owner notes lower armor will make pieces wear faster; tune the values in play.
 
 Work on one area per session: read this file, [`common.md`](common.md), then that area's notes. Rewrite only that area's parts here. A final packaging session brings the areas together.
 
@@ -32,9 +38,8 @@ Shared: [`concept-spec.md`](concept-spec.md) is the unverified starting draft. `
 
 ## Attachments
 State:
-- **Raider:** five crafted "Scrappy" pieces (torso, two legs, bladed right arm, brick left arm) pass in game (2026-11-28), with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
-- **Block volley (owner):** shotguns built into the torso fire 2 to 4 low-damage blasts when the wearer blocks, ideally using shotgun shells; the jetpack slot stays free. Assistant recommendation: script route (cooldown, ammo); untested, first unknown is whether a script sees a block in power armor. Power armor blocks only with fists or melee drawn (not checked in game).
-- **Helmet (owner):** brahmin skull and one horn. Not started.
+- **Raider:** six crafted "Scrappy" pieces (torso with four shotguns, two legs, bladed right arm, brick left arm, helmet with the ONE WAY sign) show in game, with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
+- **Block volley:** blocking with the torso worn fires one fan of pellets and uses one shell, with no delay beyond the block itself; kills give XP (in game, 2026-11-29). Its script is in MO2 mod "PAX Script Spike", which must be ticked too.
 - Superseded for Raider: the station arm-swap (not offered at the station), the twin-blade claw, the back shotgun rack.
 - Keep Addictol unticked: saves crashed with it on (Alexandria `fo4-testing`).
 - Left arm shield (now a T-45 option): shows and "blocking looks great" on the T-60 (in game). Position accepted for now.
