@@ -490,7 +490,8 @@ def main():
             metal[bone] = [q for c, q in fitted if c in (harness["BOLT"], harness["BAND"])]
             if piece[11] == "chain":
                 own = [p for p in fitted if p[0] == piece[0]]
-                metal[bone] += [q for c, q in harness["wrap"](piece, own, surface) if c == harness["CHAIN"]]
+                over = surface + extras.get("over", [])       # round any extra piece in its way
+                metal[bone] += [q for c, q in harness["wrap"](piece, own, over) if c == harness["CHAIN"]]
     for bone, solids in extras["metal"].items():
         metal[bone] = metal.get(bone, []) + solids
     # Bolt heads, straps and chain where the mockup has them, in the leg's own metal.

@@ -6,13 +6,13 @@ Updated: 2026-11-29, from Steam Deck (VS Code)
 ## Next session
 Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider set, current", then the sections from "Helmet and shotguns" on.
 
-**The helmet and shotgun harness are done** (owner, in game 2026-11-29); the owner wanted them finished before adding ablative pieces to other parts of the armor. The volley is the torso's own script (`fo4-pax` `PAX:TorsoVolley`, PR #3).
+**The helmet and shotgun harness are done** (owner, in game 2026-11-29); the owner wanted them finished before adding ablative pieces to other parts of the armor. The volley is the torso's own script (`fo4-pax` `PAX:TorsoVolley`).
 
-Next (owner, 2026-11-29): the second round of junk is built and installed, awaiting the in-game look (notes, "Second round of junk, built").
+**The second round of junk passes in game** (owner, 2026-11-29: "looks fantastic").
 
 Open after that:
-1. More junk pieces elsewhere on the armor (the next step above).
-2. Checks not yet reported: save and reload with the torso script, frame rate, the volley's 35 degree width, crafting the torso recipe, helmet headlamp, wear rate.
+1. Backup recipes for the shoulder junk (clock, glove, dog bowl, lunchbox), like the ones for the leg junk.
+2. Checks not yet reported: save and reload with the torso script, frame rate, the volley's 35 degree width, crafting the torso and the new arm recipes, helmet headlamp, wear rate, movement with the new junk.
 3. Packaging: one MO2 mod (plugin, models and scripts are split over "PAX Test 1" and "PAX Script Spike"), a real plugin name, the crafting warning on a holotape or the download page, the SPECIAL cost.
 
 **Raider balance, durability over protection** (owner idea, 2026-11-28; adopted for all six pieces 2026-11-29; new values show in game, wear not yet judged). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Numbers in the notes, "Durability over protection on the whole set". The owner notes lower armor will make pieces wear faster; tune the values in play.

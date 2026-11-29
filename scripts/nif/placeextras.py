@@ -37,19 +37,22 @@ FENCE_PART, PLATE_PART = 4, 0       # which loose part of each arm is the wire f
 # the roomiest, 1 the next roomiest well away from it, 2 the roomiest low enough to be seen through
 # the side of the fence), how far it has slid down from there, and how crooked it sits (degrees).
 SHOULDER = (
-    ("rarm", "setdressing/alarmclock/alarmclock", (0, -1, 0), (0, 0, 1), 12.5, 0, 4.0, 24.0),
-    ("rarm", "props/baseballglove", (1, 0, 0), (0, 0, 1), 9.5, 1, 5.0, -38.0),
-    ("larm", "props/dogbowl", (0, 0, 1), (0, 1, 0), 12.0, 2, 3.0, -21.0),
+    ("rarm", "setdressing/alarmclock/alarmclock", (0, -1, 0), (0, 0, 1), 11.0, 0, 4.0, 24.0),
+    ("rarm", "props/baseballglove", (-1, 0, 0), (0, 0, 1), 9.5, 1, 5.0, -38.0),
+    ("larm", "props/dogbowl", (0, 0, 1), (0, 1, 0), 14.5, 2, 3.0, -21.0),
     ("larm", "setdressing/lunchboxkids/lunchboxkids01", (0, -1, 0), (0, 0, 1), 8.5, 0, 7.5, 31.0),
 )
-# The alarm clock rests against the fence on a pillow that lies on the plate, a little lower:
-# model, its facing and up axes, size, how far lower, how crooked; and how thick each is in depth.
-PILLOW = ("setdressing/mattress/pillowstatic01", (0, 0, 1), (0, 1, 0), 15.0, 2.0, 62.0)
-CLOCK_DEEP, PILLOW_DEEP = 4.4, 2.8
+# The alarm clock lies on the plate. A pillow sits further down the shoulder, under the fence: model,
+# its facing and up axes, size, the spot it lies at, and how crooked; then how deep the clock is.
+PILLOW = ("setdressing/mattress/pillowstatic01", (0, 0, 1), (0, 1, 0), 14.0, (33.5, -5.0, 135.0), 74.0)
+CLOCK_DEEP, PILLOW_FLAT = 3.9, 0.8
+# Shoulder items bent to the plate: how much each flattens, and the spot it lies at.
+MOULDED = {"baseballglove": (0.75, (31.0, 1.5, 141.5)),
+           "dogbowl": (1.0, (-36.0, -3.0, 133.5))}
 # On the calves, as placeharness.PIECES entries: slid out backwards from inside each leg.
 CALVES = (
     (NEW, "setdressing/playerhouse/playerhouse_potssaucelarge01lid", (0, 0, 1), (0, 1, 0),
-     (15.0, -4.0, 31.0), (0.25, -0.97, 0.0), (0.0, 0.0, 1.0), 15.0, 0.8, ((0.0, 0.0),), (), None),
+     (15.0, -4.0, 31.0), (0.25, -0.93, 0.27), (0.0, 0.0, 1.0), 15.0, -0.1, ((0.0, 0.0),), (), None),
     (NEW, "props/prewar_toaster", (1, 0, 0), (0, 0, 1),
      (-15.0, -4.0, 39.0), (-0.2, -0.98, 0.0), (0.42, 0.0, 1.0), 15.0, 1.5, (), (), "chain"),   # high and tipped
 )
@@ -94,6 +97,53 @@ def gaps(shape):
     return first, max(apart), max(s for s in spots if s[1][2] < LOW_SPOT)
 
 
+def basis(out, crooked):
+    """Right and up for something facing `out`, rolled `crooked` degrees from upright."""
+    u = unit(tuple((0.0, 0.0, 1.0)[k] - out[k] * out[2] for k in range(3)))
+    r = cross(u, out)
+    c, s = math.cos(math.radians(crooked)), math.sin(math.radians(crooked))
+    return tuple(r[k] * c + u[k] * s for k in range(3)), tuple(u[k] * c - r[k] * s for k in range(3))
+
+
+def solve(rows, wanted):
+    """Least squares: the weights that best make each row's sum equal its wanted value."""
+    n = len(rows[0])
+    table = [[sum(q[i] * q[j] for q in rows) for j in range(n)] + [sum(q[i] * w for q, w in zip(rows, wanted))]
+             for i in range(n)]
+    for i in range(n):
+        best = max(range(i, n), key=lambda k: abs(table[k][i]))
+        table[i], table[best] = table[best], table[i]
+        for k in range(n):
+            if k != i:
+                f = table[k][i] / table[i][i]
+                table[k] = [a - f * b for a, b in zip(table[k], table[i])]
+    return [table[i][n] / table[i][i] for i in range(n)]
+
+
+def moulded(shape, shapes, world, centre, out, crooked, size, squash):
+    """`world` bent so the item's back lies along the plate under it, flattened by `squash`."""
+    r, u = basis(out, crooked)
+    local = lambda p: tuple(dot(sub(p, centre), axis) for axis in (r, u, out))
+    plate = [local(p) for p in samples(shape, nifpreview["loose_parts"](shape)[PLATE_PART], 6)]
+    plate = [p for p in plate if math.hypot(p[0], p[1]) < size * 0.7 and -9.0 < p[2] < 4.0]
+    terms = lambda x, y: (1.0, x, y, x * x, x * y, y * y)      # a smooth dish fitted to the plate
+    weights = solve([terms(x, y) for x, y, _ in plate], [z for _, _, z in plate])
+    span = [(min(p[k] for p in plate), max(p[k] for p in plate)) for k in (0, 1, 2)]
+
+    def high(x, y):                       # never carried past the plate that was measured
+        x, y = max(span[0][0], min(span[0][1], x)), max(span[1][0], min(span[1][1], y))
+        return max(span[2][0], min(span[2][1], sum(w * t for w, t in zip(weights, terms(x, y)))))
+    misses = sorted(z - high(x, y) for x, y, z in plate)
+    above = misses[int((len(misses) - 1) * 0.9)]              # clear of all but the sharpest bumps
+    back = min(local(world(v))[2] for q in shapes for v in q["verts"])
+
+    def bent(v):
+        x, y, z = local(world(v))
+        h = high(x, y) + above + (z - back) * squash
+        return tuple(centre[k] + r[k] * x + u[k] * y + out[k] * h for k in range(3))
+    return bent
+
+
 def stand(meshes, path, face, up, size, centre, out, crooked=0.0):
     """A model sized to `size` across, its face turned `out` at `centre`, rolled `crooked` degrees
     from upright."""
@@ -104,10 +154,7 @@ def stand(meshes, path, face, up, size, centre, out, crooked=0.0):
     middle = [(a + b) / 2 for a, b in zip(low, high)]
     scale = size / max(high[k] - low[k] for k in range(3))
     across = cross(up, face)
-    u = unit(tuple((0.0, 0.0, 1.0)[k] - out[k] * out[2] for k in range(3)))
-    r = cross(u, out)
-    c, s = math.cos(math.radians(crooked)), math.sin(math.radians(crooked))
-    r, u = (tuple(r[k] * c + u[k] * s for k in range(3)), tuple(u[k] * c - r[k] * s for k in range(3)))
+    r, u = basis(out, crooked)
 
     def world(v):
         d = sub(v, middle)
@@ -281,17 +328,35 @@ def build(meshes, bones):
         centre, way = settle(arms[arm], spots[arm][which][1], drop)
         shapes, world = stand(meshes, path, face, up, size, centre, way, crooked)
         piece, bone = ("bladed", "R_Pauldron") if arm == "rarm" else ("brick", "L_Pauldron")
-        if path.endswith("alarmclock"):
-            groups = nifpreview["loose_parts"](arms[arm])
-            fence = min(samples(arms[arm], groups[FENCE_PART], 3), key=lambda p: math.dist(p, centre))
+        name = os.path.basename(path)
+        groups = nifpreview["loose_parts"](arms[arm])
+
+        def gap_at(spot):                       # the fence there, the plate under it, and the way out
+            fence = min(samples(arms[arm], groups[FENCE_PART], 3), key=lambda p: math.dist(p, spot))
             plate = min(samples(arms[arm], groups[PLATE_PART]), key=lambda p: math.dist(p, fence))
-            way = unit(sub(fence, plate))
-            touching = tuple(fence[k] - way[k] * CLOCK_DEEP * 0.75 for k in range(3))
-            shapes, world = stand(meshes, path, face, up, size, touching, way, crooked)
-            soft, soft_face, soft_up, soft_size, lower, soft_roll = PILLOW
-            resting = tuple(plate[k] + way[k] * PILLOW_DEEP * 0.4 - (lower if k == 2 else 0) for k in range(3))
+            return plate, unit(sub(fence, plate))
+        if name in MOULDED:
+            squash, spot = MOULDED[name]
+            plate, way = gap_at(spot)
+            lying = tuple(plate[k] + way[k] * 1.5 for k in range(3))
+            shapes, world = stand(meshes, path, face, up, size, lying, way, crooked)
+            world = moulded(arms[arm], shapes, world, lying, way, crooked, size, squash)
+            reach = [world(v) for q in shapes for v in q["verts"]]
+            print(name, "spans %s to %s" % ([round(min(v[k] for v in reach)) for k in range(3)],
+                                           [round(max(v[k] for v in reach)) for k in range(3)]))
+        if name == "alarmclock":
+            plate, way = gap_at(centre)
+            lying = tuple(plate[k] + way[k] * (CLOCK_DEEP * 0.5 + 0.3) for k in range(3))
+            shapes, world = stand(meshes, path, face, up, size, lying, way, crooked)
+            soft, soft_face, soft_up, soft_size, spot, soft_roll = PILLOW
+            plate, way = gap_at(spot)
+            resting = tuple(plate[k] + way[k] * 1.2 for k in range(3))
             soft_shapes, soft_world = stand(meshes, soft, soft_face, soft_up, soft_size, resting, way, soft_roll)
+            soft_world = moulded(arms[arm], soft_shapes, soft_world, resting, way, soft_roll, soft_size, PILLOW_FLAT)
             out[piece]["jobs"].append(("PILLOW", bone, soft, soft_shapes, soft_world))
+            reach = [soft_world(v) for q in soft_shapes for v in q["verts"]]
+            print("pillow spans %s to %s" % ([round(min(v[k] for v in reach)) for k in range(3)],
+                                             [round(max(v[k] for v in reach)) for k in range(3)]))
         out[piece]["jobs"].append((os.path.basename(path).upper(), bone, path, shapes, world))
     leg_surface = harness["build"](meshes, bones)[0]
     surface = [p for _, (q, tris) in leg_surface for p in samples(q, tris, 3) if p[2] < 90]
@@ -304,6 +369,8 @@ def build(meshes, bones):
             solids += [q for c, q in harness["wrap"](entry, own, surface) if c == harness["CHAIN"]]
         name = os.path.basename(entry[1]).upper()
         out[piece]["jobs"].append((name, bone, entry[1], model(meshes, entry[1]), mapping[0]))
+        for _, q in (p for p in fitted if p[0] == entry[0]):
+            out[piece].setdefault("over", []).extend(samples(q, q["tris"], 5))
         if solids:
             out[piece]["metal"][bone] = out[piece]["metal"].get(bone, []) + solids
     shapes, world, bolts = thigh_sign(meshes, bones)
