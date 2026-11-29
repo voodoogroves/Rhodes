@@ -69,6 +69,10 @@ Round 5, crafted power armor piece spike, no scripts:
   "Scrappy Raider Helmet" from the Raider helmet (health 200, armor 100, energy 50 as crafted;
   three aluminum and six steel); its model goes at Meshes\\PAX\\Armor\\ScrappyHelmet.nif.
 
+  The volley's weapon: a copy of the double barrel firing one pellet of 5 damage, fired only by
+  script, once from each of several points. (Its aim model, cone 24 degrees, seems to be ignored
+  by script fire.)
+
 Writes PAXTest1.esp (light; master Fallout4.esm) in a zip that MO2 can install. It holds only
 records that point at base game models; the add-perk magic effect's data is copied from
 Fallout4.esm at build time. The zip is build output: do not commit it.
@@ -542,6 +546,56 @@ def brick_effects():
     return perk_, effect, ench
 
 
+# The torso's blast: our own copy of the double barrel, one weak pellet a shot.
+VOLLEY_GUN, VOLLEY_AIM = 0x010008B2, 0x010008B1    # 8B0 was a short-lived sound record
+DOUBLE_BARREL_AIM = 0x0001F63E              # AMDL DoubleBarrelShotgun_AM, cone 12 degrees
+DAMAGE_AT, VANILLA_DAMAGE, VOLLEY_DAMAGE = 67, 45, 5       # offset of the damage in a weapon's DNAM
+# A script's shot does not spread, so the script fires one pellet from each of several points.
+PELLETS_AT, VANILLA_PELLETS, VOLLEY_PELLETS = 28, 8, 1     # offset of the projectile count in FNAM
+VANILLA_CONE, VOLLEY_CONE = 12.0, 24.0      # the aim model's least and most cone of fire
+
+
+def volley_gun():
+    """A weapon only the volley script fires (fo4-pax PAX:VolleyProof). It has no object
+    templates, mods or naming rules: nothing but the base shot."""
+    def vanilla(kind, wanted):
+        return next(fields for _, formid, fields in esp.records(str(GAME), {kind}) if formid == wanted)
+    aim = []
+    for tag, data in vanilla("AMDL", DOUBLE_BARREL_AIM):
+        if tag == "EDID":
+            data = b"PAXVolleyAim\0"
+        elif tag == "DNAM":
+            if struct.unpack_from("<2f", data) != (VANILLA_CONE, VANILLA_CONE):
+                raise SystemExit("FAIL: the shotgun's aim model is not as expected")
+            data = struct.pack("<2f", VOLLEY_CONE, VOLLEY_CONE) + data[8:]
+        aim.append(sub(tag, data))
+    body = []
+    for tag, data in vanilla("WEAP", DOUBLE_BARREL):
+        if tag in ("APPR", "OBTE", "OBTF", "OBTS", "STOP", "INRD") or \
+                (tag == "FULL" and any(b.startswith(b"FULL") for b in body)):
+            continue
+        if tag == "EDID":
+            data = b"PAXVolleyGun\0"
+        elif tag == "FULL":                 # the master's names are string table numbers
+            data = b"PAX Torso Guns\0"
+        elif tag == "DESC":
+            data = b"\0"
+        elif tag == "DNAM":
+            if struct.unpack_from("<H", data, DAMAGE_AT)[0] != VANILLA_DAMAGE:
+                raise SystemExit("FAIL: the double barrel's damage is not where expected")
+            data = data[:DAMAGE_AT] + struct.pack("<H", VOLLEY_DAMAGE) + data[DAMAGE_AT + 2:]
+        elif tag == "FNAM":
+            if data[PELLETS_AT] != VANILLA_PELLETS:
+                raise SystemExit("FAIL: the pellet count is not where expected")
+            data = data[:PELLETS_AT] + bytes((VOLLEY_PELLETS,)) + data[PELLETS_AT + 1:]
+        elif tag == "WAMD":
+            if struct.unpack("<I", data)[0] != DOUBLE_BARREL_AIM:
+                raise SystemExit("FAIL: the double barrel has another aim model")
+            data = struct.pack("<I", VOLLEY_AIM)
+        body.append(sub(tag, data))
+    return record("AMDL", VOLLEY_AIM, b"".join(aim)), record("WEAP", VOLLEY_GUN, b"".join(body))
+
+
 def build():
     armor, addons = [], []
     for n, (edid, name, slot, model, piece) in enumerate(ITEMS):
@@ -563,8 +617,9 @@ def build():
     leg_mods, legs, leg_recipes = map(list, zip(*(crafted_leg(*spec) for spec in LEGS)))
     tooth_spell, tooth_perk, tooth_effect, tooth_ench = tooth_effects()
     brick_perk, brick_effect, brick_ench = brick_effects()
+    volley_aim, volley_weapon = volley_gun()
     groups = [("MGEF", claw["MGEF"] + [tooth_effect, brick_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench, brick_ench]),
-              ("SPEL", [tooth_spell]), ("ARMO", armor + claw["ARMO"] + legs),
+              ("SPEL", [tooth_spell]), ("AMDL", [volley_aim]), ("WEAP", [volley_weapon]), ("ARMO", armor + claw["ARMO"] + legs),
               ("ARMA", addons + claw["ARMA"]), ("COBJ", [recipe] + claw["COBJ"] + swap_recipes + leg_recipes + backups()),
               ("PERK", perks + claw["PERK"] + [tooth_perk, brick_perk]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS),
                                                       naming(BRICK_NAMING, "PAXBrickNaming", BRICK_SWAPS)])]

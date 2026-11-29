@@ -589,3 +589,22 @@ To decide:
 - In game (owner screenshot, 2026-11-29): **Sound: found**; 7 blasts, shells 1000 to 993. How it sounds is not yet reported.
 
 - Owner (2026-11-29): the blast sounds like a double barrel, "it was good". Melee mods carrying into the shot is normal Fallout 4 behaviour (owner recalls grenades doing the same) and accepted. Wants a **wider, looser spread** so fewer pellets hit one target.
+
+### Volley gun: own weapon record (installed 2026-11-29, not tested)
+- `PAXTest1.esp`: weapon `xx0008B2` "PAX Torso Guns", a copy of the double barrel without templates or naming rules, damage 22 (stock 45), aim model `xx0008B1` with cone of fire 24 degrees (stock 12).
+- `PAX:VolleyProof.Run <seconds> <0 our gun | 1 stock>` for comparison.
+- Previous plugin kept as `~/Downloads/PAXTest1.esp.before-volley-gun`.
+- To test: does it fire and sound as before, is the spread visibly wider (**unknown whether `Weapon.Fire` uses the aim model**), is damage about half.
+
+### Volley spread from firing points (built 2026-11-29; installs when the game closes, not tested)
+- **In game (owner screenshot): the torso gun's shots do not spread**, three tight marks on a wall; the aim model seems to be ignored by script fire (stock comparison and box not yet reported).
+- Owner: collateral damage is fine; wants **about a 45 degree arc**; range may be cut a lot if needed.
+- The script now fires one pellet from each of several invisible `XMarker` points ahead of the chest: `cgf "PAX:VolleyProof.Run" <seconds> <pellets> <arc>`, one pellet in each slice of the arc, 6 degrees up or down. The torso gun fires one pellet of 5 damage (8 pellets = 40). Range unchanged.
+- Unknown: whether `Weapon.Fire` works from a marker and follows its angle, whether kills and bonuses count for the player, whether it hurts the wearer.
+- **First spread run (in game, owner screenshot, 2026-11-29):** 6 blasts, 48 firing points, shells 1000 to 994 (8 pellets, 45 degrees). The spread "may be a little wide"; it is **not a volley but a chain lasting several seconds**. XP, damage to the wearer and visuals not reported.
+- Cause (offline CK wiki): `PlaceAtMe`, `MoveTo`, `SetAngle`, `Fire` and random numbers wait for a game frame (inferred for those not marked either way), and the script did them one pellet at a time. Fix, installs when the game closes: points made once at the start; each pellet runs on its own thread (`Utility.CallGlobalFunctionNoWait`). Suggested arc now 35. Not tested.
+- **In game (owner, 2026-11-29): the volley goes off as one blast.** The owner is "not sure" kills give XP; the final box was missed.
+- If shots from the markers are not credited to the player: first measure with `player.getav experience`. Options: also fire one pellet from the player; or a spell cast from each marker with `Spell.RemoteCast(source, blame actor, target)`, which names who is to blame (offline CK wiki, untested).
+- **XP test (in game, owner screenshots, 2026-11-29): no XP.** Experience 101985.68 before and after a ghoul spawn and a run (15 blasts, 120 pellets, shells 1000 to 985); the owner reports no XP (how the ghoul died not stated). So shots from the markers are not credited to the player.
+- Try (installs when the game closes, not tested): one extra pellet fired by the player with each blast. Unproven: whether damage from that one pellet is enough for XP.
+- **With the player-fired pellet (in game, owner screenshot, 2026-11-29): experience unchanged** (101985.68). **Control:** a feral ghoul killed by punching raised it to 102001.41 (about 16). The owner is "pretty sure" the ghouls died in the volley runs and is checking again.

@@ -10,7 +10,7 @@ Order (owner, 2026-11-29): **finish the helmet and shotgun harness** before addi
 
 1. **Helmet:** done in look (owner, in game 2026-11-29); save, headlamp and head turning not reported.
 2. **Shotgun harness model:** done in look (owner, in game 2026-11-29, after the triple barrel roll).
-3. **Block volley script:** compiling and block detection in power armor pass in game (2026-11-29). `PAX:VolleyProof` fires on block and tracks shells (in game, 2026-11-29); one blast per shell with the blast sound found (in game); next: own weapon record for damage and spread, then running without a console command (notes, "Second round"). The scripts are on `fo4-pax` PR #3.
+3. **Block volley script:** compiling and block detection in power armor pass in game (2026-11-29). `PAX:VolleyProof` fires on block and tracks shells (in game, 2026-11-29); one blast per shell with the blast sound found (in game); script shots do not spread, so a 45 degree spread from firing points awaits a test (notes, "Volley spread from firing points"); then running without a console command. The scripts are on `fo4-pax` PR #3.
 
 **Raider balance, durability over protection** (owner idea, 2026-11-28; adopted for all six pieces 2026-11-29; new values show in game, wear not yet judged). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Numbers in the notes, "Durability over protection on the whole set". The owner notes lower armor will make pieces wear faster; tune the values in play.
 
