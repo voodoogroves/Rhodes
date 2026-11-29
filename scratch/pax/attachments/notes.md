@@ -647,3 +647,5 @@ To decide:
 - Build trouble: a bad edit made the builder call itself; parallel builds used all memory and the Deck's low-memory guard stopped them. Fixed; each model builds in about 25 s. Run builds one at a time with `ulimit -v`.
 - Backups: `~/Downloads/PAX-before-second-junk/`.
 
+- **In game (owner screenshots, 2026-11-29):** the clock looks small and touches neither grating nor base (scale it up, a pillow below it); the Dead End sign is well off the leg (put it on the knee or upper thigh); tip the toaster and move it off the teddy bear's level; the First St sign is good but could wrap tighter.
+- **Fit pass (built 2026-11-29, not tested):** clock 12.5 (was 8), resting against the fence on a pillow (`setdressing\mattress\pillowstatic01`, looks only); Dead End wrapped onto the upper thigh (`placeextras.wrapping`); toaster raised and tipped; street sign wraps the forearm closer. Bladed arm, left leg and brick arm models changed; right leg byte for byte the same. Previous models `~/Downloads/PAX-before-fit-pass/`.

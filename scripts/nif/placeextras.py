@@ -37,24 +37,27 @@ FENCE_PART, PLATE_PART = 4, 0       # which loose part of each arm is the wire f
 # the roomiest, 1 the next roomiest well away from it, 2 the roomiest low enough to be seen through
 # the side of the fence), how far it has slid down from there, and how crooked it sits (degrees).
 SHOULDER = (
-    ("rarm", "setdressing/alarmclock/alarmclock", (0, -1, 0), (0, 0, 1), 8.0, 0, 4.0, 24.0),
+    ("rarm", "setdressing/alarmclock/alarmclock", (0, -1, 0), (0, 0, 1), 12.5, 0, 4.0, 24.0),
     ("rarm", "props/baseballglove", (1, 0, 0), (0, 0, 1), 9.5, 1, 5.0, -38.0),
     ("larm", "props/dogbowl", (0, 0, 1), (0, 1, 0), 12.0, 2, 3.0, -21.0),
     ("larm", "setdressing/lunchboxkids/lunchboxkids01", (0, -1, 0), (0, 0, 1), 8.5, 0, 7.5, 31.0),
 )
+# The alarm clock rests against the fence on a pillow that lies on the plate, a little lower:
+# model, its facing and up axes, size, how far lower, how crooked; and how thick each is in depth.
+PILLOW = ("setdressing/mattress/pillowstatic01", (0, 0, 1), (0, 1, 0), 15.0, 2.0, 62.0)
+CLOCK_DEEP, PILLOW_DEEP = 4.4, 2.8
 # On the calves, as placeharness.PIECES entries: slid out backwards from inside each leg.
 CALVES = (
     (NEW, "setdressing/playerhouse/playerhouse_potssaucelarge01lid", (0, 0, 1), (0, 1, 0),
      (15.0, -4.0, 31.0), (0.25, -0.97, 0.0), (0.0, 0.0, 1.0), 15.0, 0.8, ((0.0, 0.0),), (), None),
     (NEW, "props/prewar_toaster", (1, 0, 0), (0, 0, 1),
-     (-15.0, -4.0, 29.0), (-0.2, -0.98, 0.0), (0.0, 0.0, 1.0), 16.0, 1.5, (), (), "chain"),
+     (-15.0, -4.0, 39.0), (-0.2, -0.98, 0.0), (0.42, 0.0, 1.0), 15.0, 1.5, (), (), "chain"),   # high and tipped
 )
-BOW = 0.028                # how sharply the thigh sign curves back at its sides
 CUTS = {"DEADEND": 4, "STRAP": 3}      # times each triangle of a bent sheet is cut in four
-# On the left thigh, where the street sign was: a road sign bowed gently round the leg.
-THIGH = (NEW, "setdressing/signage/roadsigns/signroad_deadend_nopost01", (0, 0, 1), (0, 1, 0),
-         (-13.0, -2.0, 65.0), (-0.3, 0.95, 0.0), (0.38, 0.0, 1.0), 20.0, -0.3,
-         ((0.0, 0.72), (0.0, -0.72)), (), None)
+# On the left upper thigh: a road sign wrapped onto the leg. Model, size across, the height of its
+# middle, the way it faces (degrees from straight ahead toward the wearer's left), and how crooked.
+THIGH = ("setdressing/signage/roadsigns/signroad_deadend_nopost01", 19.0, 75.0, 22.0, 20.0)
+CUTS = {"DEADEND": 4, "STRAP": 3}      # times each triangle of a bent sheet is cut in four
 SIGN_AT, SIGN_SIZE = 12.0, 34.0       # along the left forearm (the cuff's place), and length
 LOW_SPOT = 141.0                      # height under which a shoulder item shows from the side
 
@@ -113,6 +116,83 @@ def stand(meshes, path, face, up, size, centre, out, crooked=0.0):
     return shapes, world
 
 
+def wrapping(points, gap, window=3):
+    """A smooth way round a limb. `points` are (across, out) from its axis. Returns a function of
+    the distance round from straight out (positive toward across): the angle there, and how far
+    from the axis a sheet lies, `gap` clear of what is under it."""
+    step = math.radians(4)
+    reach = {}
+    for a, o in points:
+        k = round(math.atan2(a, o) / step)
+        reach[k] = max(reach.get(k, 0.0), math.hypot(a, o))
+
+    def radius(angle):
+        def widest(at):                         # the farthest point within `window` steps either side
+            near = [reach[k] for k in range(round(at / step) - window, round(at / step) + window + 1)
+                    if k in reach]
+            return max(near) if near else None
+        found = [w for w in (widest(angle + n * step) for n in range(-window, window + 1)) if w is not None]
+        if not found:                           # nothing that way: as far out as the nearest side
+            found = [reach[min(reach, key=lambda k: abs(k - angle / step))]]
+        return sum(found) / len(found) + gap
+
+    def at(distance):
+        angle, left, way = 0.0, abs(distance), 1.0 if distance >= 0 else -1.0
+        while left > 0:
+            move = min(left, 0.5)
+            angle += way * move / radius(angle)
+            left -= move
+        return angle, radius(angle)
+    return at
+
+
+def thigh_sign(meshes, bones):
+    """The road sign wrapped onto the upper left thigh: shapes, placing, and its two bolts."""
+    path, size, height, facing, crooked = THIGH
+    pa = os.path.join(meshes, "actors/powerarmor/characterassets/mods/pa_raider_lleg.nif")
+    near = []
+    for q in place["posed"](pa, bones):
+        near += [p for p in samples(q, q["tris"], 5) if abs(p[2] - height) < size * 0.6]
+    low, high = [min(p[k] for p in near) for k in (0, 1)], [max(p[k] for p in near) for k in (0, 1)]
+    axis = ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2)
+    heading = math.radians(facing)              # from +Y toward the wearer's left (-X)
+
+    def turned(p):                              # (across, out) as seen from the facing direction
+        dx, dy = p[0] - axis[0], p[1] - axis[1]
+        return (-dx * math.cos(heading) - dy * math.sin(heading),
+                -dx * math.sin(heading) + dy * math.cos(heading))
+    # One way round for each height band, so the sheet follows the leg's taper.
+    bands = {}
+    for z in range(int(height - size), int(height + size) + 1, 3):
+        pts = [turned(p) for p in near if abs(p[2] - z) < 3.0]
+        if pts:
+            bands[z] = wrapping(pts, 0.5)
+    shapes = model(meshes, path)
+    used = [v for q in shapes for v in q["verts"]]
+    middle = [(min(v[k] for v in used) + max(v[k] for v in used)) / 2 for k in range(3)]
+    scale = size / max(max(v[k] for v in used) - min(v[k] for v in used) for k in (0, 1))
+    c, n = math.cos(math.radians(crooked)), math.sin(math.radians(crooked))
+
+    def world(v):
+        x, y = (v[0] - middle[0]) * scale, (v[1] - middle[1]) * scale
+        x, y = x * c - y * n, x * n + y * c
+        z = height + y
+        low_z, high_z = max([k for k in bands if k <= z] or [min(bands)]), min([k for k in bands if k >= z] or [max(bands)])
+        t = (z - low_z) / (high_z - low_z) if high_z > low_z else 0.0
+        (a0, r0), (a1, r1) = bands[low_z](x), bands[high_z](x)
+        angle, r = a0 + (a1 - a0) * t, r0 + (r1 - r0) * t + (v[2] - middle[2]) * scale
+        across, out = r * math.sin(angle), r * math.cos(angle)
+        return (axis[0] - across * math.cos(heading) - out * math.sin(heading),
+                axis[1] - across * math.sin(heading) + out * math.cos(heading), z)
+    bolts = []
+    reach = max(v[1] for v in used) - middle[1]
+    for end in (-0.72, 0.72):
+        at = (middle[0], middle[1] + reach * end, middle[2])
+        spot, higher = world(at), world((at[0], at[1], at[2] + 1.0 / scale))
+        bolts.append(harness["prism"](spot, unit(sub(higher, spot)), 1.0, 0.9))
+    return shapes, world, bolts
+
+
 def settle(shape, centre, drop):
     """The spot `drop` lower than `centre`, back in the gap there: (middle, way out)."""
     groups = nifpreview["loose_parts"](shape)
@@ -153,28 +233,13 @@ def strap_sign(meshes, bones):
     width = (max(v[2] for v in used) - min(v[2] for v in used)) * scale
     slab = [(p[1], -p[2]) for p in near    # the ram rides the -Z side
              if abs(p[0] - SIGN_AT) < width / 2 + 0.5]
-    line = helm["outline"](slab)
-    lengths = [math.dist(a, b) for a, b in zip(line, line[1:])]
-    top = max(range(len(line)), key=lambda i: (line[i][1], -abs(line[i][0])))
-    centre = sum(lengths[:top]) - line[top][0]
+    way = wrapping(slab, 0.0, window=1)
 
-    def on_line(s):
-        for (a, b), n in zip(zip(line, line[1:]), lengths):
-            if s <= n:
-                break
-            s -= n
-        d = ((b[0] - a[0]) / n, (b[1] - a[1]) / n) if n else (1.0, 0.0)
-        return (a[0] + d[0] * s, a[1] + d[1] * s), (-d[1], d[0])
-
-    def world(v):                       # forearm coordinates
+    def world(v):                       # forearm coordinates; the ram rides the -Z side
         across, along = (v[0] - middle[0]) * scale, (v[2] - middle[2]) * scale
-        s = centre + across
-        (px, pz), _ = on_line(s)
-        nx = sum(on_line(s + o)[1][0] for o in (-1.5, 0.0, 1.5))
-        nz = sum(on_line(s + o)[1][1] for o in (-1.5, 0.0, 1.5))
-        n = math.hypot(nx, nz) or 1.0
-        lift = 0.6 + (face - v[1]) * scale + (max(u[1] for u in used) - face) * scale   # keep its thickness
-        return (SIGN_AT + along, px + nx / n * lift, -(pz + nz / n * lift))
+        angle, r = way(across)
+        r += (max(u[1] for u in used) - v[1]) * scale      # the board keeps its thickness
+        return (SIGN_AT + along, r * math.sin(angle), -r * math.cos(angle))
     to_suit = lambda q: dict(q, verts=[place["to_model"](bones["LArm_ForeArm1"], v) for v in q["verts"]])
     ram_parts = [(OLD, to_suit(q)) for _, q in parts]
     whole = model(meshes, piece[1])
@@ -216,36 +281,34 @@ def build(meshes, bones):
         centre, way = settle(arms[arm], spots[arm][which][1], drop)
         shapes, world = stand(meshes, path, face, up, size, centre, way, crooked)
         piece, bone = ("bladed", "R_Pauldron") if arm == "rarm" else ("brick", "L_Pauldron")
+        if path.endswith("alarmclock"):
+            groups = nifpreview["loose_parts"](arms[arm])
+            fence = min(samples(arms[arm], groups[FENCE_PART], 3), key=lambda p: math.dist(p, centre))
+            plate = min(samples(arms[arm], groups[PLATE_PART]), key=lambda p: math.dist(p, fence))
+            way = unit(sub(fence, plate))
+            touching = tuple(fence[k] - way[k] * CLOCK_DEEP * 0.75 for k in range(3))
+            shapes, world = stand(meshes, path, face, up, size, touching, way, crooked)
+            soft, soft_face, soft_up, soft_size, lower, soft_roll = PILLOW
+            resting = tuple(plate[k] + way[k] * PILLOW_DEEP * 0.4 - (lower if k == 2 else 0) for k in range(3))
+            soft_shapes, soft_world = stand(meshes, soft, soft_face, soft_up, soft_size, resting, way, soft_roll)
+            out[piece]["jobs"].append(("PILLOW", bone, soft, soft_shapes, soft_world))
         out[piece]["jobs"].append((os.path.basename(path).upper(), bone, path, shapes, world))
     leg_surface = harness["build"](meshes, bones)[0]
     surface = [p for _, (q, tris) in leg_surface for p in samples(q, tris, 3) if p[2] < 90]
-    for entry, piece, bone in ((CALVES[0], "right", "RLeg_Calf"), (CALVES[1], "left", "LLeg_Calf"),
-                               (THIGH, "left", "LLeg_Thigh")):
+    for entry, piece, bone in ((CALVES[0], "right", "RLeg_Calf"), (CALVES[1], "left", "LLeg_Calf")):
         mapping = []
         fitted = harness["fit"](entry, meshes, surface, mapping)
-        world = mapping[0]
         solids = [q for c, q in fitted if c == harness["BOLT"]]
         if entry[11]:
             own = [p for p in fitted if p[0] == entry[0]]
             solids += [q for c, q in harness["wrap"](entry, own, surface) if c == harness["CHAIN"]]
-        shapes = model(meshes, entry[1])
-        if entry is THIGH:
-            facing = unit(entry[5])
-            side = unit(cross(entry[6], facing))
-            used = [world(v) for q in shapes for v in q["verts"]]
-            middle = tuple((min(p[k] for p in used) + max(p[k] for p in used)) / 2 for k in range(3))
-            half = max(abs(dot(sub(p, middle), side)) for p in used)
-
-            def bowed(p, middle=middle, side=side, facing=facing, half=half):
-                x = dot(sub(p, middle), side)
-                back = BOW * (x * x - 0.4 * half * half)
-                return tuple(p[k] - facing[k] * back for k in range(3))
-            solids = [dict(q, verts=[bowed(v) for v in q["verts"]]) for q in solids]
-            world = lambda v, flat=world, bend=bowed: bend(flat(v))
-        name = "DEADEND" if entry is THIGH else os.path.basename(entry[1]).upper()
-        out[piece]["jobs"].append((name, bone, entry[1], shapes, world))
+        name = os.path.basename(entry[1]).upper()
+        out[piece]["jobs"].append((name, bone, entry[1], model(meshes, entry[1]), mapping[0]))
         if solids:
             out[piece]["metal"][bone] = out[piece]["metal"].get(bone, []) + solids
+    shapes, world, bolts = thigh_sign(meshes, bones)
+    out["left"]["jobs"].append(("DEADEND", "LLeg_Thigh", THIGH[0], shapes, world))
+    out["left"]["metal"]["LLeg_Thigh"] = bolts
     _, path, shapes, world = strap_sign(meshes, bones)
     out["brick"]["jobs"].append(("STRAP", "LArm_ForeArm1", path, shapes, world))
     return out
