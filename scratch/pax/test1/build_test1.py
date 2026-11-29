@@ -54,6 +54,11 @@ Round 5, crafted power armor piece spike, no scripts:
   Meshes\\PAX\\Armor\\ScrappyBladedArm.nif. While worn, punches carry the bleed and
   poison of Kremvh's Tooth (the vanilla enchantments' effects, applied by a hidden perk).
 
+  "Scrappy Raider Brick Left Arm" from the Raider left arm, with its own naming copy; its recipe
+  asks for three aluminum, steel and a Power Fist. Its model goes at
+  Meshes\\PAX\\Armor\\ScrappyBrickArm.nif. While worn, punches do 25% more damage and
+  the target's damage resistance counts 25% less.
+
   Backup recipes at the chemistry station make a teddy bear, a cooking pot or a hubcap from many
   more components than they scrap into.
 
@@ -334,6 +339,9 @@ ARM = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, 0x0018418A, "co_PA_Raider_Arm_Lining_B
 TOOTH_BLADE = 0x0022576E                    # the loose sacrificial blade mod taken off Kremvh's Tooth
 BLADED_NAMING = 0x0100086D                  # its names read "Scrappy Raider Bladed"
 BLADED_SWAPS = {"Raider Power": "Scrappy Raider Bladed", "Raider Power II": "Scrappy Raider Bladed"}
+POWER_FIST = 0x0011B336                     # WEAP PowerFist
+BRICK_NAMING = 0x01000893
+BRICK_SWAPS = {"Raider Power": "Scrappy Raider Brick", "Raider Power II": "Scrappy Raider Brick"}
 LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our model, editor ids, name, junk
     ((OWN_LEG_MOD, OWN_LEG, OWN_LEG_RECIPE), RAIDER_LEFT_LEG, RAIDER_LEG_MOD, SPIKE_LEG_MODEL,
      ("PAXScrapLegModel", "PAXScrapLegLeft", "PAXScrapLegRecipe"), LEG_NAME,
@@ -349,6 +357,9 @@ LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our m
     ((0x0100086A, 0x0100086B, 0x0100086C), 0x00140C53, 0x00137B7F, r"PAX\Armor\ScrappyBladedArm.nif",
      ("PAXScrapBladedModel", "PAXScrapBladedArm", "PAXScrapBladedRecipe"),
      "Scrappy Raider Bladed Right Arm", ((TOOTH_BLADE, 1),), ARM),
+    ((0x01000890, 0x01000891, 0x01000892), 0x00140C52, 0x00137B7D, r"PAX\Armor\ScrappyBrickArm.nif",
+     ("PAXScrapBrickModel", "PAXScrapBrickArm", "PAXScrapBrickRecipe"),
+     "Scrappy Raider Brick Left Arm", ((POWER_FIST, 1),), ARM),
 ]
 
 
@@ -374,6 +385,8 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
             body.append(text("FULL", name))
             if "Bladed" in name:                    # worn effects: the Tooth's bleed and poison
                 body.append(u32("EITM", OWN_TOOTH_ENCH))
+            if "Brick" in name:                     # harder punches that ignore some armor
+                body.append(u32("EITM", OWN_BRICK_ENCH))
         elif tag == "DESC":
             body.append(text("DESC", ""))
         elif tag == "DATA":
@@ -386,7 +399,8 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
             body.append(sub(tag, b"".join(struct.pack("<II", kind, energy_
                                                       if kind == ENERGY else amount) for kind, amount in pairs)))
         elif tag == "INRD":
-            body.append(u32("INRD", BLADED_NAMING if "Bladed" in name else OWN_NAMING))
+            body.append(u32("INRD", BLADED_NAMING if "Bladed" in name else
+                            BRICK_NAMING if "Brick" in name else OWN_NAMING))
         elif tag == "OBTE":
             body += [u32("OBTE", 1), sub("OBTS", combination)]
         elif tag != "OBTS":
@@ -472,6 +486,39 @@ def tooth_effects():
     return spell, perk_, effect, ench
 
 
+OWN_BRICK_PERK, OWN_BRICK_EFFECT, OWN_BRICK_ENCH = 0x01000894, 0x01000895, 0x01000896
+# Perk entries, both "multiply value" on unarmed attacks: attack damage up, and the target's damage
+# resistance down (entry 37, as the vanilla PlayerPerk's melee armor penetration).
+BRICK_ENTRIES = ((ATTACK_DAMAGE, 1.25), (37, 0.75))
+
+
+def brick_effects():
+    """What wearing the brick arm does: a hidden perk (harder punches that ignore some armor),
+    granted by a constant enchantment on the piece. No script."""
+    vanilla = {formid: dict(fields) for _, formid, fields in esp.records(str(GAME), {"MGEF", "ENCH"})
+               if formid in (ADD_PERK_EFFECT, ADD_PERK_ENCH)}
+    body = [text("EDID", "PAXBrickPerk"), text("FULL", "Brick Ram"),
+            text("DESC", "Punches hit harder and ignore some armor."), sub("DATA", bytes((0, 0, 1, 0, 1)))]
+    for number, (entry, value) in enumerate(BRICK_ENTRIES):
+        body += [sub("PRKE", bytes((2, 0, 0))), sub("DATA", bytes((entry, 3, 3))),
+                 sub("PRKC", bytes((1,))), condition(HAS_KEYWORD, UNARMED),
+                 sub("EPFT", b"\x01"), sub("EPFB", struct.pack("<H", number)),
+                 sub("EPFD", struct.pack("<f", value)), sub("PRKF", b"")]
+    perk_ = record("PERK", OWN_BRICK_PERK, b"".join(body))
+    data = vanilla[ADD_PERK_EFFECT]["DATA"]
+    if data.count(VANILLA_PERK) != 1:
+        raise SystemExit("FAIL: the vanilla add-perk effect is not as expected")
+    effect = record("MGEF", OWN_BRICK_EFFECT, b"".join([
+        text("EDID", "PAXBrickAddPerk"), text("FULL", "Brick Ram"),
+        sub("DATA", data.replace(VANILLA_PERK, struct.pack("<I", OWN_BRICK_PERK))),
+        sub("SNDD", b""), sub("DNAM", bytes(4))]))
+    ench = record("ENCH", OWN_BRICK_ENCH, b"".join([
+        text("EDID", "PAXBrickEnch"), sub("OBND", bytes(12)), text("FULL", "Brick Ram"),
+        sub("ENIT", vanilla[ADD_PERK_ENCH]["ENIT"]),
+        u32("EFID", OWN_BRICK_EFFECT), sub("EFIT", struct.pack("<fII", 0.0, 0, 0))]))
+    return perk_, effect, ench
+
+
 def build():
     armor, addons = [], []
     for n, (edid, name, slot, model, piece) in enumerate(ITEMS):
@@ -492,13 +539,15 @@ def build():
     swaps, swap_recipes = arm_swaps()
     leg_mods, legs, leg_recipes = map(list, zip(*(crafted_leg(*spec) for spec in LEGS)))
     tooth_spell, tooth_perk, tooth_effect, tooth_ench = tooth_effects()
-    groups = [("MGEF", claw["MGEF"] + [tooth_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench]),
+    brick_perk, brick_effect, brick_ench = brick_effects()
+    groups = [("MGEF", claw["MGEF"] + [tooth_effect, brick_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench, brick_ench]),
               ("SPEL", [tooth_spell]), ("ARMO", armor + claw["ARMO"] + legs),
               ("ARMA", addons + claw["ARMA"]), ("COBJ", [recipe] + claw["COBJ"] + swap_recipes + leg_recipes + backups()),
-              ("PERK", perks + claw["PERK"] + [tooth_perk]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS)])]
+              ("PERK", perks + claw["PERK"] + [tooth_perk, brick_perk]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS),
+                                                      naming(BRICK_NAMING, "PAXBrickNaming", BRICK_SWAPS)])]
     count = sum(len(r) for _, r in groups) + len(groups)        # records and groups
     header = record("TES4", 0, b"".join([
-        sub("HEDR", struct.pack("<fiI", 1.0, count, 0x890)), text("CNAM", "PAX test"),
+        sub("HEDR", struct.pack("<fiI", 1.0, count, 0x8A0)), text("CNAM", "PAX test"),
         text("MAST", "Fallout4.esm"), sub("DATA", bytes(8))]), flags=0x200)
     return header + b"".join(group(tag, records) for tag, records in groups)
 

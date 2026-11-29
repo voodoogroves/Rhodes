@@ -39,6 +39,11 @@ BAR_END = 8.0                         # where the straightened bars stop, along 
 # The forward bars, one side, middle, other side: length past the brick, then how far the tip is
 # pushed across, lifted, and how far the bar swings on the way.
 SPIKES = ((6.5, -1.8, 0.9, 0.9), (9.0, 1.1, -1.0, -1.0), (4.8, 1.5, 1.6, -0.7))
+# First person: the vanilla arm is only a slim forearm ending before the wrist, close to the
+# camera. A smaller brick sitting lower and nearer, shorter forward bars, a smaller cuff, no strap.
+FIRST = {"BRICK_SCALE": 0.75, "BRICK_AT": 27.0, "LEAN": 0.3, "CUFF_AT": 12.0, "CUFF_SIZE": 1.1,
+         "STRAP_AT": 16.0,
+         "SPIKES": ((4.2, -1.2, 0.6, 0.6), (5.8, 0.7, -0.7, -0.7), (3.1, 1.0, 1.0, -0.5))}
 CHAIN_OUT = 0.25                      # how far a chain link's middle stands off the brick's end faces
 MIDDLE = 1.0                          # across the knuckles: the hand sits toward the thumb
 CUFF_AT, STRAP_AT = 12.0, 21.0

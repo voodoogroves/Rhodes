@@ -8,7 +8,9 @@ MESHES holds what placeharness.py asks for, extracted from "Fallout4 - Meshes.ba
 shader the cage copies (the texture it names is the base game's). --piece bladed (what
 placeblade.py asks for) writes the right arm: heavy raider armor's bladed plate, one ritual blade,
 two bolts and a turn of chain; --piece bladed1st the first-person arm, with a smaller blade and
-lower fins, to sit beside it as <name>_1st.nif. Step 1: the street sign on the
+lower fins, to sit beside it as <name>_1st.nif. --piece brick writes the left arm from what
+placeram.py mocks up: the brick, rebar, chain and Power Fist cuff with a bolted band;
+--piece brick1st the first-person arm, smaller and without the band. Step 1: the street sign on the
 thigh. The vanilla leg's blocks are kept byte for byte and new blocks are added
 after them: for each piece of junk a skinned shape wholly weighted to one leg bone (stored in that
 bone's coordinates, identity skin transform), its skin, bone data, shader, textures and, where the
@@ -36,7 +38,11 @@ ARMOR = {"left": "actors/powerarmor/characterassets/mods/pa_raider_lleg.nif",
          "right": "actors/powerarmor/characterassets/mods/pa_raider_rleg.nif",
          "torso": "actors/powerarmor/characterassets/mods/pa_raider_body.nif",
          "bladed": "actors/powerarmor/characterassets/mods/pa_raider_rarm.nif",
-         "bladed1st": "actors/powerarmor/characterassets/mods/pa_raider_rarm_1st.nif"}
+         "bladed1st": "actors/powerarmor/characterassets/mods/pa_raider_rarm_1st.nif",
+         "brick": "actors/powerarmor/characterassets/mods/pa_raider_larm.nif",
+         "brick1st": "actors/powerarmor/characterassets/mods/pa_raider_larm_1st.nif"}
+# The ram's source shapes, by the shape name the mockup's parts carry.
+RAM_SOURCES = {"RebarFist:0": "weapons/powerfist/rebarfist", "DeathclawGauntlet:1": "weapons/powerfist/powerfist"}
 HEAVY_ARM, HEAVY_SHAPE = "armor/raiderheavy02/heavyarmsr_2", "ArmsHeavy_R_2:0"
 HEAVY_BONE = "RArm_ForeArm3_skin"      # the plate moves as one with this bone's rest position
 FLAMINGO = "setdressing/flamingo/lawnflamingo02static"
@@ -52,7 +58,8 @@ JUNK = {"left": (("STREET", "LLeg_Thigh"), ("BEAR", "LLeg_Calf")),
         "right": (("PAN", "RLeg_Thigh"), ("CAP", "RLeg_Calf")),
         "torso": (("SIGN", "Chest"), ("FLAMINGO", "Tank_Armor")),
         "bladed": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
-        "bladed1st": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1"))}
+        "bladed1st": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
+        "brick": (), "brick1st": ()}       # built from the arm mockup's parts, below
 
 
 def split(positions, raw, tris, times):
@@ -162,7 +169,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("meshes")
     ap.add_argument("out")
-    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed", "bladed1st"))
+    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed", "bladed1st", "brick", "brick1st"))
     args = ap.parse_args()
     meshes = args.meshes
     if os.path.isdir(os.path.join(meshes, "meshes")):
@@ -340,7 +347,54 @@ def main():
     if args.leg == "left":
         cage(meshes, surface, junk_parts, bones, in_bone, add)
     metal = {}                             # bone -> the mockup's bolts, straps and chain links
-    if args.leg == "left":
+    if args.leg.startswith("brick"):
+        arms = runpy.run_path(os.path.join(HERE, "placeram.py"))
+        if args.leg == "brick1st":              # fit to the first-person arm, with its own sizes
+            arms["ram"].__globals__.update(arms["FIRST"])
+            points = []
+            for q in place["posed"](os.path.join(meshes, leg_path), bones):
+                local = [place["to_bone"](bones["LArm_ForeArm1"], v) for v in q["verts"]]
+                for t in q["tris"]:
+                    a, b, c = (local[i] for i in t)
+                    points += [tuple(a[n] + (b[n] - a[n]) * j / 4 + (c[n] - a[n]) * k / 4 for n in range(3))
+                               for j in range(5) for k in range(5 - j)]
+        else:
+            points = arms["arm"](meshes, bones, "L")[1]
+        parts = arms["ram"](meshes, points)                              # in forearm bone coordinates
+        if args.leg == "brick1st":
+            parts = [(c, q) for c, q in parts if c != arms["STRAP"]]
+        # Parts cut from a game model keep its look: one shape for each source shape.
+        taken = {}
+        for _, q in parts:
+            if "name" in q.get("source", {}):
+                taken.setdefault(q["source"]["name"], []).append(q)
+        if set(taken) != set(RAM_SOURCES):
+            raise SystemExit("FAIL: the mockup's source shapes are %s" % sorted(taken))
+        for name, group in taken.items():
+            source = Nif(os.path.join(meshes, RAM_SOURCES[name] + ".nif"))
+            data = shape_data(source, name)
+            if data["desc"] != STATIC or any(abs(a - b) > 1e-4 for a, b in
+                                             zip(data["local"][1], (1, 0, 0, 0, 1, 0, 0, 0, 1))):
+                raise SystemExit("%s: unexpected layout or a turned shape" % name)
+            vertices, tris = claw["joined"]([(carried(q, data, lambda p: p), q["tris"]) for q in group])
+            facing = sum(claw["dot"](claw["cross"](claw["sub"](vertices[b][0], vertices[a][0]),
+                                                   claw["sub"](vertices[c][0], vertices[a][0])),
+                                     tuple(sum(vertices[i][2][k] for i in (a, b, c)) for k in range(3))) > 0
+                         for a, b, c in tris)
+            print("%s: triangles facing with their normals: %d of %d" % (name, facing, len(tris)))
+            if facing < 0.9 * len(tris):
+                raise SystemExit("winding disagrees with the normals")
+            at = next(i for i, b in enumerate(source.blocks)
+                      if b[0].endswith("TriShape") and source.av_object(i)[0] == name)
+            alpha_at = struct.unpack_from("<i", source.d, source.av_object(at)[2] + 24)[0]
+            add(name, "LArm_ForeArm1", vertices, tris, source, data["shader"], alpha_at)
+        # The generated foot and band are in the same coordinates; the metal step wants suit ones.
+        metal["LArm_ForeArm1"] = [
+            dict(q, verts=[place["to_model"](bones["LArm_ForeArm1"], v) for v in q["verts"]])
+            for _, q in parts if "name" not in q.get("source", {})]
+    if args.leg.startswith("brick"):
+        pass
+    elif args.leg == "left":
         metal["LLeg_Thigh"] = [q for c, q in junk_parts if c == harness["BOLT"]]
     elif args.leg.startswith("bladed"):
         # Generated solids are in the forearm bone's own coordinates before the roll.
