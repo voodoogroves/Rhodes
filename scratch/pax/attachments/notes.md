@@ -501,3 +501,24 @@ To decide:
 - Installed 2026-11-28, not yet tested (previous plugin `~/Downloads/PAXTest1.esp.before-noblock`).
 - In game (owner, 2026-11-28): **the recipe's description did not show**; it just crafted. Owner: leave the in-game warning aside; the warning goes on a holotape or on the mod download page. The unused description stays in the records.
 - **To carry into the holotape and the download page:** crafting a Scrappy piece uses up the matching Raider piece, from your inventory or the workshop; you cannot choose which; nothing from it carries over (legendary, lining, misc mod).
+
+## Helmet and shotguns (owner, 2026-11-28)
+- **Helmet:** a brahmin skull and one horn (the other as if snapped off). Models seen by name: `setdressing\brahminskull\brahminskull.nif`, `actors\brahmin\characterassets\brahminhorns0*.nif`.
+- **Shotguns, rethought (replaces the back launcher and grenade idea):** a sawed-off-like volley, low damage per pellet, about **2 to 4 blasts** per trigger, **triggered by blocking**, built into the Scrappy torso; the jetpack slot stays free.
+- Leads, untested: magic effects can set off explosions with no script (e.g. `GlowingOneRadiationBurst`), and a vanilla legendary perk conditions on `IsBlocking`; direction of such a blast unknown. With a script, a block event could fire a real shotgun from the wearer with a cooldown (offline CK wiki: `Weapon.Fire`, `RegisterForAnimationEvent`); needs a compiler.
+- Since the rack no longer takes a slot, the balance rule calls for a cost on top (assistant: the shotguns as torso ingredients, and the SPECIAL cost).
+- Owner (2026-11-28): the block volley should ideally **take ammo**.
+
+## Raider set, current (2026-11-28; replaces the 2026-11-27 summary)
+
+| Piece | State | Gives |
+|---|---|---|
+| Scrappy torso | Done in game | 320 / 290 / 290 |
+| Scrappy left and right legs | Done in game | 160 / 150 / 150 each |
+| Scrappy bladed right arm | Done in game, first person too | Same, plus the Tooth's bleed and poison |
+| Scrappy brick left arm | Done in game, first person too | Same, plus punch damage x1.25 and armor x0.75 |
+| Block volley (shotguns built into the torso) | Not started; needs a script | 2 to 4 low-damage blasts on block, takes shells |
+| Scrappy helmet (brahmin skull, one horn) | Not started | To decide |
+
+(Figures are health / armor / energy, welded.) Code: `test1/build_test1.py` (records), `scripts/nif/writeleg.py` (all six models; it imports `placeharness.py`, `placeblade.py`, `placeram.py`). Still open: SPECIAL cost and research (script), lore note, holotape or download-page warning, backup recipe amounts, which amounts to tune.
+
