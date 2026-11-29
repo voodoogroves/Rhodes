@@ -51,7 +51,8 @@ Round 5, crafted power armor piece spike, no scripts:
 
   "Scrappy Raider Bladed Right Arm" from the Raider right arm, with its own naming copy; its recipe
   asks for three aluminum, steel and the sacrificial blade from Kremvh's Tooth. Its model goes at
-  Meshes\\PAX\\Armor\\ScrappyBladedArm.nif. No damage boost or on-hit effects yet.
+  Meshes\\PAX\\Armor\\ScrappyBladedArm.nif. While worn, punches carry the bleed and
+  poison of Kremvh's Tooth (the vanilla enchantments' effects, applied by a hidden perk).
 
   Backup recipes at the chemistry station make a teddy bear, a cooking pot or a hubcap from many
   more components than they scrap into.
@@ -371,6 +372,8 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
             body.append(text("EDID", edids[1]))
         elif tag == "FULL":
             body.append(text("FULL", name))
+            if "Bladed" in name:                    # worn effects: the Tooth's bleed and poison
+                body.append(u32("EITM", OWN_TOOTH_ENCH))
         elif tag == "DESC":
             body.append(text("DESC", ""))
         elif tag == "DATA":
@@ -423,6 +426,52 @@ def backups():
         for n, (edid, item, cost) in enumerate(BACKUPS)]
 
 
+OWN_TOOTH_SPELL, OWN_TOOTH_PERK, OWN_TOOTH_EFFECT, OWN_TOOTH_ENCH = 0x01000880, 0x01000881, 0x01000882, 0x01000883
+TOOTH_ENCHANTS = (0x0009733E, 0x00085700)     # Kremvh's Tooth: EnchWeapModBleed, its legendary poison
+KNUCKLE_SPELL = 0x0014615A                    # SpellPA_RustyKnuckles, a spell delivered by a hit
+APPLY_ON_HIT = (51, 10)                       # perk entry point and function, as Rusty Knuckles' perk
+
+
+def tooth_effects():
+    """What wearing the bladed arm does: a hidden perk whose punches carry the Tooth's bleed and
+    poison, granted by a constant enchantment on the piece. No script."""
+    wanted = {KNUCKLE_SPELL, ADD_PERK_EFFECT, ADD_PERK_ENCH, *TOOTH_ENCHANTS}
+    vanilla = {formid: fields for _, formid, fields in esp.records(str(GAME), {"MGEF", "ENCH", "SPEL"})
+               if formid in wanted}
+    if set(vanilla) != wanted:
+        raise SystemExit("FAIL: a vanilla record for the Tooth's effects was not found")
+    hit = dict(vanilla[KNUCKLE_SPELL])
+    # The weapon enchantments' own effect entries, unchanged: same effects, strength and duration.
+    effects = []
+    for ench in TOOTH_ENCHANTS:
+        copied = [sub(tag, data) for tag, data in vanilla[ench] if tag in ("EFID", "EFIT", "CTDA")]
+        if not copied:
+            raise SystemExit("FAIL: a Tooth enchantment holds no effect")
+        effects += copied
+    spell = record("SPEL", OWN_TOOTH_SPELL, b"".join([
+        text("EDID", "PAXToothHit"), sub("OBND", bytes(12)), text("FULL", "Tooth Blade"),
+        sub("ETYP", hit["ETYP"]), text("DESC", ""), sub("SPIT", hit["SPIT"])] + effects))
+    # Weapon tab (1 of 3): unarmed attacks only.
+    perk_ = record("PERK", OWN_TOOTH_PERK, b"".join([
+        text("EDID", "PAXToothPerk"), text("FULL", "Tooth Blade"),
+        text("DESC", "Punches cause bleeding and poison."), sub("DATA", bytes((0, 0, 1, 0, 1))),
+        sub("PRKE", bytes((2, 0, 0))), sub("DATA", bytes((*APPLY_ON_HIT, 3))),
+        sub("PRKC", bytes((1,))), condition(HAS_KEYWORD, UNARMED),
+        sub("EPFT", b"\x05"), sub("EPFB", bytes(2)), u32("EPFD", OWN_TOOTH_SPELL), sub("PRKF", b"")]))
+    data = dict(vanilla[ADD_PERK_EFFECT])["DATA"]
+    if data.count(VANILLA_PERK) != 1:
+        raise SystemExit("FAIL: the vanilla add-perk effect is not as expected")
+    effect = record("MGEF", OWN_TOOTH_EFFECT, b"".join([
+        text("EDID", "PAXToothAddPerk"), text("FULL", "Tooth Blade"),
+        sub("DATA", data.replace(VANILLA_PERK, struct.pack("<I", OWN_TOOTH_PERK))),
+        sub("SNDD", b""), sub("DNAM", bytes(4))]))
+    ench = record("ENCH", OWN_TOOTH_ENCH, b"".join([
+        text("EDID", "PAXToothEnch"), sub("OBND", bytes(12)), text("FULL", "Tooth Blade"),
+        sub("ENIT", dict(vanilla[ADD_PERK_ENCH])["ENIT"]),
+        u32("EFID", OWN_TOOTH_EFFECT), sub("EFIT", struct.pack("<fII", 0.0, 0, 0))]))
+    return spell, perk_, effect, ench
+
+
 def build():
     armor, addons = [], []
     for n, (edid, name, slot, model, piece) in enumerate(ITEMS):
@@ -442,12 +491,14 @@ def build():
     claw = claws()
     swaps, swap_recipes = arm_swaps()
     leg_mods, legs, leg_recipes = map(list, zip(*(crafted_leg(*spec) for spec in LEGS)))
-    groups = [("MGEF", claw["MGEF"]), ("ENCH", [drawback] + claw["ENCH"]), ("ARMO", armor + claw["ARMO"] + legs),
+    tooth_spell, tooth_perk, tooth_effect, tooth_ench = tooth_effects()
+    groups = [("MGEF", claw["MGEF"] + [tooth_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench]),
+              ("SPEL", [tooth_spell]), ("ARMO", armor + claw["ARMO"] + legs),
               ("ARMA", addons + claw["ARMA"]), ("COBJ", [recipe] + claw["COBJ"] + swap_recipes + leg_recipes + backups()),
-              ("PERK", perks + claw["PERK"]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS)])]
+              ("PERK", perks + claw["PERK"] + [tooth_perk]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS)])]
     count = sum(len(r) for _, r in groups) + len(groups)        # records and groups
     header = record("TES4", 0, b"".join([
-        sub("HEDR", struct.pack("<fiI", 1.0, count, 0x880)), text("CNAM", "PAX test"),
+        sub("HEDR", struct.pack("<fiI", 1.0, count, 0x890)), text("CNAM", "PAX test"),
         text("MAST", "Fallout4.esm"), sub("DATA", bytes(8))]), flags=0x200)
     return header + b"".join(group(tag, records) for tag, records in groups)
 

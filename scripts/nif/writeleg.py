@@ -7,7 +7,8 @@ MESHES holds what placeharness.py asks for, extracted from "Fallout4 - Meshes.ba
 "DLCNukaWorld - Main.ba2" actors/dlc04/overbosspowerarmor/overboss_lleg.nif, whose chain-link
 shader the cage copies (the texture it names is the base game's). --piece bladed (what
 placeblade.py asks for) writes the right arm: heavy raider armor's bladed plate, one ritual blade,
-two bolts and a turn of chain. Step 1: the street sign on the
+two bolts and a turn of chain; --piece bladed1st the first-person arm, with a smaller blade and
+lower fins, to sit beside it as <name>_1st.nif. Step 1: the street sign on the
 thigh. The vanilla leg's blocks are kept byte for byte and new blocks are added
 after them: for each piece of junk a skinned shape wholly weighted to one leg bone (stored in that
 bone's coordinates, identity skin transform), its skin, bone data, shader, textures and, where the
@@ -34,7 +35,8 @@ SKINNED, STATIC, SKINNED_FLAG, ROOT_MATERIAL, NODE_HEAD = (
 ARMOR = {"left": "actors/powerarmor/characterassets/mods/pa_raider_lleg.nif",
          "right": "actors/powerarmor/characterassets/mods/pa_raider_rleg.nif",
          "torso": "actors/powerarmor/characterassets/mods/pa_raider_body.nif",
-         "bladed": "actors/powerarmor/characterassets/mods/pa_raider_rarm.nif"}
+         "bladed": "actors/powerarmor/characterassets/mods/pa_raider_rarm.nif",
+         "bladed1st": "actors/powerarmor/characterassets/mods/pa_raider_rarm_1st.nif"}
 HEAVY_ARM, HEAVY_SHAPE = "armor/raiderheavy02/heavyarmsr_2", "ArmsHeavy_R_2:0"
 HEAVY_BONE = "RArm_ForeArm3_skin"      # the plate moves as one with this bone's rest position
 FLAMINGO = "setdressing/flamingo/lawnflamingo02static"
@@ -49,7 +51,8 @@ SPLITS = {"STREET": 3, "SIGN": 4}                      # times each triangle is 
 JUNK = {"left": (("STREET", "LLeg_Thigh"), ("BEAR", "LLeg_Calf")),
         "right": (("PAN", "RLeg_Thigh"), ("CAP", "RLeg_Calf")),
         "torso": (("SIGN", "Chest"), ("FLAMINGO", "Tank_Armor")),
-        "bladed": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1"))}
+        "bladed": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
+        "bladed1st": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1"))}
 
 
 def split(positions, raw, tris, times):
@@ -159,7 +162,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("meshes")
     ap.add_argument("out")
-    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed"))
+    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed", "bladed1st"))
     args = ap.parse_args()
     meshes = args.meshes
     if os.path.isdir(os.path.join(meshes, "meshes")):
@@ -241,8 +244,9 @@ def main():
 
 
     jobs, bird_parts, mount = [], [], {}
-    if args.leg == "bladed":
+    if args.leg.startswith("bladed"):
         blade = runpy.run_path(os.path.join(HERE, "placeblade.py"))
+        mount["first"] = args.leg == "bladed1st"
         blade["build"](meshes, mount)
     for colour, bone in JUNK[args.leg]:
         if colour in ("PLATE", "TOOTH"):
@@ -338,7 +342,7 @@ def main():
     metal = {}                             # bone -> the mockup's bolts, straps and chain links
     if args.leg == "left":
         metal["LLeg_Thigh"] = [q for c, q in junk_parts if c == harness["BOLT"]]
-    elif args.leg == "bladed":
+    elif args.leg.startswith("bladed"):
         # Generated solids are in the forearm bone's own coordinates before the roll.
         metal["RArm_ForeArm1"] = [
             dict(q, verts=[place["to_model"](bones["RArm_ForeArm1"], mount["roll"](v)) for v in q["verts"]])

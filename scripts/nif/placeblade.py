@@ -36,6 +36,13 @@ PLATE_BOX = (2.5, 24.0, 2.8)   # a loose part belongs to the forearm assembly: x
 GROW, START, SINK = 1.34, 3.0, 1.0     # plate size, where it begins along the arm, how deep it sits
 BLADE_SIZE, TIP, PITCH = 1.0, 51.0, 8.0   # the Tooth: size, where its tip ends, droop past the plate
 CHAIN_AT, CHAIN_LEAN = 21.0, 2.0
+# First person, where the arm fills the view and its vanilla model is only a slim forearm ending
+# before the wrist: everything is fitted to that model; a smaller plate, a smaller blade ending about
+# at the knuckles, the plate's tall fins cut down (heights above FIN_FROM, in the human arm's units,
+# are squeezed) and no chain.
+FIRST = {"BLADE_SIZE": 0.62, "TIP": 38.0, "PITCH": 10.0, "GROW": 1.0, "START": 1.0, "GAP_END": 19}
+GAP_END = 28                   # how far along the arm there is armor to rest the plate on
+FIN_FROM, FIN_KEEP = 9.6, 0.4
 BOLTS_AT, BOLT_UP = (13.0, 18.0), 2.2  # the blade's two bolts: along the arm, and above the plate
 
 
@@ -56,11 +63,13 @@ def plate(meshes, human, top, info):
             groups.append((kind, g, own))
     if not any(k == PLATE for k, _, _ in groups):
         raise SystemExit("FAIL: no plate found on the heavy raider arm")
-    grow = lambda p: (START + (p[0] - PLATE_BOX[0]) * GROW, p[1] * GROW, p[2] * GROW)
+    keep = FIN_KEEP if info.get("first") else 1.0
+    low_fin = lambda z: z if z <= FIN_FROM else FIN_FROM + (z - FIN_FROM) * keep
+    grow = lambda p: (START + (p[0] - PLATE_BOX[0]) * GROW, p[1] * GROW, low_fin(p[2]) * GROW)
     # Drop the plate until its middle strip rests on the arm.
     base = [grow(p) for kind, _, own in groups if kind == PLATE for p in own]
     gaps = []
-    for x in range(int(min(p[0] for p in base)) + 2, 28, 2):
+    for x in range(int(min(p[0] for p in base)) + 2, GAP_END, 2):
         under = [p[2] for p in base if abs(p[0] - x) < 2.0 and abs(p[1]) < 4.0]
         if under:
             gaps.append((x, top(x) - min(under)))
@@ -171,10 +180,16 @@ def build(meshes, info=None):
     is filled for a model writer: "plate" and "tooth" (triangles, placing), "bolts" and "chain"
     (generated solids), all before the final roll, and "roll"."""
     info = {} if info is None else info
+    globals().update(FIRST if info.get("first") else {})      # one build per process
     pa = os.path.join(meshes, "actors/powerarmor/characterassets")
     bones = place["skeleton"](os.path.join(pa, "skeleton.nif"))
     human = place["skeleton"](os.path.join(meshes, "actors/character/characterassets/skeleton.nif"))
-    arm, points = ram["arm"](meshes, bones, "R")
+    if info.get("first"):
+        arm = place["posed"](os.path.join(pa, "mods/pa_raider_rarm_1st.nif"), bones)
+        arm = [moved(q, q["tris"], lambda p: place["to_bone"](bones["RArm_ForeArm1"], p)) for q in arm]
+        points = [p for q in arm for p in samples(q, 4)]
+    else:
+        arm, points = ram["arm"](meshes, bones, "R")
     c, s = math.cos(math.radians(ROLL)), math.sin(math.radians(ROLL))
     level = [(x, y * c + z * s, z * c - y * s) for x, y, z in points]
     top = lambda x: top_of(level, x - 1.2, x + 1.2, 5.0)
@@ -185,7 +200,7 @@ def build(meshes, info=None):
         if k == PLATE:
             solid += samples(q, 3)
     parts += tooth(meshes, level, parts, info)
-    links = chain(solid)
+    links = [] if info.get("first") else chain(solid)
     info["chain"] = [q for _, q in links]
     parts += links
     roll = lambda p: (p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c)
