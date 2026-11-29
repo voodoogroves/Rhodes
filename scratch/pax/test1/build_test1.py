@@ -34,8 +34,9 @@ Round 4, Raider right arm swap spike, no scripts and no new models:
 
 Round 5, crafted power armor piece spike, no scripts:
   "Scrappy Raider Left Leg": a new armor piece copied from the vanilla Raider left leg, crafted with
-  Welded Plate already on it. Its own values are health 110, armor 130 and energy resistance 150,
-  so it comes out at 160 / 150 / 150 (above Raider II, armor just under Overboss). The recipe
+  Welded Plate already on it. Its own values are health 200, armor 50 and energy resistance 25,
+  so it comes out at 250 / 70 / 25 (Raider II protection, two and a half times its health: the set
+  is for durability, not protection; the arms are the same). The recipe
   charges the vanilla welding components, steel and a teddy bear. It has its own copy of the power armor naming
   rules so it reads "Scrappy Raider" (English only, read from the game's string table at build time),
   and one combination that fits our own
@@ -46,7 +47,7 @@ Round 5, crafted power armor piece spike, no scripts:
   "Scrappy Raider Right Leg" is the same from the Raider right leg, its recipe asking for a cooking
   pot and a hubcap; its model goes at Meshes\\PAX\\Armor\\ScrappyRightLeg.nif.
 
-  "Scrappy Raider Torso" likewise from the Raider torso (320 / 290 / 290 welded; six aluminum and
+  "Scrappy Raider Torso" likewise from the Raider torso (500 / 220 / 100 welded; six aluminum and
   eight steel and six plastic); its model goes at Meshes\\PAX\\Armor\\ScrappyTorso.nif.
 
   "Scrappy Raider Bladed Right Arm" from the Raider right arm, with its own naming copy; its recipe
@@ -64,6 +65,9 @@ Round 5, crafted power armor piece spike, no scripts:
 
   Backup recipes at the chemistry station make a teddy bear, a cooking pot or a hubcap from many
   more components than they scrap into.
+
+  "Scrappy Raider Helmet" from the Raider helmet (health 200, armor 100, energy 50 as crafted;
+  three aluminum and six steel); its model goes at Meshes\\PAX\\Armor\\ScrappyHelmet.nif.
 
 Writes PAXTest1.esp (light; master Fallout4.esm) in a zip that MO2 can install. It holds only
 records that point at base game models; the add-perk magic effect's data is copied from
@@ -281,7 +285,7 @@ TEDDY_BEAR = 0x00059B14                             # MISC TeddyBear, the junk t
 # Our model: build it with scripts/nif/writeleg.py and put it at this path under Meshes in the mod.
 SPIKE_LEG_MODEL = r"PAX\Armor\ScrappyLeftLeg.nif"
 OWN_LEG_MOD, OWN_LEG, OWN_LEG_RECIPE = 0x01000860, 0x01000861, 0x01000862
-LEG_HEALTH, LEG_ARMOR, LEG_ENERGY = 110, 130, 150  # as crafted, before the lining
+LEG_HEALTH, LEG_ARMOR, LEG_ENERGY = 200, 50, 25    # as crafted, before the lining
 LEG_NAME = "Scrappy Raider Left Leg"
 PA_NAMING, OWN_NAMING = 0x00188160, 0x01000863     # INNR dn_PowerArmor and our copy of it
 NAME_SWAPS = {"Raider Power": "Scrappy Raider", "Raider Power II": "Scrappy Raider"}
@@ -337,8 +341,12 @@ PLASTIC = 0x0001FAB7                                # component, for the flaming
 COOKING_POT, HUBCAP = 0x00059ABA, 0x0007E941        # the right leg's junk (it wears a frying pan)
 # health, armor, energy as crafted; welded-lining mod; vanilla welding recipe; extra steel
 LIMB = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, LEG_LINING, "co_PA_Raider_Leg_Lining_B", LEG_STEEL)
-TORSO = (220, 270, 290, 0x0018418E, "co_PA_Raider_Torso_Lining_B", 8)   # 320 / 290 / 290 welded
+TORSO = (400, 200, 100, 0x0018418E, "co_PA_Raider_Torso_Lining_B", 8)   # 500 / 220 / 100 welded
 ARM = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, 0x0018418A, "co_PA_Raider_Arm_Lining_B", LEG_STEEL)
+# Every piece: Raider II protection, about two and a half times its health. The helmet welds to
+# 250 / 120 / 50.
+HELM = (200, 100, 50, 0x00184189, "co_PA_Raider_Helmet_Lining_B", 6)
+HEADLAMP = 0x001CFE4B                       # OMOD PA_Raider_Helmet_Headlamp, in the vanilla helmet
 TOOTH_BLADE = 0x0022576E                    # the loose sacrificial blade mod taken off Kremvh's Tooth
 BLADED_NAMING = 0x0100086D                  # its names read "Scrappy Raider Bladed"
 BLADED_SWAPS = {"Raider Power": "Scrappy Raider Bladed", "Raider Power II": "Scrappy Raider Bladed"}
@@ -363,6 +371,10 @@ LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our m
     ((0x01000890, 0x01000891, 0x01000892), 0x00140C52, 0x00137B7D, r"PAX\Armor\ScrappyBrickArm.nif",
      ("PAXScrapBrickModel", "PAXScrapBrickArm", "PAXScrapBrickRecipe"),
      "Scrappy Raider Brick Left Arm", ((POWER_FIST, 1),), ARM),
+    # The helmet wears a road sign, no inventory item: the extra steel in HELM pays for it.
+    ((0x010008A0, 0x010008A1, 0x010008A2), 0x00140C54, 0x00137B7B, r"PAX\Armor\ScrappyHelmet.nif",
+     ("PAXScrapHelmetModel", "PAXScrapHelmet", "PAXScrapHelmetRecipe"),
+     "Scrappy Raider Helmet", (), HELM, (HEADLAMP,)),
 ]
 
 
@@ -371,8 +383,8 @@ RECIPE_WARNING = ("Uses up a Raider piece, yours or one in the workshop. Nothing
                   "over. Keep any you value out of both.")
 
 
-def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
-    """A new leg, torso or arm, its model mod and its recipe."""
+def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats, kept_mods=()):
+    """A new leg, torso, arm or helmet, its model mod and its recipe."""
     own_mod, own, own_recipe = ids
     health_, armor_, energy_, lining, weld_recipe, steel = stats
     def vanilla(kind, wanted):
@@ -381,9 +393,10 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
     omod = record("OMOD", own_mod, b"".join([
         text("EDID", edids[0]), text("FULL", "Scrap Leg Frame"), text("DESC", ""),
         text("MODL", model), sub("DATA", mod["DATA"])]))
-    # One default combination: no keywords, three included mods (7 bytes each).
-    combination = (struct.pack("<II", 3, 0) + bytes(4) + struct.pack("<hBBH", -1, 1, 0, 0)
-                   + b"".join(struct.pack("<IBBB", m, 0, 0, 1) for m in (own_mod, lining, LEG_PAINT)))
+    # One default combination: no keywords, the included mods (7 bytes each).
+    included = (own_mod, lining, LEG_PAINT) + kept_mods
+    combination = (struct.pack("<II", len(included), 0) + bytes(4) + struct.pack("<hBBH", -1, 1, 0, 0)
+                   + b"".join(struct.pack("<IBBB", m, 0, 0, 1) for m in included))
     body, seen = [], set()
     for tag, data in vanilla("ARMO", piece):
         seen.add(tag)

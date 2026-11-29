@@ -1,15 +1,18 @@
 # Handoff: pax
-Updated: 2026-11-28, from Steam Deck (VS Code)
+Updated: 2026-11-29, from Steam Deck (VS Code)
 
 **Any other device (phone, iPad):** branch from `dev` and open the PR into `dev`.
 
 ## Next session
-Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider set, current", then "Helmet and shotguns". Two threads, which can run in separate sessions:
+Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider set, current", then the sections from "Helmet and shotguns" on.
 
-1. **Compiler:** get one trivial Papyrus script compiling on the Deck and running in game. The Creation Kit is already installed (see "Shared").
-2. **Mockups:** brahmin skull and one horn on the helmet; the shotguns built into the torso.
+Order (owner, 2026-11-29): **finish the helmet and shotgun harness** before adding pieces elsewhere.
 
-**Future: Raider balance, durability over protection** (owner idea, 2026-11-28; saved for later, not built). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Proposed numbers in the notes, "Balance idea: durability over protection". The owner notes lower armor will make pieces wear faster; tune the values in play.
+1. **Helmet:** done in look (owner, in game 2026-11-29); save, headlamp and head turning not reported.
+2. **Shotgun harness model:** merge the guns into the Scrappy torso (notes, "Shotgun harness: feasibility").
+3. **Block volley script:** compiling and block detection in power armor pass in game (2026-11-29). Next: fire a blast on a block, with cooldown and shell use. The `fo4-pax` branch `feature/papyrus-compile` is not pushed.
+
+**Raider balance, durability over protection** (owner idea, 2026-11-28; adopted for all six pieces 2026-11-29; new values show in game, wear not yet judged). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Numbers in the notes, "Durability over protection on the whole set". The owner notes lower armor will make pieces wear faster; tune the values in play.
 
 Work on one area per session: read this file, [`common.md`](common.md), then that area's notes. Rewrite only that area's parts here. A final packaging session brings the areas together.
 
@@ -32,9 +35,9 @@ Shared: [`concept-spec.md`](concept-spec.md) is the unverified starting draft. `
 
 ## Attachments
 State:
-- **Raider:** five crafted "Scrappy" pieces (torso, two legs, bladed right arm, brick left arm) pass in game (2026-11-28), with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
-- **Block volley (owner):** shotguns built into the torso fire 2 to 4 low-damage blasts when the wearer blocks, ideally using shotgun shells; the jetpack slot stays free. Assistant recommendation: script route (cooldown, ammo); untested, first unknown is whether a script sees a block in power armor. Power armor blocks only with fists or melee drawn (not checked in game).
-- **Helmet (owner):** brahmin skull and one horn. Not started.
+- **Raider:** six crafted "Scrappy" pieces (torso, two legs, bladed right arm, brick left arm; helmet added 2026-11-29) show in game, the first five passed 2026-11-28, with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
+- **Block volley (owner):** shotguns built into the torso fire 2 to 4 low-damage blasts when the wearer blocks, ideally using shotgun shells; the jetpack slot stays free. Assistant recommendation: script route (cooldown, ammo); a script sees a block in power armor (in game, 2026-11-29), firing is untested. Power armor blocks only with fists or melee drawn (not checked in game).
+- **Helmet (owner):** the ONE WAY sign (brahmin skull dropped, 2026-11-29). Built; looks good in game (2026-11-29).
 - Superseded for Raider: the station arm-swap (not offered at the station), the twin-blade claw, the back shotgun rack.
 - Keep Addictol unticked: saves crashed with it on (Alexandria `fo4-testing`).
 - Left arm shield (now a T-45 option): shows and "blocking looks great" on the T-60 (in game). Position accepted for now.

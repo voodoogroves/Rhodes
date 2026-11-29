@@ -17,7 +17,8 @@ bone's coordinates, identity skin transform), its skin, bone data, shader, textu
 source has one, alpha settings. Step 2 adds the teddy bear on the calf; step 3 a ragged
 chain-link cage round the calf and the bear, and bolt heads on the sign. --leg right writes the
 right leg instead: the frying pan on the thigh and the hubcap chained to the calf. --piece torso
-writes the chest: the "Employees Only" sign beaten to the front and the lawn flamingo chained on the back. The output is derived from game files: keep it out of every repo.
+writes the chest: the "Employees Only" sign beaten to the front and the lawn flamingo chained on the back.
+--piece helmet writes the helmet: the ONE WAY road sign bent over the crown (placehelm.py) and bolted. The output is derived from game files: keep it out of every repo.
 """
 import argparse
 import math
@@ -40,7 +41,8 @@ ARMOR = {"left": "actors/powerarmor/characterassets/mods/pa_raider_lleg.nif",
          "bladed": "actors/powerarmor/characterassets/mods/pa_raider_rarm.nif",
          "bladed1st": "actors/powerarmor/characterassets/mods/pa_raider_rarm_1st.nif",
          "brick": "actors/powerarmor/characterassets/mods/pa_raider_larm.nif",
-         "brick1st": "actors/powerarmor/characterassets/mods/pa_raider_larm_1st.nif"}
+         "brick1st": "actors/powerarmor/characterassets/mods/pa_raider_larm_1st.nif",
+         "helmet": "actors/powerarmor/characterassets/mods/pa_raider_helmet.nif"}
 # The ram's source shapes, by the shape name the mockup's parts carry.
 RAM_SOURCES = {"RebarFist:0": "weapons/powerfist/rebarfist", "DeathclawGauntlet:1": "weapons/powerfist/powerfist"}
 HEAVY_ARM, HEAVY_SHAPE = "armor/raiderheavy02/heavyarmsr_2", "ArmsHeavy_R_2:0"
@@ -52,14 +54,15 @@ DENSITY = 0.0176                       # texture distance per model unit, as on 
 VERTEX_COLOURS = 0x20                  # in the shader's second flag word; our vertices have none
 CAGE_LOW, CAGE_HIGH, CAGE_TORN = 22.0, 39.5, 5.0     # heights, and how far the top is torn down
 COLUMNS, ROWS = 36, 6
-SPLITS = {"STREET": 3, "SIGN": 4}                      # times each triangle is cut in four, so a flat board can bend
+SPLITS = {"STREET": 3, "SIGN": 4, "ROADSIGN": 4}                      # times each triangle is cut in four, so a flat board can bend
 # The junk: the harness piece's colour name, and the leg bone it rides on.
 JUNK = {"left": (("STREET", "LLeg_Thigh"), ("BEAR", "LLeg_Calf")),
         "right": (("PAN", "RLeg_Thigh"), ("CAP", "RLeg_Calf")),
         "torso": (("SIGN", "Chest"), ("FLAMINGO", "Tank_Armor")),
         "bladed": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
         "bladed1st": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
-        "brick": (), "brick1st": ()}       # built from the arm mockup's parts, below
+        "brick": (), "brick1st": (),       # built from the arm mockup's parts, below
+        "helmet": (("ROADSIGN", "HEAD"),)}
 
 
 def split(positions, raw, tris, times):
@@ -169,7 +172,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("meshes")
     ap.add_argument("out")
-    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed", "bladed1st", "brick", "brick1st"))
+    ap.add_argument("--piece", "--leg", dest="leg", default="left", choices=("left", "right", "torso", "bladed", "bladed1st", "brick", "brick1st", "helmet"))
     args = ap.parse_args()
     meshes = args.meshes
     if os.path.isdir(os.path.join(meshes, "meshes")):
@@ -275,6 +278,15 @@ def main():
                 posed = lambda v, t=turn, h=human: place["to_model"](h[HEAVY_BONE], place["apply"](t, v))
                 jobs.append((colour, bone, HEAVY_ARM, [dict(shape, tris=tris)],
                              lambda v, f=on_arm, g=posed: f(g(v))))
+        elif colour == "ROADSIGN":
+            helm = runpy.run_path(os.path.join(HERE, "placehelm.py"))
+            mapping = []
+            fitted = helm["sign"](meshes, helm["shell_of"](meshes, bones), mapping)
+            for number, (shade, (q, _)) in enumerate(fitted):
+                if shade == helm["BOLT"]:
+                    junk_parts.append((harness["BOLT"], q))
+            path = helm["SIGN"]["path"]
+            jobs.append((colour, bone, path, harness["model"](meshes, path), mapping[0]))
         elif colour == "FLAMINGO":
             mapping = []
             bird_parts = harness["flamingo"](meshes, surface, mapping)
@@ -401,6 +413,8 @@ def main():
         metal["RArm_ForeArm1"] = [
             dict(q, verts=[place["to_model"](bones["RArm_ForeArm1"], mount["roll"](v)) for v in q["verts"]])
             for q in mount["bolts"] + mount["chain"]]
+    elif args.leg == "helmet":
+        metal["HEAD"] = [q for c, q in junk_parts if c == harness["BOLT"]]
     elif args.leg == "torso":
         metal["Chest"] = [q for c, q in junk_parts if c == harness["BOLT"]]
         metal["Tank_Armor"] = [q for c, q in bird_parts if c == harness["CHAIN"]]
@@ -414,7 +428,8 @@ def main():
                 metal[bone] += [q for c, q in harness["wrap"](piece, own, surface) if c == harness["CHAIN"]]
     # Bolt heads, straps and chain where the mockup has them, in the leg's own metal.
     leg_data = shape_data(leg, leg.av_object(vanilla_shape)[0])
-    posed = place["posed"](os.path.join(meshes, leg_path), bones)[0]
+    originals = place["posed"](os.path.join(meshes, leg_path), bones)
+    posed = next(q for q in originals if q["name"] == leg.av_object(vanilla_shape)[0])
     leg_shader = struct.unpack_from("<i", leg.d, leg.av_object(vanilla_shape)[2] + 20)[0]
     for bone, solids in metal.items():
         vertices, tris = [], []
@@ -481,9 +496,9 @@ def main():
     if found != expected:
         raise SystemExit("FAIL: shader names read back wrong: %s" % found)
     shapes = place["posed"](args.out, bones)
-    if len(shapes) != 1 + len(added):
-        raise SystemExit("FAIL: expected %d shapes" % (1 + len(added)))
-    for shape, (_, bone, nv, nt) in zip(shapes[1:], added):
+    if len(shapes) != len(originals) + len(added):
+        raise SystemExit("FAIL: expected %d shapes" % (len(originals) + len(added)))
+    for shape, (_, bone, nv, nt) in zip(shapes[len(originals):], added):
         if shape["bones"] != [bone] or len(shape["tris"]) != nt or len(shape["verts"]) != nv:
             raise SystemExit("FAIL: a junk shape does not read back")
         print("on the skeleton: %s to %s" % ([round(min(v[k] for v in shape["verts"]), 1) for k in range(3)],

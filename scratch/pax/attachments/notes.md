@@ -528,3 +528,36 @@ To decide:
 - Owner: lower armor will make pieces lose condition faster (not checked by us); see how the values play and tune. Arms keep their effects. Open: whether the SPECIAL cost still suits the torso and legs.
 - Change needed: the `LIMB`, `ARM` and `TORSO` figures in `test1/build_test1.py` (values before the Welded Plate bonus of +50 health and +20 armor, torso +100 health); no model changes.
 
+## Compiler and block detection (2026-11-29)
+- Scripts live in `fo4-pax` (branch `feature/papyrus-compile`): `build/compile.sh`, `build/install-mo2.sh` (MO2 mod "PAX Script Spike"), `papyrus/PAX/{Hello,BlockWatch}.psc`.
+- **Passed in game (owner screenshot):** `PAX:BlockWatch` ran and counted **5 blocks in power armor** and 9 outside, reading the animation variable `IsBlocking` every 0.2 s. So our compiled scripts run, and a script can see a block in the suit. Sneak control read 0; not needed, since blocks were counted. Whether the counts match the blocks made is not reported.
+- Next for the volley: fire a blast on a block, with a cooldown and shell use. Not tried: firing from a script, blast direction, how the watching is started and kept running (the spike polls for a fixed time).
+
+## Helmet mockups (offline, 2026-11-29; not yet judged)
+- `scripts/nif/placehelm.py`; pictures `~/Downloads/PAX-claw-previews/raider/helm/helm_{crown,mask}.png`.
+- Source: base game `setdressing\brahminskull\brahminskull.nif` (one shape: cranium, jaw, three horns). One outer horn kept at 1.5 times size, the other cut to a jagged stump, the middle horn and jaw left off; skull at 0.72; two bolts at the brow.
+- **Crown:** skull on top, snout reaching about 13 forward of the helmet and over the upper face. **Mask:** skull hung down the face, covering the front window.
+- Not checked: textures, clipping with the torso and collar guns, head turning, first person, whether the writer can handle this shape.
+
+### Helmet, second round (offline, 2026-11-29; replaces the skull layouts, not yet judged)
+- Owner: lose the skull (the mask looked better, but could not be seen out of); try a sign wrapped over the crown ear to ear, or a hat.
+- `placehelm.py` now draws four toppers: the base game ONE WAY road sign (`setdressing\signage\roadsigns\signroad_onewayr_nopost01.nif`, 0.84 size, bent, slanted 7 degrees, a bolt at each end), hard hat, historic navy hat, traffic cone. All leave the front window clear. The skull code is gone from the script (never committed).
+- Pictures `~/Downloads/PAX-claw-previews/raider/helm/helm_compare.png` and one per topper; `road_signs_to_pick.png` is the road sign texture sheet (Stop, Yield, Wrong Way, Caution, Dead End and others).
+- Faults: the sign's ends stand a little off the helmet sides. Not checked: textures on the model, clipping, head turning, whether the writer can handle these shapes.
+
+### Scrappy helmet (2026-11-29; installed, not yet tested)
+- Owner chose the **ONE WAY sign**.
+- Owner (2026-11-29): the set is changing toward **more ablative armor** (see "Balance idea: durability over protection"); more pieces on other parts of the armor may be added later. **Finish the helmet and shotgun harness first.**
+- "Scrappy Raider Helmet" `xx0008A1` (from `00140C54`), model mod `xx0008A0`, recipe `xx0008A2`: aluminum 3, steel 6, the Raider helmet. Welded with the headlamp kept. First piece on the ablative numbers: 200 / 100 / 50 as crafted (health / armor / energy), expected 250 / 120 / 50 welded (assistant's reading of the proposal; not seen in game). The other five pieces keep their old numbers.
+- `writeleg.py --piece helmet` merges the sign (ends bent in against the sides, lettering facing out and reading from in front) and two bolts onto bone `HEAD`; about 315 KB. Preview `helmet_built.png`. The other seven models rebuild byte for byte; no earlier record changed.
+- Previous plugin kept as `~/Downloads/PAXTest1.esp.before-helmet`.
+- To test: crafting, look in third person (lettering, which way it reads), head turning, clipping with the torso, the view from inside, stats, headlamp, save and reload.
+
+### Shotgun harness: feasibility (2026-11-29)
+- Shotgun shapes read: all but `CombatShotgunBarrelShort:0` (another vertex layout) are layouts the writer takes. `SightBar:0` and `ShotgunTrigger:0` are turned; the writer's turning is written for the harness sources and needs a case for these.
+
+### Durability over protection on the whole set (2026-11-29; replaces the "above Raider II" target)
+- Owner: switch all pieces. `test1/build_test1.py` now builds, welded (health / armor / energy): limbs 250 / 70 / 25, torso 500 / 220 / 100, helmet 250 / 120 / 50. Only those three values changed, on the five older armor records.
+- Built while the game was running and installed after it closed; previous plugin kept as `~/Downloads/PAXTest1.esp.before-ablative`. Not seen in game. To test: stats, whether pieces already crafted take the new values, and how fast they wear.
+- **In game (owner screenshots, 2026-11-29):** pieces crafted earlier show the new values. The bladed right arm reads 70 / 25 / 150 and health 250/250. The **helmet sign "looks good"**; "WAY" is readable on it from in front. Not separately reported: torso, leg and helmet stats, head turning, view from inside, headlamp, save and reload, wear rate.
+
