@@ -9,8 +9,8 @@ Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachmen
 Order (owner, 2026-11-29): **finish the helmet and shotgun harness** before adding pieces elsewhere.
 
 1. **Helmet:** done in look (owner, in game 2026-11-29); save, headlamp and head turning not reported.
-2. **Shotgun harness model:** merge the guns into the Scrappy torso (notes, "Shotgun harness: feasibility").
-3. **Block volley script:** compiling and block detection in power armor pass in game (2026-11-29). Next: fire a blast on a block, with cooldown and shell use. The `fo4-pax` branch `feature/papyrus-compile` is not pushed.
+2. **Shotgun harness model:** done in look (owner, in game 2026-11-29, after the triple barrel roll).
+3. **Block volley script:** compiling and block detection in power armor pass in game (2026-11-29). `PAX:VolleyProof` fires on block and tracks shells (in game, 2026-11-29); one blast per shell with the blast sound found (in game); next: own weapon record for damage and spread, then running without a console command (notes, "Second round"). The scripts are on `fo4-pax` PR #3.
 
 **Raider balance, durability over protection** (owner idea, 2026-11-28; adopted for all six pieces 2026-11-29; new values show in game, wear not yet judged). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Numbers in the notes, "Durability over protection on the whole set". The owner notes lower armor will make pieces wear faster; tune the values in play.
 
@@ -36,7 +36,7 @@ Shared: [`concept-spec.md`](concept-spec.md) is the unverified starting draft. `
 ## Attachments
 State:
 - **Raider:** six crafted "Scrappy" pieces (torso, two legs, bladed right arm, brick left arm; helmet added 2026-11-29) show in game, the first five passed 2026-11-28, with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
-- **Block volley (owner):** shotguns built into the torso fire 2 to 4 low-damage blasts when the wearer blocks, ideally using shotgun shells; the jetpack slot stays free. Assistant recommendation: script route (cooldown, ammo); a script sees a block in power armor (in game, 2026-11-29), firing is untested. Power armor blocks only with fists or melee drawn (not checked in game).
+- **Block volley (owner):** shotguns built into the torso fire one low-damage blast (owner, 2026-11-29; was 2 to 4) when the wearer blocks, ideally using shotgun shells; the jetpack slot stays free. Assistant recommendation: script route (cooldown, ammo); a script sees a block in power armor (in game, 2026-11-29), firing is untested. Power armor blocks only with fists or melee drawn (not checked in game).
 - **Helmet (owner):** the ONE WAY sign (brahmin skull dropped, 2026-11-29). Built; looks good in game (2026-11-29).
 - Superseded for Raider: the station arm-swap (not offered at the station), the twin-blade claw, the back shotgun rack.
 - Keep Addictol unticked: saves crashed with it on (Alexandria `fo4-testing`).

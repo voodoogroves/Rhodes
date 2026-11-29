@@ -17,7 +17,9 @@ bone's coordinates, identity skin transform), its skin, bone data, shader, textu
 source has one, alpha settings. Step 2 adds the teddy bear on the calf; step 3 a ragged
 chain-link cage round the calf and the bear, and bolt heads on the sign. --leg right writes the
 right leg instead: the frying pan on the thigh and the hubcap chained to the calf. --piece torso
-writes the chest: the "Employees Only" sign beaten to the front and the lawn flamingo chained on the back.
+writes the chest: the "Employees Only" sign beaten to the front, the lawn flamingo chained on the back
+and placerack.py's four shotguns with their clamps, struts and side straps (it also needs what that
+script asks for, the handmade shotgun from its Creation Club archive included).
 --piece helmet writes the helmet: the ONE WAY road sign bent over the crown (placehelm.py) and bolted. The output is derived from game files: keep it out of every repo.
 """
 import argparse
@@ -52,6 +54,8 @@ CHAIN_SOURCE = "actors/dlc04/overbosspowerarmor/overboss_lleg.nif"
 CHAIN_SHAPE = "ChainLleg:0"
 DENSITY = 0.0176                       # texture distance per model unit, as on the Overboss leg
 VERTEX_COLOURS = 0x20                  # in the shader's second flag word; our vertices have none
+COLOURED = 0x3b00005430206             # a static layout with a colour on the end of each vertex
+WAIST = 115.0                          # torso guns and straps below this height ride the pelvis
 CAGE_LOW, CAGE_HIGH, CAGE_TORN = 22.0, 39.5, 5.0     # heights, and how far the top is torn down
 COLUMNS, ROWS = 36, 6
 SPLITS = {"STREET": 3, "SIGN": 4, "ROADSIGN": 4}                      # times each triangle is cut in four, so a flat board can bend
@@ -253,7 +257,7 @@ def main():
                                                           refs[0] or "textures in the model"))
 
 
-    jobs, bird_parts, mount = [], [], {}
+    jobs, bird_parts, mount, rack_metal = [], [], {}, {}
     if args.leg.startswith("bladed"):
         blade = runpy.run_path(os.path.join(HERE, "placeblade.py"))
         mount["first"] = args.leg == "bladed1st"
@@ -298,10 +302,27 @@ def main():
             junk_parts += harness["fit"](piece, meshes, surface, mapping)
             # The same shapes and triangles the mockup keeps (for the street sign, one board).
             jobs.append((colour, bone, piece[1], harness["model"](meshes, piece[1]), mapping[0]))
-    for colour, bone, path, kept_shapes, to_suit in jobs:
+    guns = []                              # the torso's shotguns, clamps, struts and straps
+    if args.leg == "torso":
+        rack = runpy.run_path(os.path.join(HERE, "placerack.py"))
+        mapping = []
+        placed = rack["build"](meshes, bones, mapping)
+        for shape, tris, fn, height in mapping:
+            guns.append(("GUN " + shape["name"], "Pelvis" if height < WAIST else "Chest", shape["path"],
+                         [dict(shape, tris=tris)], fn))
+        for colour, q in placed:
+            if colour in (rack["BAND"], rack["BOLT"]):
+                low = sum(v[2] for v in q["verts"]) / len(q["verts"]) < WAIST
+                rack_metal.setdefault("Pelvis" if low else "Chest", []).append(q)
+    # The harness sources pass through two node transforms (see below); the guns through one.
+    for colour, bone, path, kept_shapes, to_suit, passes in [j + (2,) for j in jobs] + [g + (1,) for g in guns]:
         source = Nif(os.path.join(meshes, path + ".nif"))
         for kept_shape in kept_shapes:
             data = shape_data(source, kept_shape["name"])
+            clear = 0
+            if data["desc"] == COLOURED:       # drop the colours, and tell the shader
+                data = dict(data, desc=STATIC, vertices=[v[:20] for v in data["vertices"]])
+                clear = VERTEX_COLOURS
             if data["desc"] not in (STATIC, SKINNED):
                 raise SystemExit("%s: unexpected vertex layout %x" % (kept_shape["name"], data["desc"]))
             used = sorted({i for t in kept_shape["tris"] for i in t})
@@ -320,7 +341,7 @@ def main():
             def turned(v):
                 # Twice: nifpreview's shapes already carry the node transforms and the harness's
                 # model() applies them again, so the positions have them twice.
-                for r in turns * 2:
+                for r in turns * passes:
                     v = tuple(sum(r[3 * a + b] * v[b] for b in range(3)) for a in range(3))
                 return v
             packed = lambda v: bytes(max(0, min(255, round((x + 1) * 127.5))) for x in v)
@@ -349,7 +370,7 @@ def main():
             shape_at = next(i for i, b in enumerate(source.blocks)
                             if b[0].endswith("TriShape") and source.av_object(i)[0] == kept_shape["name"])
             alpha_at = struct.unpack_from("<i", source.d, source.av_object(shape_at)[2] + 24)[0]
-            add(colour, bone, vertices, tris, source, data["shader"], alpha_at)
+            add(colour, bone, vertices, tris, source, data["shader"], alpha_at, clear)
 
     def in_bone(bone, p, *directions):
         origin = place["to_bone"](bones[bone], p)
@@ -418,6 +439,8 @@ def main():
     elif args.leg == "torso":
         metal["Chest"] = [q for c, q in junk_parts if c == harness["BOLT"]]
         metal["Tank_Armor"] = [q for c, q in bird_parts if c == harness["CHAIN"]]
+        for bone, solids in rack_metal.items():
+            metal[bone] = metal.get(bone, []) + solids
     else:
         for colour, bone in JUNK["right"]:
             piece = next(p for p in harness["PIECES"] if p[0] == harness[colour])

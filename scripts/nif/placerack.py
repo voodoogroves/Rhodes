@@ -37,7 +37,7 @@ COMBAT_BARREL_AT, COMBAT_MAG_AT = (0.0, 23.46, 2.78), (-0.05, 17.14, 0.32)
 # Each gun: which, breech end (x, y, z), direction it points, roll about the barrels (degrees),
 # size, and barrel (and fore-grip) length against the game's short barrels.
 GUNS = (
-    ("triple", (12.8, -13.0, 138.0), (0.04, 1.0, 0.02), -9.0, 0.95, 1.0),     # along the collar, right
+    ("triple", (13.8, -13.0, 138.0), (0.04, 1.0, 0.02), -54.0, 0.95, 1.0),     # along the collar, right
     ("combat", (-12.8, -14.0, 138.0), (-0.05, 1.0, -0.01), 52.0, 0.92, 0.85),  # along the collar, left
     ("double", (14.5, -19.0, 99.0), (0.05, 1.0, -0.05), -66.0, 0.88, 0.55),    # at the belt, right
     ("sawed", (-14.5, -20.0, 101.0), (-0.04, 1.0, 0.04), 62.0, 0.90, 0.55),    # at the belt, left
@@ -65,8 +65,9 @@ def shortened(shape, start, factor):
 def gun_parts(meshes, kind, length):
     """A short shotgun's shapes in one frame (barrels along +Y): [(colour, shape, offset)].
     Shells belong to the reload animation and a gun at rest does not show them."""
-    def load(path):
-        return Nif(os.path.join(meshes, "weapons", path + ".nif")).shapes()
+    def load(path):                             # each shape remembers its model, for the writer
+        return [dict(q, path="weapons/" + path)
+                for q in Nif(os.path.join(meshes, "weapons", path + ".nif")).shapes()]
     none = (0.0, 0.0, 0.0)
     if kind in ("double", "triple"):
         head = "handmadeshotgun/handmadeshotgun_"
@@ -88,7 +89,7 @@ def gun_parts(meshes, kind, length):
     return out + [(WOOD, q, none) for q in load("combatshotgun/stockshort")]
 
 
-def gun(parts, breech, direction, roll, size):
+def gun(parts, breech, direction, roll, size, mapping=None):
     f = unit(direction)
     up = unit(tuple((0.0, 0.0, 1.0)[k] - f[k] * f[2] for k in range(3)))
     right = cross(f, up)
@@ -101,6 +102,8 @@ def gun(parts, breech, direction, roll, size):
             x, y, z = p[0] + at[0], p[1] + at[1] + 4.0, p[2] + at[2]
             return tuple(breech[k] + size * (right[k] * x + f[k] * y + up[k] * z) for k in range(3))
         out.append((colour, moved(shape, shape["tris"], fn)))
+        if mapping is not None:                 # for a model writer: the source and its placing
+            mapping.append((shape, shape["tris"], fn, breech[2]))
     return out
 
 
@@ -154,7 +157,7 @@ def side_strap(body, z, back, front, half):
     return out
 
 
-def rebar(meshes, a, b, which):
+def rebar(meshes, a, b, which, mapping=None):
     """One of the Power Fist's bars, stretched to run from a to b."""
     shape = next(q for q in Nif(os.path.join(meshes, "weapons/powerfist/rebarfist.nif")).shapes()
                  if q["name"] == "RebarFist:0")
@@ -175,11 +178,14 @@ def rebar(meshes, a, b, which):
         t = (p[0] - low) / (high - low)
         return tuple(a[k] + (b[k] - a[k]) * t + side[k] * (p[1] - mid[0]) + other[k] * (p[2] - mid[1])
                      for k in range(3))
+    if mapping is not None:
+        mapping.append((dict(shape, path="weapons/powerfist/rebarfist"), group, fn, a[2]))
     return [(BAR, moved(shape, group, fn))]
 
 
-def build(meshes, bones):
-    """The rack's parts on the suit."""
+def build(meshes, bones, mapping=None):
+    """The rack's parts on the suit. With `mapping`, every part cut from a game model is also
+    listed there as (shape, triangles, placing, height), for a model writer."""
     pa = os.path.join(meshes, "actors/powerarmor/characterassets")
     body = []
     for model in ("frame.nif", "mods/pa_raider_body.nif"):
@@ -192,7 +198,7 @@ def build(meshes, bones):
                          for j in range(4) for k in range(4 - j)]
     rack = []
     for kind, breech, direction, roll, size, length in GUNS:
-        placed = gun(gun_parts(meshes, kind, length), breech, direction, roll, size)
+        placed = gun(gun_parts(meshes, kind, length), breech, direction, roll, size, mapping)
         rack += placed + clamp(breech, direction, size, placed)
     for spec in STRAPS:
         rack += side_strap(body, *spec)
@@ -202,7 +208,7 @@ def build(meshes, bones):
         held = tuple(breech[k] + f[k] * CLAMP * size for k in range(3))
         for lift in (-2.5, 2.5):
             rack += rebar(meshes, (side * 7.0, held[1] - 7.0, held[2] + lift),
-                          (held[0] - side * 3.5, held[1], held[2] + lift), n % 3)
+                          (held[0] - side * 3.5, held[1], held[2] + lift), n % 3, mapping)
     return rack
 
 

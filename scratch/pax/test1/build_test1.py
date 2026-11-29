@@ -47,8 +47,8 @@ Round 5, crafted power armor piece spike, no scripts:
   "Scrappy Raider Right Leg" is the same from the Raider right leg, its recipe asking for a cooking
   pot and a hubcap; its model goes at Meshes\\PAX\\Armor\\ScrappyRightLeg.nif.
 
-  "Scrappy Raider Torso" likewise from the Raider torso (500 / 220 / 100 welded; six aluminum and
-  eight steel and six plastic); its model goes at Meshes\\PAX\\Armor\\ScrappyTorso.nif.
+  "Scrappy Raider Torso" likewise from the Raider torso (500 / 220 / 100 welded; six aluminum,
+  eight steel, six plastic and a double-barrel shotgun); its model goes at Meshes\\PAX\\Armor\\ScrappyTorso.nif.
 
   "Scrappy Raider Bladed Right Arm" from the Raider right arm, with its own naming copy; its recipe
   asks for three aluminum, steel and the sacrificial blade from Kremvh's Tooth. Its model goes at
@@ -351,6 +351,7 @@ TOOTH_BLADE = 0x0022576E                    # the loose sacrificial blade mod ta
 BLADED_NAMING = 0x0100086D                  # its names read "Scrappy Raider Bladed"
 BLADED_SWAPS = {"Raider Power": "Scrappy Raider Bladed", "Raider Power II": "Scrappy Raider Bladed"}
 POWER_FIST = 0x0011B336                     # WEAP PowerFist
+DOUBLE_BARREL = 0x00092217                  # WEAP DoubleBarrelShotgun, for the torso's guns
 BRICK_NAMING = 0x01000893
 BRICK_SWAPS = {"Raider Power": "Scrappy Raider Brick", "Raider Power II": "Scrappy Raider Brick"}
 LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our model, editor ids, name, junk
@@ -361,10 +362,10 @@ LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our m
      ("PAXScrapLegModelRight", "PAXScrapLegRight", "PAXScrapLegRecipeRight"),
      "Scrappy Raider Right Leg", ((COOKING_POT, 1), (HUBCAP, 1)), LIMB),
     # The torso wears a road sign and a lawn flamingo, which are no inventory items: metal for the
-    # sign and plastic for the bird.
+    # sign and plastic for the bird. One shotgun stands for the guns built into it.
     ((0x01000867, 0x01000868, 0x01000869), 0x00140C57, 0x00137B7C, r"PAX\Armor\ScrappyTorso.nif",
      ("PAXScrapTorsoModel", "PAXScrapTorso", "PAXScrapTorsoRecipe"),
-     "Scrappy Raider Torso", ((PLASTIC, 6),), TORSO),
+     "Scrappy Raider Torso", ((PLASTIC, 6), (DOUBLE_BARREL, 1)), TORSO),
     ((0x0100086A, 0x0100086B, 0x0100086C), 0x00140C53, 0x00137B7F, r"PAX\Armor\ScrappyBladedArm.nif",
      ("PAXScrapBladedModel", "PAXScrapBladedArm", "PAXScrapBladedRecipe"),
      "Scrappy Raider Bladed Right Arm", ((TOOTH_BLADE, 1),), ARM),

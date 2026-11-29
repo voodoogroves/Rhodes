@@ -561,3 +561,31 @@ To decide:
 - Built while the game was running and installed after it closed; previous plugin kept as `~/Downloads/PAXTest1.esp.before-ablative`. Not seen in game. To test: stats, whether pieces already crafted take the new values, and how fast they wear.
 - **In game (owner screenshots, 2026-11-29):** pieces crafted earlier show the new values. The bladed right arm reads 70 / 25 / 150 and health 250/250. The **helmet sign "looks good"**; "WAY" is readable on it from in front. Not separately reported: torso, leg and helmet stats, head turning, view from inside, headlamp, save and reload, wear rate.
 
+### Shotgun harness model (2026-11-29; built, not yet tested)
+- `writeleg.py --piece torso` now also merges `placerack.py`'s fifth layout into the Scrappy torso: collar pair (handmade triple, combat shotgun) and rebar on `Chest`, belt pair (handmade double, sawed-off) and rebar on `Pelvis`, clamps, bolts and side straps in the torso's metal. `CombatShotgunBarrelShort:0` has its vertex colours dropped. About 1.18 MB (was about 540 KB). The other seven models rebuild byte for byte; no plugin change.
+- Needs Creation Club `ccFRSFO4001-HandmadeShotgun` (in the Test profile load order).
+- Preview `~/Downloads/PAX-claw-previews/raider/guns/torso_built.png`. In the preview the collar guns pass right by the ends of the helmet sign: watch head turning.
+- Installs when the game closes; previous model kept as `~/Downloads/ScrappyTorso.v2-before-guns.nif`.
+- To test: loads without a crash, textures, arm movement and clipping, belt guns while walking and crouching, first person, save and reload. The recipe does not yet ask for shotguns (not decided).
+
+### Volley rules and first firing spike (owner, 2026-11-29; built, not yet run)
+- **2 to 4 blasts** per block, tied to ammo. The owner is not worried about power creep: it is no legendary weapon, aim will be poor, and shotguns are generally outclassed without per-pellet legendary effects.
+- **The torso recipe requires a shotgun:** Double-Barrel Shotgun `00092217` added to `xx000869` (installs when the game closes; previous plugin `~/Downloads/PAXTest1.esp.before-torso-shotgun`).
+- **Fallback (owner):** if the volley cannot track ammo, the recipe also consumes shells.
+- `fo4-pax` `papyrus/PAX/VolleyProof.psc` (compiled and installed in "PAX Script Spike"): in power armor, on a new block, fires the base double barrel from the player 2 to 4 times with a shell each, about 3 s cooldown; removes a shell itself when `Weapon.Fire` takes none, and reports which did. Unknown: where the blast comes from, whether it hits the wearer, its damage.
+
+### Gun torso and volley, first run (in game, owner, 2026-11-29)
+- The gun torso shows, textured (screenshot). The collar triple barrel runs through the cage wire.
+- `VolleyProof` fired: blasts appear to come from the **right hip** (owner's impression), sound **very muted**; four shots seen in a volley. Final box: 13 volleys, 37 blasts, shells 1000 to 963, **taken by firing 0, by script 37**. So `Weapon.Fire` takes no shells and the script's removal tracks them: **ammo works, no crafting fallback needed.** The box came well after 90 s.
+- Owner: **drop to one shell** (one blast per block; replaces 2 to 4). The shot seems to pick up the set's melee additions (owner's impression, cause unknown). Wants the sound of a double barrel blast.
+
+### Second round (built 2026-11-29; installs when the game closes, not tested)
+- One blast and one shell per block, 3 s cooldown, timed in real seconds. The script plays our `SOUN` `xx0008B0` (descriptor `WPNShotgunDoubleBarrelFirePlayer` `0016D542`), added to `PAXTest1.esp`.
+- Triple barrel rolled 45 degrees counter-clockwise (seen from in front) and moved 1 out: no barrel edge crosses the vanilla torso or helmet ahead of the breech in an offline check (a 90 degree roll did cross).
+- Backups: `~/Downloads/PAXTest1.esp.before-volley-sound`, `~/Downloads/ScrappyTorso.v3-before-roll.nif`.
+- Later: lower damage and spread through our own weapon record, firing without a console command, origin.
+- In game (owner screenshot, 2026-11-29): the rolled triple barrel "looks good". The volley's second round is not yet reported.
+- In game (owner screenshot, 2026-11-29): 9 blasts, shells 994 to 985, so **one blast and one shell per block works**. **Sound: MISSING.** Cause: a Papyrus `Sound` is the sound descriptor (`SNDR`) itself, not a `SOUN` marker (offline CK wiki, "Sound Script"; vanilla script properties checked point at `SNDR`). The script now takes `0016D542` directly; `xx0008B0` is removed from the plugin. Awaiting test.
+- In game (owner screenshot, 2026-11-29): **Sound: found**; 7 blasts, shells 1000 to 993. How it sounds is not yet reported.
+
+- Owner (2026-11-29): the blast sounds like a double barrel, "it was good". Melee mods carrying into the shot is normal Fallout 4 behaviour (owner recalls grenades doing the same) and accepted. Wants a **wider, looser spread** so fewer pellets hit one target.
