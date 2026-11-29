@@ -59,6 +59,9 @@ Round 5, crafted power armor piece spike, no scripts:
   Meshes\\PAX\\Armor\\ScrappyBrickArm.nif. While worn, punches do 25% more damage and
   the target's damage resistance counts 25% less.
 
+  Each of these recipes also uses up the matching vanilla Raider piece, from the inventory or the
+  workshop; the recipe's description warns about it.
+
   Backup recipes at the chemistry station make a teddy bear, a cooking pot or a hubcap from many
   more components than they scrap into.
 
@@ -363,6 +366,11 @@ LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our m
 ]
 
 
+# The station draws from the workshop too, and takes whichever matching piece it likes.
+RECIPE_WARNING = ("Uses up a Raider piece, yours or one in the workshop. Nothing from it carries "
+                  "over. Keep any you value out of both.")
+
+
 def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
     """A new leg, torso or arm, its model mod and its recipe."""
     own_mod, own, own_recipe = ids
@@ -413,10 +421,11 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
                  if esp.edid(fields) == weld_recipe), None)
     if weld is None:
         raise SystemExit("FAIL: the vanilla welding recipe was not found")
-    parts = struct.pack("<2I", STEEL, steel) + b"".join(struct.pack("<2I", *item) for item in junk)
+    # The matching Raider piece is used up too: the recipe is an upgrade, not armor from nothing.
+    parts = struct.pack("<2I", STEEL, steel) + b"".join(struct.pack("<2I", *item) for item in junk + ((piece, 1),))
     recipe = record("COBJ", own_recipe, b"".join([
         text("EDID", edids[2]), sub("FVPA", weld + parts),
-        text("DESC", "Spike: a crafted power armor piece."), u32("CNAM", own),
+        text("DESC", RECIPE_WARNING), u32("CNAM", own),
         u32("BNAM", CHEMLAB), u32("FNAM", RECIPE_UTILITY), u32("INTV", 1)]))
     return omod, armo, recipe
 
