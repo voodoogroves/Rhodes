@@ -25,6 +25,46 @@ Round 3, ritual claw gauntlet (right arm, slot 53), no scripts:
   Chemistry station recipe: Claw In from a machete and one steel, gated on the perk
   PAXClawResearch (add it by console; the real research and SPECIAL cost need a script).
 
+Round 4, Raider right arm swap spike, no scripts and no new models:
+  Two arm model mods of our own on the vanilla arm model attach point, offered only on items with
+  ma_PA_Raider_RArm (the plain Raider right arm and the Overboss one carry it):
+  "PAX Spike Arm (T-60 look)" points at the vanilla T-60 right arm so a swap is obvious, and
+  "PAX Raider Arm" points back at the vanilla Raider model. Each has a one-steel recipe. The
+  question is whether the power armor station offers the slot and what the swap keeps.
+
+Round 5, crafted power armor piece spike, no scripts:
+  "Scrappy Raider Left Leg": a new armor piece copied from the vanilla Raider left leg, crafted with
+  Welded Plate already on it. Its own values are health 110, armor 130 and energy resistance 150,
+  so it comes out at 160 / 150 / 150 (above Raider II, armor just under Overboss). The recipe
+  charges the vanilla welding components, steel and a teddy bear. It has its own copy of the power armor naming
+  rules so it reads "Scrappy Raider" (English only, read from the game's string table at build time),
+  and one combination that fits our own
+  leg model mod. That mod points at our own model, the Raider left leg with junk merged in
+  (scripts/nif/writeleg.py), put at Meshes\\PAX\\Armor\\ScrappyLeftLeg.nif in the mod.
+  Chemistry station recipe.
+
+  "Scrappy Raider Right Leg" is the same from the Raider right leg, its recipe asking for a cooking
+  pot and a hubcap; its model goes at Meshes\\PAX\\Armor\\ScrappyRightLeg.nif.
+
+  "Scrappy Raider Torso" likewise from the Raider torso (320 / 290 / 290 welded; six aluminum and
+  eight steel and six plastic); its model goes at Meshes\\PAX\\Armor\\ScrappyTorso.nif.
+
+  "Scrappy Raider Bladed Right Arm" from the Raider right arm, with its own naming copy; its recipe
+  asks for three aluminum, steel and the sacrificial blade from Kremvh's Tooth. Its model goes at
+  Meshes\\PAX\\Armor\\ScrappyBladedArm.nif. While worn, punches carry the bleed and
+  poison of Kremvh's Tooth (the vanilla enchantments' effects, applied by a hidden perk).
+
+  "Scrappy Raider Brick Left Arm" from the Raider left arm, with its own naming copy; its recipe
+  asks for three aluminum, steel and a Power Fist. Its model goes at
+  Meshes\\PAX\\Armor\\ScrappyBrickArm.nif. While worn, punches do 25% more damage and
+  the target's damage resistance counts 25% less.
+
+  Each of these recipes also uses up the matching vanilla Raider piece, from the inventory or the
+  workshop; the recipe's description warns about it.
+
+  Backup recipes at the chemistry station make a teddy bear, a cooking pot or a hubcap from many
+  more components than they scrap into.
+
 Writes PAXTest1.esp (light; master Fallout4.esm) in a zip that MO2 can install. It holds only
 records that point at base game models; the add-perk magic effect's data is copied from
 Fallout4.esm at build time. The zip is build output: do not commit it.
@@ -32,6 +72,7 @@ Fallout4.esm at build time. The zip is build output: do not commit it.
 import struct
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/esp"))
@@ -203,6 +244,290 @@ def claws():
             "PERK": [damage, research]}
 
 
+RAIDER_ARM_MOD, T60_ARM_MOD = 0x00137B7F, 0x00055F93  # OMOD PA_Raider_RArm, PA_T60_RArm
+RAIDER_RIGHT_ARM = 0x00184180                       # keyword ma_PA_Raider_RArm
+ARM_ATTACH_POINT = 0x00055F8E                       # ap_PowerArmor_RArmMod
+ARM_SWAPS = [  # editor id, name, vanilla mod whose model it uses; append only (form IDs from 0x850)
+    ("PAXSpikeArm", "PAX Spike Arm (T-60 look)", T60_ARM_MOD),
+    ("PAXRaiderArm", "PAX Raider Arm", RAIDER_ARM_MOD),
+]
+
+
+def arm_swaps():
+    """Arm model mods and their recipes. DATA is the vanilla Raider arm mod's, unchanged, so the
+    attach point, child slots and added keywords match; only the model differs."""
+    vanilla = {formid: dict(fields) for _, formid, fields in esp.records(str(GAME), {"OMOD"})
+               if formid in (RAIDER_ARM_MOD, T60_ARM_MOD)}
+    data = vanilla[RAIDER_ARM_MOD]["DATA"]
+    if struct.unpack_from("<I", data, 16)[0] != ARM_ATTACH_POINT:
+        raise SystemExit("FAIL: the vanilla Raider arm mod is not on the expected attach point")
+    mods, recipes = [], []
+    for n, (edid, name, source) in enumerate(ARM_SWAPS):
+        omod, cobj = 0x01000850 + 2 * n, 0x01000851 + 2 * n
+        mods.append(record("OMOD", omod, b"".join([
+            text("EDID", edid), text("FULL", name), text("DESC", "Arm swap test."),
+            sub("MODL", vanilla[source]["MODL"]), sub("DATA", data),
+            u32("MNAM", RAIDER_RIGHT_ARM)])))
+        recipes.append(record("COBJ", cobj, b"".join([
+            text("EDID", edid + "Recipe"), sub("FVPA", struct.pack("<2I", STEEL, 1)),
+            text("DESC", ""), u32("CNAM", omod), u32("INTV", 1)])))
+    return mods, recipes
+
+
+RAIDER_LEFT_LEG, RAIDER_LEG_MOD = 0x00140C55, 0x00137B7E   # ARMO, OMOD PA_Raider_LLeg
+LEG_LINING, LEG_PAINT = 0x0018418B, 0x00077D3A      # Welded Plate, and the vanilla leg's null mod
+LEG_STEEL = 3                                       # test amount, beside the welding aluminum
+TEDDY_BEAR = 0x00059B14                             # MISC TeddyBear, the junk this leg wears
+# Our model: build it with scripts/nif/writeleg.py and put it at this path under Meshes in the mod.
+SPIKE_LEG_MODEL = r"PAX\Armor\ScrappyLeftLeg.nif"
+OWN_LEG_MOD, OWN_LEG, OWN_LEG_RECIPE = 0x01000860, 0x01000861, 0x01000862
+LEG_HEALTH, LEG_ARMOR, LEG_ENERGY = 110, 130, 150  # as crafted, before the lining
+LEG_NAME = "Scrappy Raider Left Leg"
+PA_NAMING, OWN_NAMING = 0x00188160, 0x01000863     # INNR dn_PowerArmor and our copy of it
+NAME_SWAPS = {"Raider Power": "Scrappy Raider", "Raider Power II": "Scrappy Raider"}
+INTERFACE = GAME.with_name("Fallout4 - Interface.ba2")
+
+
+def english_strings():
+    """The base game's English string table, {id: text}, read from the interface archive."""
+    with open(INTERFACE, "rb") as f:
+        magic, _, kind, count, names_at = struct.unpack("<4sI4sIQ", f.read(24))
+        if magic != b"BTDX" or kind != b"GNRL":
+            raise SystemExit("FAIL: unexpected interface archive")
+        entries = [struct.unpack("<I4sIIQIII", f.read(36)) for _ in range(count)]
+        f.seek(names_at)
+        names = [f.read(struct.unpack("<H", f.read(2))[0]).decode("latin1").lower() for _ in range(count)]
+        entry = entries[names.index("strings\\fallout4_en.strings")]
+        offset, packed, size = entry[4], entry[5], entry[6]
+        f.seek(offset)
+        data = zlib.decompress(f.read(packed)) if packed else f.read(size)
+    total = struct.unpack_from("<I", data)[0]
+    start = 8 + 8 * total
+    out = {}
+    for i in range(total):
+        key, at = struct.unpack_from("<II", data, 8 + 8 * i)
+        out[key] = data[start + at:data.index(b"\0", start + at)]
+    return out
+
+
+def naming(formid=OWN_NAMING, edid="PAXScrapNaming", swaps=NAME_SWAPS):
+    """Our copy of the power armor naming rules, with the Raider words changed."""
+    words = english_strings()
+    fields = next(fields for _, formid, fields in esp.records(str(GAME), {"INNR"}) if formid == PA_NAMING)
+    body, swapped = [], set()
+    for tag, data in fields:
+        if tag == "EDID":
+            body.append(text("EDID", edid))
+        elif tag == "WNAM":
+            word = words.get(struct.unpack("<I", data)[0], b"")
+            old = word.decode("cp1252")
+            if old in swaps:
+                swapped.add(old)
+                word = swaps[old].encode("cp1252")
+            body.append(sub("WNAM", word + b"\0"))
+        else:
+            body.append(sub(tag, data))
+    if swapped != set(swaps):
+        raise SystemExit("FAIL: the naming rules do not hold the Raider words")
+    return record("INNR", formid, b"".join(body))
+
+
+RIGHT_LEG_MODEL = r"PAX\Armor\ScrappyRightLeg.nif"
+PLASTIC = 0x0001FAB7                                # component, for the flamingo
+COOKING_POT, HUBCAP = 0x00059ABA, 0x0007E941        # the right leg's junk (it wears a frying pan)
+# health, armor, energy as crafted; welded-lining mod; vanilla welding recipe; extra steel
+LIMB = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, LEG_LINING, "co_PA_Raider_Leg_Lining_B", LEG_STEEL)
+TORSO = (220, 270, 290, 0x0018418E, "co_PA_Raider_Torso_Lining_B", 8)   # 320 / 290 / 290 welded
+ARM = (LEG_HEALTH, LEG_ARMOR, LEG_ENERGY, 0x0018418A, "co_PA_Raider_Arm_Lining_B", LEG_STEEL)
+TOOTH_BLADE = 0x0022576E                    # the loose sacrificial blade mod taken off Kremvh's Tooth
+BLADED_NAMING = 0x0100086D                  # its names read "Scrappy Raider Bladed"
+BLADED_SWAPS = {"Raider Power": "Scrappy Raider Bladed", "Raider Power II": "Scrappy Raider Bladed"}
+POWER_FIST = 0x0011B336                     # WEAP PowerFist
+BRICK_NAMING = 0x01000893
+BRICK_SWAPS = {"Raider Power": "Scrappy Raider Brick", "Raider Power II": "Scrappy Raider Brick"}
+LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our model, editor ids, name, junk
+    ((OWN_LEG_MOD, OWN_LEG, OWN_LEG_RECIPE), RAIDER_LEFT_LEG, RAIDER_LEG_MOD, SPIKE_LEG_MODEL,
+     ("PAXScrapLegModel", "PAXScrapLegLeft", "PAXScrapLegRecipe"), LEG_NAME,
+     ((TEDDY_BEAR, 1),), LIMB),
+    ((0x01000864, 0x01000865, 0x01000866), 0x00140C56, 0x00137B80, RIGHT_LEG_MODEL,
+     ("PAXScrapLegModelRight", "PAXScrapLegRight", "PAXScrapLegRecipeRight"),
+     "Scrappy Raider Right Leg", ((COOKING_POT, 1), (HUBCAP, 1)), LIMB),
+    # The torso wears a road sign and a lawn flamingo, which are no inventory items: metal for the
+    # sign and plastic for the bird.
+    ((0x01000867, 0x01000868, 0x01000869), 0x00140C57, 0x00137B7C, r"PAX\Armor\ScrappyTorso.nif",
+     ("PAXScrapTorsoModel", "PAXScrapTorso", "PAXScrapTorsoRecipe"),
+     "Scrappy Raider Torso", ((PLASTIC, 6),), TORSO),
+    ((0x0100086A, 0x0100086B, 0x0100086C), 0x00140C53, 0x00137B7F, r"PAX\Armor\ScrappyBladedArm.nif",
+     ("PAXScrapBladedModel", "PAXScrapBladedArm", "PAXScrapBladedRecipe"),
+     "Scrappy Raider Bladed Right Arm", ((TOOTH_BLADE, 1),), ARM),
+    ((0x01000890, 0x01000891, 0x01000892), 0x00140C52, 0x00137B7D, r"PAX\Armor\ScrappyBrickArm.nif",
+     ("PAXScrapBrickModel", "PAXScrapBrickArm", "PAXScrapBrickRecipe"),
+     "Scrappy Raider Brick Left Arm", ((POWER_FIST, 1),), ARM),
+]
+
+
+# The station draws from the workshop too, and takes whichever matching piece it likes.
+RECIPE_WARNING = ("Uses up a Raider piece, yours or one in the workshop. Nothing from it carries "
+                  "over. Keep any you value out of both.")
+
+
+def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats):
+    """A new leg, torso or arm, its model mod and its recipe."""
+    own_mod, own, own_recipe = ids
+    health_, armor_, energy_, lining, weld_recipe, steel = stats
+    def vanilla(kind, wanted):
+        return next(fields for _, formid, fields in esp.records(str(GAME), {kind}) if formid == wanted)
+    mod = dict(vanilla("OMOD", vanilla_mod))
+    omod = record("OMOD", own_mod, b"".join([
+        text("EDID", edids[0]), text("FULL", "Scrap Leg Frame"), text("DESC", ""),
+        text("MODL", model), sub("DATA", mod["DATA"])]))
+    # One default combination: no keywords, three included mods (7 bytes each).
+    combination = (struct.pack("<II", 3, 0) + bytes(4) + struct.pack("<hBBH", -1, 1, 0, 0)
+                   + b"".join(struct.pack("<IBBB", m, 0, 0, 1) for m in (own_mod, lining, LEG_PAINT)))
+    body, seen = [], set()
+    for tag, data in vanilla("ARMO", piece):
+        seen.add(tag)
+        if tag == "EDID":
+            body.append(text("EDID", edids[1]))
+        elif tag == "FULL":
+            body.append(text("FULL", name))
+            if "Bladed" in name:                    # worn effects: the Tooth's bleed and poison
+                body.append(u32("EITM", OWN_TOOTH_ENCH))
+            if "Brick" in name:                     # harder punches that ignore some armor
+                body.append(u32("EITM", OWN_BRICK_ENCH))
+        elif tag == "DESC":
+            body.append(text("DESC", ""))
+        elif tag == "DATA":
+            value, weight, health = struct.unpack("<IfI", data)
+            body.append(sub(tag, struct.pack("<IfI", value, weight, health_)))
+        elif tag == "FNAM":
+            body.append(sub(tag, struct.pack("<H", armor_) + data[2:]))
+        elif tag == "DAMA":
+            pairs = [struct.unpack_from("<II", data, i) for i in range(0, len(data), 8)]
+            body.append(sub(tag, b"".join(struct.pack("<II", kind, energy_
+                                                      if kind == ENERGY else amount) for kind, amount in pairs)))
+        elif tag == "INRD":
+            body.append(u32("INRD", BLADED_NAMING if "Bladed" in name else
+                            BRICK_NAMING if "Brick" in name else OWN_NAMING))
+        elif tag == "OBTE":
+            body += [u32("OBTE", 1), sub("OBTS", combination)]
+        elif tag != "OBTS":
+            body.append(sub(tag, data))
+    if not {"DATA", "FNAM", "DAMA", "OBTE", "STOP"} <= seen:
+        raise SystemExit("FAIL: the vanilla Raider leg record is not as expected")
+    armo = record("ARMO", own, b"".join(body))
+    # The cost of welding it: the components of the vanilla Welded Plate recipe, plus steel.
+    weld = next((dict(fields)["FVPA"] for _, _, fields in esp.records(str(GAME), {"COBJ"})
+                 if esp.edid(fields) == weld_recipe), None)
+    if weld is None:
+        raise SystemExit("FAIL: the vanilla welding recipe was not found")
+    # The matching Raider piece is used up too: the recipe is an upgrade, not armor from nothing.
+    parts = struct.pack("<2I", STEEL, steel) + b"".join(struct.pack("<2I", *item) for item in junk + ((piece, 1),))
+    recipe = record("COBJ", own_recipe, b"".join([
+        text("EDID", edids[2]), sub("FVPA", weld + parts),
+        text("DESC", RECIPE_WARNING), u32("CNAM", own),
+        u32("BNAM", CHEMLAB), u32("FNAM", RECIPE_UTILITY), u32("INTV", 1)]))
+    return omod, armo, recipe
+
+
+COPPER, LEATHER, CLOTH = 0x0001FA9C, 0x0001FAAE, 0x001223C7        # components
+ADHESIVE, ALUMINUM, SCREWS = 0x0001FAA5, 0x0001FA91, 0x0003D294
+# Backup recipes for the junk the scrappy pieces ask for, in case it gets scrapped. Each costs
+# several times what the item scraps into, so finding one stays the better deal.
+BACKUPS = [  # editor id, vanilla item made, cost; append only (form IDs from 0x870)
+    ("PAXStitchTeddy", TEDDY_BEAR, ((CLOTH, 10), (LEATHER, 3), (ADHESIVE, 3))),   # scraps: cloth 3, leather 1
+    ("PAXHammerPot", 0x00059ABA, ((STEEL, 10), (COPPER, 3))),                     # scraps: steel 2, copper 1
+    ("PAXHammerHubcap", 0x0007E941, ((ALUMINUM, 8), (STEEL, 4), (SCREWS, 4))),    # scraps: aluminum 2, screws 2
+]
+
+
+def backups():
+    return [record("COBJ", 0x01000870 + n, b"".join([
+        text("EDID", edid), sub("FVPA", b"".join(struct.pack("<2I", *part) for part in cost)),
+        text("DESC", "A stand-in for one lost to the scrap pile."), u32("CNAM", item),
+        u32("BNAM", CHEMLAB), u32("FNAM", RECIPE_UTILITY), u32("INTV", 1)]))
+        for n, (edid, item, cost) in enumerate(BACKUPS)]
+
+
+OWN_TOOTH_SPELL, OWN_TOOTH_PERK, OWN_TOOTH_EFFECT, OWN_TOOTH_ENCH = 0x01000880, 0x01000881, 0x01000882, 0x01000883
+TOOTH_ENCHANTS = (0x0009733E, 0x00085700)     # Kremvh's Tooth: EnchWeapModBleed, its legendary poison
+KNUCKLE_SPELL = 0x0014615A                    # SpellPA_RustyKnuckles, a spell delivered by a hit
+APPLY_ON_HIT = (51, 10)                       # perk entry point and function, as Rusty Knuckles' perk
+
+
+def tooth_effects():
+    """What wearing the bladed arm does: a hidden perk whose punches carry the Tooth's bleed and
+    poison, granted by a constant enchantment on the piece. No script."""
+    wanted = {KNUCKLE_SPELL, ADD_PERK_EFFECT, ADD_PERK_ENCH, *TOOTH_ENCHANTS}
+    vanilla = {formid: fields for _, formid, fields in esp.records(str(GAME), {"MGEF", "ENCH", "SPEL"})
+               if formid in wanted}
+    if set(vanilla) != wanted:
+        raise SystemExit("FAIL: a vanilla record for the Tooth's effects was not found")
+    hit = dict(vanilla[KNUCKLE_SPELL])
+    # The weapon enchantments' own effect entries, unchanged: same effects, strength and duration.
+    effects = []
+    for ench in TOOTH_ENCHANTS:
+        copied = [sub(tag, data) for tag, data in vanilla[ench] if tag in ("EFID", "EFIT", "CTDA")]
+        if not copied:
+            raise SystemExit("FAIL: a Tooth enchantment holds no effect")
+        effects += copied
+    spell = record("SPEL", OWN_TOOTH_SPELL, b"".join([
+        text("EDID", "PAXToothHit"), sub("OBND", bytes(12)), text("FULL", "Tooth Blade"),
+        sub("ETYP", hit["ETYP"]), text("DESC", ""), sub("SPIT", hit["SPIT"])] + effects))
+    # Weapon tab (1 of 3): unarmed attacks only.
+    perk_ = record("PERK", OWN_TOOTH_PERK, b"".join([
+        text("EDID", "PAXToothPerk"), text("FULL", "Tooth Blade"),
+        text("DESC", "Punches cause bleeding and poison."), sub("DATA", bytes((0, 0, 1, 0, 1))),
+        sub("PRKE", bytes((2, 0, 0))), sub("DATA", bytes((*APPLY_ON_HIT, 3))),
+        sub("PRKC", bytes((1,))), condition(HAS_KEYWORD, UNARMED),
+        sub("EPFT", b"\x05"), sub("EPFB", bytes(2)), u32("EPFD", OWN_TOOTH_SPELL), sub("PRKF", b"")]))
+    data = dict(vanilla[ADD_PERK_EFFECT])["DATA"]
+    if data.count(VANILLA_PERK) != 1:
+        raise SystemExit("FAIL: the vanilla add-perk effect is not as expected")
+    effect = record("MGEF", OWN_TOOTH_EFFECT, b"".join([
+        text("EDID", "PAXToothAddPerk"), text("FULL", "Tooth Blade"),
+        sub("DATA", data.replace(VANILLA_PERK, struct.pack("<I", OWN_TOOTH_PERK))),
+        sub("SNDD", b""), sub("DNAM", bytes(4))]))
+    ench = record("ENCH", OWN_TOOTH_ENCH, b"".join([
+        text("EDID", "PAXToothEnch"), sub("OBND", bytes(12)), text("FULL", "Tooth Blade"),
+        sub("ENIT", dict(vanilla[ADD_PERK_ENCH])["ENIT"]),
+        u32("EFID", OWN_TOOTH_EFFECT), sub("EFIT", struct.pack("<fII", 0.0, 0, 0))]))
+    return spell, perk_, effect, ench
+
+
+OWN_BRICK_PERK, OWN_BRICK_EFFECT, OWN_BRICK_ENCH = 0x01000894, 0x01000895, 0x01000896
+# Perk entries, both "multiply value" on unarmed attacks: attack damage up, and the target's damage
+# resistance down (entry 37, as the vanilla PlayerPerk's melee armor penetration).
+BRICK_ENTRIES = ((ATTACK_DAMAGE, 1.25), (37, 0.75))
+
+
+def brick_effects():
+    """What wearing the brick arm does: a hidden perk (harder punches that ignore some armor),
+    granted by a constant enchantment on the piece. No script."""
+    vanilla = {formid: dict(fields) for _, formid, fields in esp.records(str(GAME), {"MGEF", "ENCH"})
+               if formid in (ADD_PERK_EFFECT, ADD_PERK_ENCH)}
+    body = [text("EDID", "PAXBrickPerk"), text("FULL", "Brick Ram"),
+            text("DESC", "Punches hit harder and ignore some armor."), sub("DATA", bytes((0, 0, 1, 0, 1)))]
+    for number, (entry, value) in enumerate(BRICK_ENTRIES):
+        body += [sub("PRKE", bytes((2, 0, 0))), sub("DATA", bytes((entry, 3, 3))),
+                 sub("PRKC", bytes((1,))), condition(HAS_KEYWORD, UNARMED),
+                 sub("EPFT", b"\x01"), sub("EPFB", struct.pack("<H", number)),
+                 sub("EPFD", struct.pack("<f", value)), sub("PRKF", b"")]
+    perk_ = record("PERK", OWN_BRICK_PERK, b"".join(body))
+    data = vanilla[ADD_PERK_EFFECT]["DATA"]
+    if data.count(VANILLA_PERK) != 1:
+        raise SystemExit("FAIL: the vanilla add-perk effect is not as expected")
+    effect = record("MGEF", OWN_BRICK_EFFECT, b"".join([
+        text("EDID", "PAXBrickAddPerk"), text("FULL", "Brick Ram"),
+        sub("DATA", data.replace(VANILLA_PERK, struct.pack("<I", OWN_BRICK_PERK))),
+        sub("SNDD", b""), sub("DNAM", bytes(4))]))
+    ench = record("ENCH", OWN_BRICK_ENCH, b"".join([
+        text("EDID", "PAXBrickEnch"), sub("OBND", bytes(12)), text("FULL", "Brick Ram"),
+        sub("ENIT", vanilla[ADD_PERK_ENCH]["ENIT"]),
+        u32("EFID", OWN_BRICK_EFFECT), sub("EFIT", struct.pack("<fII", 0.0, 0, 0))]))
+    return perk_, effect, ench
+
+
 def build():
     armor, addons = [], []
     for n, (edid, name, slot, model, piece) in enumerate(ITEMS):
@@ -220,11 +545,18 @@ def build():
             text("MOD2", model), text("MOD3", model), u32("MODL", POWER_ARMOR_RACE)])))
     drawback, perks, recipe = extras()
     claw = claws()
-    groups = [("MGEF", claw["MGEF"]), ("ENCH", [drawback] + claw["ENCH"]), ("ARMO", armor + claw["ARMO"]),
-              ("ARMA", addons + claw["ARMA"]), ("COBJ", [recipe] + claw["COBJ"]), ("PERK", perks + claw["PERK"])]
+    swaps, swap_recipes = arm_swaps()
+    leg_mods, legs, leg_recipes = map(list, zip(*(crafted_leg(*spec) for spec in LEGS)))
+    tooth_spell, tooth_perk, tooth_effect, tooth_ench = tooth_effects()
+    brick_perk, brick_effect, brick_ench = brick_effects()
+    groups = [("MGEF", claw["MGEF"] + [tooth_effect, brick_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench, brick_ench]),
+              ("SPEL", [tooth_spell]), ("ARMO", armor + claw["ARMO"] + legs),
+              ("ARMA", addons + claw["ARMA"]), ("COBJ", [recipe] + claw["COBJ"] + swap_recipes + leg_recipes + backups()),
+              ("PERK", perks + claw["PERK"] + [tooth_perk, brick_perk]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS),
+                                                      naming(BRICK_NAMING, "PAXBrickNaming", BRICK_SWAPS)])]
     count = sum(len(r) for _, r in groups) + len(groups)        # records and groups
     header = record("TES4", 0, b"".join([
-        sub("HEDR", struct.pack("<fiI", 1.0, count, 0x860)), text("CNAM", "PAX test"),
+        sub("HEDR", struct.pack("<fiI", 1.0, count, 0x8A0)), text("CNAM", "PAX test"),
         text("MAST", "Fallout4.esm"), sub("DATA", bytes(8))]), flags=0x200)
     return header + b"".join(group(tag, records) for tag, records in groups)
 

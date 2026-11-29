@@ -1,10 +1,13 @@
 # Handoff: pax
-Updated: 2026-11-27, from Steam Deck (VS Code)
+Updated: 2026-11-28, from Steam Deck (VS Code)
 
 **Any other device (phone, iPad):** branch from `dev` and open the PR into `dev`.
 
 ## Next session
-Work through the **Raider** suit in detail (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider: first suit"; shared rules, balance and suit themes are in [`common.md`](common.md).
+Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider set, current", then "Helmet and shotguns". Two threads, which can run in separate sessions:
+
+1. **Compiler:** get one trivial Papyrus script compiling on the Deck and running in game. The Creation Kit is already installed (see "Shared").
+2. **Mockups:** brahmin skull and one horn on the helmet; the shotguns built into the torso.
 
 Work on one area per session: read this file, [`common.md`](common.md), then that area's notes. Rewrite only that area's parts here. A final packaging session brings the areas together.
 
@@ -20,18 +23,20 @@ Shared: [`concept-spec.md`](concept-spec.md) is the unverified starting draft. `
 
 ## Shared
 - Round 2 proofs, no scripts, all passed in game: worn stat effects, suit-only perk (free sprint), suit-only lock prompt, crafting the shield from the super mutant gauntlet.
-- Test mods Addictol, its crash logger and Address Library are installed in MO2; PAX does not depend on them.
-- A game exit on entering Sanctuary (2026-11-27) with no crash report was SteamOS's low-memory guard (`earlyoom` in the system journal: swap full, other apps open). Restart the Deck and close the browser before testing.
-- Open: v1 scope. Creation Kit on the Deck, or another compiler (Caprica)?
+- Test mods Addictol (keep unticked, see Attachments), its crash logger and Address Library are installed in MO2; PAX does not depend on them.
+- A game exit on entering Sanctuary (2026-11-27) with no crash report was SteamOS's low-memory guard (`earlyoom` in the system journal: swap full, other apps open). Close the browser before testing; restarting the Deck is very slow (owner), so only suggest it if swap is nearly full.
+- Creation Kit (Steam app 1946160) is installed on the Deck (seen 2026-11-28, not yet run by us): `Fallout 4/Papyrus Compiler/PapyrusCompiler.exe`, base script sources still zipped in `Data/Scripts/Source/Base/Base.zip`; loose sources beside it include F4SE's. Back up `Data/Scripts` before touching it.
+- Open: v1 scope.
 
 ## Attachments
 State:
-- Left arm shield: shows and "blocking looks great" on the T-60 (in game, owner). Position accepted for now. One model looks usable on all five suits (offline only). The one-gauntlet preview and dropped model (`scripts/nif/trimparts.py`) looks good in game.
-- Claws on the right arm: worn attachment raising punch and bash damage. Ritual Angled, officer and Assaultron are in "PAX Test 1". Passed in game (2026-11-27): equip, placement, double punch and bash damage, perk removal on unequip and suit exit, gun poses. Recipe gate seen, crafting not tried. No on-hit effects, no first-person model. Ritual In and Out are an older layout. Laser pistol officer claw is a mockup; Shishkebab is a preview only. Cost decided: items plus research bought with a SPECIAL point; some craftable once. Officer and Assaultron claw recipes noted. Ambient effects wanted. Tesla shield and arcing blades idea for T-60. Suit themes are in `common.md`.
-- Unexplained glitch: claws stopped drawing and stacked in one slot; a game restart cleared it, not reproduced ("Claw tests, third pass").
-- Under discussion: claws built into a per-suit arm model ("Clawed arm and per-suit attachments").
-
-Next: Raider arm swap spike on Tessa's Fist (station slot, item preservation, first person). Then crafting, on-hit effects, the laser pistol officer claw, housings. Away from the Deck: which suits get which claw, and the research cost.
+- **Raider:** five crafted "Scrappy" pieces (torso, two legs, bladed right arm, brick left arm) pass in game (2026-11-28), with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
+- **Block volley (owner):** shotguns built into the torso fire 2 to 4 low-damage blasts when the wearer blocks, ideally using shotgun shells; the jetpack slot stays free. Assistant recommendation: script route (cooldown, ammo); untested, first unknown is whether a script sees a block in power armor. Power armor blocks only with fists or melee drawn (not checked in game).
+- **Helmet (owner):** brahmin skull and one horn. Not started.
+- Superseded for Raider: the station arm-swap (not offered at the station), the twin-blade claw, the back shotgun rack.
+- Keep Addictol unticked: saves crashed with it on (Alexandria `fo4-testing`).
+- Left arm shield (now a T-45 option): shows and "blocking looks great" on the T-60 (in game). Position accepted for now.
+- Worn test claws (ritual, officer, Assaultron) remain in the test plugin; passed on the T-60 apart from crafting. Officer and Assaultron recipes noted; Tesla ideas for T-60. Unexplained glitch: claws stacked in one slot until a restart.
 
 Open:
 1. Shields follow the claw research and cost rule (decided). Is there an offset or drawback?
