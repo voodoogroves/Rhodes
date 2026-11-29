@@ -9,6 +9,8 @@ Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachmen
 1. **Compiler:** get one trivial Papyrus script compiling on the Deck and running in game. The Creation Kit is already installed (see "Shared").
 2. **Mockups:** brahmin skull and one horn on the helmet; the shotguns built into the torso.
 
+**Future: Raider balance, durability over protection** (owner idea, 2026-11-28; saved for later, not built). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Proposed numbers in the notes, "Balance idea: durability over protection". The owner notes lower armor will make pieces wear faster; tune the values in play.
+
 Work on one area per session: read this file, [`common.md`](common.md), then that area's notes. Rewrite only that area's parts here. A final packaging session brings the areas together.
 
 | Area | Notes |
