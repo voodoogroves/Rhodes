@@ -522,3 +522,9 @@ To decide:
 
 (Figures are health / armor / energy, welded.) Code: `test1/build_test1.py` (records), `scripts/nif/writeleg.py` (all six models; it imports `placeharness.py`, `placeblade.py`, `placeram.py`). Still open: SPECIAL cost and research (script), lore note, holotape or download-page warning, backup recipe amounts, which amounts to tune.
 
+## Balance idea: durability over protection (owner, 2026-11-28; future, not built)
+- The Scrappy set would not compete with Overboss and others on defense: protection as Raider II, with very high durability. "We aren't increasing protection, we're layering on extra junk and durability." Would replace the "above Raider II, just under Overboss" target.
+- Assistant proposal (welded; health / armor / energy): limb 250 / 70 / 25, torso 500 / 220 / 100. Compare Raider II 100 / 70 / 25 and 200 / 220 / 100; current Scrappy 160 / 150 / 150 and 320 / 290 / 290; Overboss limb 80 / 170 / 170. About 2.5 times Raider II health, short of "Almost Unbreakable" (about 400 on a limb).
+- Owner: lower armor will make pieces lose condition faster (not checked by us); see how the values play and tune. Arms keep their effects. Open: whether the SPECIAL cost still suits the torso and legs.
+- Change needed: the `LIMB`, `ARM` and `TORSO` figures in `test1/build_test1.py` (values before the Welded Plate bonus of +50 health and +20 armor, torso +100 health); no model changes.
+
