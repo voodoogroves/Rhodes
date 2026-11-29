@@ -8,7 +8,8 @@ MESHES holds what placeharness.py asks for, extracted from "Fallout4 - Meshes.ba
 shader the cage copies (the texture it names is the base game's). --piece bladed (what
 placeblade.py asks for) writes the right arm: heavy raider armor's bladed plate, one ritual blade,
 two bolts and a turn of chain; --piece bladed1st the first-person arm, with a smaller blade and
-lower fins, to sit beside it as <name>_1st.nif. --piece brick writes the left arm from what
+lower fins, to sit beside it as <name>_1st.nif; its blade rides the hand bone, which it reads from
+actors/powerarmor/characterassets/1stpersonpowerarmor.nif. --piece brick writes the left arm from what
 placeram.py mocks up: the brick, rebar, chain and Power Fist cuff with a bolted band;
 --piece brick1st the first-person arm, smaller and without the band. Step 1: the street sign on the
 thigh. The vanilla leg's blocks are kept byte for byte and new blocks are added
@@ -51,6 +52,7 @@ HEAVY_ARM, HEAVY_SHAPE = "armor/raiderheavy02/heavyarmsr_2", "ArmsHeavy_R_2:0"
 HEAVY_BONE = "RArm_ForeArm3_skin"      # the plate moves as one with this bone's rest position
 FLAMINGO = "setdressing/flamingo/lawnflamingo02static"
 CHAIN_SOURCE = "actors/dlc04/overbosspowerarmor/overboss_lleg.nif"
+FIRST_FRAME = "1stpersonpowerarmor.nif"     # beside the third-person skeleton
 CHAIN_SHAPE = "ChainLleg:0"
 DENSITY = 0.0176                       # texture distance per model unit, as on the Overboss leg
 VERTEX_COLOURS = 0x20                  # in the shader's second flag word; our vertices have none
@@ -64,7 +66,9 @@ JUNK = {"left": (("STREET", "LLeg_Thigh"), ("BEAR", "LLeg_Calf")),
         "right": (("PAN", "RLeg_Thigh"), ("CAP", "RLeg_Calf")),
         "torso": (("SIGN", "Chest"), ("FLAMINGO", "Tank_Armor")),
         "bladed": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
-        "bladed1st": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
+        # In first person the long blade bobs with the forearm while the hand stays fairly still,
+        # so there it rides the hand.
+        "bladed1st": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_Hand")),
         "brick": (), "brick1st": (),       # built from the arm mockup's parts, below
         "helmet": (("ROADSIGN", "HEAD"),)}
 
@@ -212,7 +216,9 @@ def main():
 
     def add(label, bone, vertices, tris, shader_from, shader_at, alpha_at, clear=0):
         """Append one skinned shape on `bone`, with a copy of another model's shader."""
-        node = next(i for i, n in enumerate(names) if n in NODES and leg.av_object(i)[0] == bone)
+        node = own_nodes.get(bone)
+        if node is None:
+            node = next(i for i in range(len(leg.blocks)) if names[i] in NODES and leg.av_object(i)[0] == bone)
         shader = block_of(shader_from, shader_at)
         textures = struct.unpack_from("<i", shader, 40)[0]
         if (textures >= 0 and shader_from.blocks[textures][0] != "BSShaderTextureSet") or \
@@ -258,6 +264,33 @@ def main():
 
 
     jobs, bird_parts, mount, rack_metal = [], [], {}, {}
+    own_nodes, own_frames = {}, {}         # bones the vanilla model does not name, added as nodes
+    for _, bone in JUNK[args.leg]:
+        if bone not in own_nodes and not any(names[i] in NODES and leg.av_object(i)[0] == bone
+                                             for i in range(len(leg.blocks))):
+            # The first-person suit's own skeleton pose: its forearm is shorter than in third person.
+            frame = Nif(os.path.join(pa, FIRST_FRAME))
+            pose = {frame.av_object(i)[0]: frame.av_object(i)[1]
+                    for i, b in enumerate(frame.blocks) if b[0] in NODES}
+            (ta, ra, _), (tb, rb, _) = pose["RArm_ForeArm1"], pose[bone]
+            apart = [tb[k] - ta[k] for k in range(3)]
+            own_frames[bone] = (                  # where the bone sits as the forearm sees it
+                [sum(ra[3 * k + i] * apart[k] for k in range(3)) for i in range(3)],
+                [[sum(ra[3 * k + i] * rb[3 * k + j] for k in range(3)) for j in range(3)] for i in range(3)])
+            own_nodes[bone] = len(blocks)
+            names.append("NiNode")
+            # Name, no extra data, no controller, usual flags, the bone's place, no collision, no
+            # children.
+            blocks.append(struct.pack("<iIiI13fiI", string(bone), 0, -1, 14, *tb, *rb, 1.0, -1, 0))
+            print("%s from the forearm: %s" % (bone, [round(x, 2) for x in own_frames[bone][0]]))
+
+    def stored_at(bone, p):
+        """A suit point in the coordinates the model stores for `bone`."""
+        if bone not in own_frames:
+            return place["to_bone"](bones[bone], p)
+        at, turn = own_frames[bone]
+        local = place["to_bone"](bones["RArm_ForeArm1"], p)
+        return tuple(sum(turn[k][i] * (local[k] - at[k]) for k in range(3)) for i in range(3))
     if args.leg.startswith("bladed"):
         blade = runpy.run_path(os.path.join(HERE, "placeblade.py"))
         mount["first"] = args.leg == "bladed1st"
@@ -265,7 +298,8 @@ def main():
     for colour, bone in JUNK[args.leg]:
         if colour in ("PLATE", "TOOTH"):
             tris, fit_ = mount[colour.lower()]
-            on_arm = lambda p, f=fit_, b=bone: place["to_model"](bones[b], mount["roll"](f(p)))
+            # The mockup's coordinates are the forearm's, whichever bone the part then rides.
+            on_arm = lambda p, f=fit_: place["to_model"](bones["RArm_ForeArm1"], mount["roll"](f(p)))
             if colour == "TOOTH":
                 path, name = "weapons/machete/sacrificalblade", "SacrificalBlade:0"
                 shape = blade["claws"]["shape_of"](os.path.join(meshes, path + ".nif"), name)
@@ -358,7 +392,7 @@ def main():
                                          SPLITS.get(colour, 0))
             data["local"] = (data["local"][0], (1, 0, 0, 0, 1, 0, 0, 0, 1))
             part = {"used": list(range(len(positions))), "source": {"verts": positions},
-                    "fn": lambda v, f=to_suit, b=bone: place["to_bone"](bones[b], f(v))}
+                    "fn": lambda v, f=to_suit, b=bone: stored_at(b, f(v))}
             vertices = carried(part, {"local": data["local"], "vertices": raw}, lambda p: p)
             facing = sum(claw["dot"](claw["cross"](claw["sub"](vertices[b][0], vertices[a][0]),
                                                    claw["sub"](vertices[c][0], vertices[a][0])),
@@ -479,7 +513,8 @@ def main():
     count = struct.unpack_from("<I", root, at)[0]
     if len(root) != at + 4 + 4 * count:
         raise SystemExit("the root node is not laid out as expected")
-    children = struct.unpack_from("<%di" % count, root, at + 4) + tuple(a[0] for a in added)
+    children = (struct.unpack_from("<%di" % count, root, at + 4) + tuple(own_nodes.values())
+                + tuple(a[0] for a in added))
     blocks[0] = root[:at] + struct.pack("<I", len(children)) + ints(*children)
 
     (before, after), _ = header_parts(leg.d)

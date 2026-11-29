@@ -6,11 +6,14 @@ Updated: 2026-11-29, from Steam Deck (VS Code)
 ## Next session
 Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider set, current", then the sections from "Helmet and shotguns" on.
 
-Order (owner, 2026-11-29): **finish the helmet and shotgun harness** before adding pieces elsewhere.
+**The helmet and shotgun harness are done** (owner, in game 2026-11-29); the owner wanted them finished before adding ablative pieces to other parts of the armor. The volley is the torso's own script (`fo4-pax` `PAX:TorsoVolley`, PR #3).
 
-1. **Helmet:** done in look (owner, in game 2026-11-29); save, headlamp and head turning not reported.
-2. **Shotgun harness model:** done in look (owner, in game 2026-11-29, after the triple barrel roll).
-3. **Block volley script:** compiling and block detection in power armor pass in game (2026-11-29). `PAX:VolleyProof` fires on block and tracks shells (in game, 2026-11-29); one blast per shell with the blast sound found (in game); script shots do not spread, so a 45 degree spread from firing points awaits a test (notes, "Volley spread from firing points"); then running without a console command. The scripts are on `fo4-pax` PR #3.
+Next (owner, 2026-11-29): the other ablative pieces, and "a few other changes" not yet described.
+
+Open after that:
+1. More junk pieces elsewhere on the armor (the next step above).
+2. Checks not yet reported: save and reload with the torso script, frame rate, the volley's 35 degree width, crafting the torso recipe, helmet headlamp, wear rate.
+3. Packaging: one MO2 mod (plugin, models and scripts are split over "PAX Test 1" and "PAX Script Spike"), a real plugin name, the crafting warning on a holotape or the download page, the SPECIAL cost.
 
 **Raider balance, durability over protection** (owner idea, 2026-11-28; adopted for all six pieces 2026-11-29; new values show in game, wear not yet judged). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Numbers in the notes, "Durability over protection on the whole set". The owner notes lower armor will make pieces wear faster; tune the values in play.
 
@@ -35,9 +38,8 @@ Shared: [`concept-spec.md`](concept-spec.md) is the unverified starting draft. `
 
 ## Attachments
 State:
-- **Raider:** six crafted "Scrappy" pieces (torso, two legs, bladed right arm, brick left arm; helmet added 2026-11-29) show in game, the first five passed 2026-11-28, with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
-- **Block volley (owner):** shotguns built into the torso fire one low-damage blast (owner, 2026-11-29; was 2 to 4) when the wearer blocks, ideally using shotgun shells; the jetpack slot stays free. Assistant recommendation: script route (cooldown, ammo); a script sees a block in power armor (in game, 2026-11-29), firing is untested. Power armor blocks only with fists or melee drawn (not checked in game).
-- **Helmet (owner):** the ONE WAY sign (brahmin skull dropped, 2026-11-29). Built; looks good in game (2026-11-29).
+- **Raider:** six crafted "Scrappy" pieces (torso with four shotguns, two legs, bladed right arm, brick left arm, helmet with the ONE WAY sign) show in game, with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
+- **Block volley:** blocking with the torso worn fires one fan of pellets and uses one shell, with no delay beyond the block itself; kills give XP (in game, 2026-11-29). Its script is in MO2 mod "PAX Script Spike", which must be ticked too.
 - Superseded for Raider: the station arm-swap (not offered at the station), the twin-blade claw, the back shotgun rack.
 - Keep Addictol unticked: saves crashed with it on (Alexandria `fo4-testing`).
 - Left arm shield (now a T-45 option): shows and "blocking looks great" on the T-60 (in game). Position accepted for now.

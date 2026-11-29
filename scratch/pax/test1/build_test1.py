@@ -73,6 +73,8 @@ Round 5, crafted power armor piece spike, no scripts:
   script, once from each of several points. (Its aim model, cone 24 degrees, seems to be ignored
   by script fire.)
 
+  The Scrappy torso carries an enchantment whose effect runs the script PAX:TorsoVolley while worn.
+
 Writes PAXTest1.esp (light; master Fallout4.esm) in a zip that MO2 can install. It holds only
 records that point at base game models; the add-perk magic effect's data is copied from
 Fallout4.esm at build time. The zip is build output: do not commit it.
@@ -413,6 +415,8 @@ def crafted_leg(ids, piece, vanilla_mod, model, edids, name, junk, stats, kept_m
                 body.append(u32("EITM", OWN_TOOTH_ENCH))
             if "Brick" in name:                     # harder punches that ignore some armor
                 body.append(u32("EITM", OWN_BRICK_ENCH))
+            if name.endswith("Torso"):              # the guns' script
+                body.append(u32("EITM", OWN_VOLLEY_ENCH))
         elif tag == "DESC":
             body.append(text("DESC", ""))
         elif tag == "DATA":
@@ -596,6 +600,37 @@ def volley_gun():
     return record("AMDL", VOLLEY_AIM, b"".join(aim)), record("WEAP", VOLLEY_GUN, b"".join(body))
 
 
+# The torso guns as a worn effect: a constant enchantment on the Scrappy torso whose magic effect
+# runs our script (fo4-pax PAX:TorsoVolley), the way the Medic Pump torso mod runs its own.
+OWN_VOLLEY_EFFECT, OWN_VOLLEY_ENCH = 0x010008C0, 0x010008C1
+MEDIC_EFFECT, MEDIC_ENCH = 0x001C67F4, 0x0007C716   # PA_MedicPumpEffect, EnchPA_MedicPump
+VOLLEY_SCRIPT = "PAX:TorsoVolley"
+
+
+def attached_script(name):
+    """A VMAD field attaching one script with no properties: version 6, object format 2, one
+    script, its name, status 0, no properties."""
+    return sub("VMAD", struct.pack("<hhHH", 6, 2, 1, len(name)) + name.encode() + struct.pack("<BH", 0, 0))
+
+
+def torso_effects():
+    def vanilla(kind, wanted):
+        return next(fields for _, formid, fields in esp.records(str(GAME), {kind}) if formid == wanted)
+    medic = dict(vanilla("MGEF", MEDIC_EFFECT))
+    if not medic["VMAD"].startswith(struct.pack("<hhH", 6, 2, 1)):
+        raise SystemExit("FAIL: the Medic Pump's script attachment is not laid out as expected")
+    effect = record("MGEF", OWN_VOLLEY_EFFECT, b"".join([
+        text("EDID", "PAXTorsoVolleyEffect"), attached_script(VOLLEY_SCRIPT), text("FULL", "Torso Guns"),
+        sub("DATA", medic["DATA"]), sub("SNDD", b""), sub("DNAM", bytes(4))]))
+    ench = dict(vanilla("ENCH", MEDIC_ENCH))
+    if struct.unpack("<I", ench["EFID"])[0] != MEDIC_EFFECT:
+        raise SystemExit("FAIL: the Medic Pump's enchantment is not as expected")
+    worn = record("ENCH", OWN_VOLLEY_ENCH, b"".join([
+        text("EDID", "PAXTorsoVolleyEnch"), sub("OBND", bytes(12)), text("FULL", "Torso Guns"),
+        sub("ENIT", ench["ENIT"]), u32("EFID", OWN_VOLLEY_EFFECT), sub("EFIT", ench["EFIT"])]))
+    return effect, worn
+
+
 def build():
     armor, addons = [], []
     for n, (edid, name, slot, model, piece) in enumerate(ITEMS):
@@ -618,7 +653,8 @@ def build():
     tooth_spell, tooth_perk, tooth_effect, tooth_ench = tooth_effects()
     brick_perk, brick_effect, brick_ench = brick_effects()
     volley_aim, volley_weapon = volley_gun()
-    groups = [("MGEF", claw["MGEF"] + [tooth_effect, brick_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench, brick_ench]),
+    torso_effect, torso_ench = torso_effects()
+    groups = [("MGEF", claw["MGEF"] + [tooth_effect, brick_effect, torso_effect]), ("ENCH", [drawback] + claw["ENCH"] + [tooth_ench, brick_ench, torso_ench]),
               ("SPEL", [tooth_spell]), ("AMDL", [volley_aim]), ("WEAP", [volley_weapon]), ("ARMO", armor + claw["ARMO"] + legs),
               ("ARMA", addons + claw["ARMA"]), ("COBJ", [recipe] + claw["COBJ"] + swap_recipes + leg_recipes + backups()),
               ("PERK", perks + claw["PERK"] + [tooth_perk, brick_perk]), ("OMOD", swaps + leg_mods), ("INNR", [naming(), naming(BLADED_NAMING, "PAXBladedNaming", BLADED_SWAPS),

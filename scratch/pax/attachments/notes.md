@@ -608,3 +608,24 @@ To decide:
 - **XP test (in game, owner screenshots, 2026-11-29): no XP.** Experience 101985.68 before and after a ghoul spawn and a run (15 blasts, 120 pellets, shells 1000 to 985); the owner reports no XP (how the ghoul died not stated). So shots from the markers are not credited to the player.
 - Try (installs when the game closes, not tested): one extra pellet fired by the player with each blast. Unproven: whether damage from that one pellet is enough for XP.
 - **With the player-fired pellet (in game, owner screenshot, 2026-11-29): experience unchanged** (101985.68). **Control:** a feral ghoul killed by punching raised it to 102001.41 (about 16). The owner is "pretty sure" the ghouls died in the volley runs and is checking again.
+
+### Volley without a console command, step 1: attachment proof (installed 2026-11-29, not tested)
+- Volley results to date, in game: one blast and one shell per block, double barrel sound, a fan of pellets at 35 degrees (owner has not judged the width), XP for a kill with the extra player pellet (ghoul, 101985.68 to 102001.41, as a punch kill).
+- Prior art (records and vanilla scripts read): the Medic Pump and Stealth Boy torso mods run scripted effects while worn; `PowerArmorFXScript` places a marker, sets off an explosion and credits the wearer with a spell.
+- `PAXTest1.esp`: magic effect `xx0008C0` (Medic Pump's data, our `VMAD` naming `PAX:TorsoVolley`, no properties), enchantment `xx0008C1`, on the Scrappy torso's `EITM`. The script only reports "PAX torso guns: on / off" for the player. Previous plugin `~/Downloads/PAXTest1.esp.before-torso-script`.
+- To test: message on wearing and on leaving the suit or removing the torso; a torso crafted earlier; save and reload.
+- **Attachment proof passed in game (owner screenshot, 2026-11-29):** "on / off" follows wearing; the owner reports all checks work, and unequipping and equipping in the Pip-Boy switches it.
+
+### Volley without a console command, step 2 (built 2026-11-29; installs when the game closes, not tested)
+- `fo4-pax` `PAX:TorsoVolley` now holds the volley: 8 fan pellets at 35 degrees plus the player's, one shell, 3 s cooldown by timer, looked for every 0.1 s while the torso is worn; points made when the effect starts and deleted when it ends. `VolleyProof.psc` is removed (in git history).
+- To test: block fires once without a command; nothing when unequipped; no shells message; save and reload; exit and re-entry; frame rate; XP.
+- **Automatic volley in game (owner, 2026-11-29): "looks good"**; the no-shells message shows; fires only with the torso equipped, as expected. Save and reload, XP in this form, frame rate and the 35 degree width not separately reported.
+- Owner: **remove the 3 second delay** ("tuned it too much back"; the spread is detriment enough). Done: one volley for each new block. Installs when the game closes.
+
+### Bladed arm, first person: blade on the hand (built 2026-11-29; installs when the game closes, not tested)
+- Owner: the blade still bounces a lot in first person while the hand hardly moves.
+- `writeleg.py --piece bladed1st` now binds the Tooth to `RArm_Hand` (a node added to the model), using the pose in `1stpersonpowerarmor.nif`, where the hand sits 18.46 from the forearm bone (26.96 in the third-person skeleton). Plate and bolts stay on the forearm. At rest the blade is where it was (largest gap 0.02); third person unchanged.
+- Risk to watch: the blade turning with the wrist, apart from the plate. Previous model `~/Downloads/ScrappyBladedArm_1st.forearm-blade.nif`.
+- **Both pass in game (owner, 2026-11-29):** the first-person blade "looks good"; rapid blocks fire, paced by the blocking itself. "Good job." **The helmet and the shotgun harness are done.** Pellet damage stays at 5 (the owner did not ask for more).
+- Not reported in game: save and reload with the torso script, frame rate, the 35 degree width, crafting the new torso recipe, helmet headlamp.
+
