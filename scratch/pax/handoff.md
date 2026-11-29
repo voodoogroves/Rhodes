@@ -3,55 +3,72 @@ Updated: 2026-11-29, from Steam Deck (VS Code)
 
 **Any other device (phone, iPad):** branch from `dev` and open the PR into `dev`.
 
-## Next session
-Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachments/notes.md), "Raider set, current", then the sections from "Helmet and shotguns" on.
+One PAX work stream, one handoff: this file. Area notes hold the detail.
 
-**The helmet and shotgun harness are done** (owner, in game 2026-11-29); the owner wanted them finished before adding ablative pieces to other parts of the armor. The volley is the torso's own script (`fo4-pax` `PAX:TorsoVolley`).
+## Now (2026-11-29, evening)
+- **The Raider set works in game** (owner, 2026-11-29): six crafted Scrappy pieces with their junk, the torso's shotguns firing on block, arm effects, first-person arms.
+- **The mod lives in `fo4-pax`:** `build/build.sh` then `build/install-mo2.sh` make the MO2 mod "PAX" (`PAX.esp`, 8 models, 1 script). Change the mod there.
+- **"PAX" has not been reported tested in game.** Its records and models matched the test build byte for byte. Pieces crafted under the old plugin are gone from saves and need recrafting.
+- The old test mods are in `~/Games/pax-archive/` on the Deck; the old builder is in Alexandria `historical/pax/`.
 
-**The second round of junk passes in game** (owner, 2026-11-29: "looks fantastic").
+## First release (owner, 2026-11-29)
+| Item | State |
+|---|---|
+| Holotape that gives the advanced training options | Not built |
+| Recipe among those options to craft a training helmet if it is lost | Not built |
+| An already crafted training helmet, found in the world | Not built; hat design F2 mocked up |
+| Holotape that teaches the Scrappy Raider plans | Tape not built; the armor works |
+| Separate holotape that teaches the Super T45 plans | Armor not designed |
 
-Open after that:
-1. Backup recipes for the shoulder junk (clock, glove, dog bowl, lunchbox), like the ones for the leg junk.
-2. Checks not yet reported: save and reload with the torso script, frame rate, the volley's 35 degree width, crafting the torso and the new arm recipes, helmet headlamp, wear rate, movement with the new junk.
-3. Packaging: one MO2 mod (plugin, models and scripts are split over "PAX Test 1" and "PAX Script Spike"), a real plugin name, the crafting warning on a holotape or the download page, the SPECIAL cost.
+Picking up any holotape gives the base one with the overview and that subject; finding another unlocks its section. Design: [`lore/notes.md`](lore/notes.md).
 
-**Raider balance, durability over protection** (owner idea, 2026-11-28; adopted for all six pieces 2026-11-29; new values show in game, wear not yet judged). Scrappy pieces would protect like Raider II and instead be very durable: more junk, not more armor. Numbers in the notes, "Durability over protection on the whole set". The owner notes lower armor will make pieces wear faster; tune the values in play.
+## Next
+1. In game: test "PAX" (recraft the pieces, block).
+2. Discovery test: does a failed global or quest stage condition hide our recipe, and does a tape unlock on pickup (lore notes, "First discovery test"). The biggest unknown in the release.
+3. Hat: the owner judges F2, then the hood alone in its own test plugin.
 
-Work on one area per session: read this file, [`common.md`](common.md), then that area's notes. Rewrite only that area's parts here. A final packaging session brings the areas together.
+## Open
+Release and lore:
+1. Which training options ship, beyond the helmet recipe?
+2. Does Super T45 hold back the first release? (Assistant: release without it.) What is in it, and does it differ from the T-45 "kit-bashed" theme in [`common.md`](common.md)?
+3. Where are the tapes and the found helmet placed? (Raider tape: near Outpost Zimonja suggested.)
+4. Hat F2: any changes? Is the hat needed after training?
+5. Does a section tape gate anything besides recipes? Who is the engineer, and what are they doing?
 
+Raider set:
+- Not reported in game: save and reload with the torso script, frame rate, the volley's 35 degree width, crafting the torso and the new arm recipes, helmet headlamp, wear rate, movement with the new junk.
+- Backup recipes for the shoulder junk (clock, glove, dog bowl, lunchbox).
+- The crafting warning (a holotape or the download page); the SPECIAL cost.
+- Recipes in a `PAX` bench section instead of Utility (patch written, lore notes).
+- `fo4-pax` `models/` still carries old claw and shield code inside files the live models use.
+
+## Raider rules that hold
+- Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show.
+- Durability over protection: Raider II protection, about 2.5 times its health (attachment notes). Tune in play.
+- Blocking with the torso worn fires one fan of pellets and uses one shell.
+
+## Areas
 | Area | Notes |
 |---|---|
+| Lore, holotapes, discovery, training hat | [`lore/notes.md`](lore/notes.md) |
 | Perks, augments, SPECIAL costs | [`perks/notes.md`](perks/notes.md), [`perks/power-armor-durability.md`](perks/power-armor-durability.md) |
 | Overclocks and overcharges | [`overclocks/notes.md`](overclocks/notes.md) |
-| Attachments: shields, claws, blades | [`attachments/notes.md`](attachments/notes.md) |
+| Attachments: Raider set, shields, claws | [`attachments/notes.md`](attachments/notes.md) (a dated log; paths in it to `test1/` and `scripts/nif/` are old) |
 | Secondary weapons (grenade key, jetpack slot) | [`secondary-weapons/notes.md`](secondary-weapons/notes.md) |
 | Repair bot (BARB1E) | [`repair-bot/notes.md`](repair-bot/notes.md) |
 
-Shared: [`concept-spec.md`](concept-spec.md) is the unverified starting draft. `fo4-pax` has only a README and `CLAUDE.md` (`types: [fo4-mod]`). Test plugin for all areas: `test1/build_test1.py`, installed on the Deck as MO2 mod "PAX Test 1" (it holds attachment items and two perk proofs).
+Shared: [`common.md`](common.md) (goal and rules); [`concept-spec.md`](concept-spec.md) is the unverified starting draft.
 
 ## Shared
-- Round 2 proofs, no scripts, all passed in game: worn stat effects, suit-only perk (free sprint), suit-only lock prompt, crafting the shield from the super mutant gauntlet.
-- Test mods Addictol (keep unticked, see Attachments), its crash logger and Address Library are installed in MO2; PAX does not depend on them.
-- A game exit on entering Sanctuary (2026-11-27) with no crash report was SteamOS's low-memory guard (`earlyoom` in the system journal: swap full, other apps open). Close the browser before testing; restarting the Deck is very slow (owner), so only suggest it if swap is nearly full.
-- Creation Kit (Steam app 1946160) is installed on the Deck (seen 2026-11-28, not yet run by us): `Fallout 4/Papyrus Compiler/PapyrusCompiler.exe`, base script sources still zipped in `Data/Scripts/Source/Base/Base.zip`; loose sources beside it include F4SE's. Back up `Data/Scripts` before touching it.
-- Open: v1 scope.
+- Round 2 proofs, no scripts, all passed in game: worn stat effects, suit-only perk (free sprint), suit-only lock prompt, crafting the shield from the super mutant gauntlet. Their code is in the archived builder.
+- Test mods Addictol (keep unticked: saves crashed with it, Alexandria `fo4-testing`), its crash logger and Address Library are installed in MO2; PAX does not depend on them.
+- A game exit with no crash report (2026-11-27) was SteamOS's low-memory guard (`earlyoom`). Close the browser before testing; restarting the Deck is very slow (owner).
+- Compiling: `fo4-pax` `build/compile.sh`; background in Alexandria `fo4-papyrus` and `fo4-deck-mo2-setup`.
 
-## Attachments
-State:
-- **Raider:** six crafted "Scrappy" pieces (torso with four shotguns, two legs, bladed right arm, brick left arm, helmet with the ONE WAY sign) show in game, with their junk models, stats, arm effects and first-person arm models. Test plugin "PAX Test 1" holds them. Each recipe consumes the matching Raider piece, from the inventory or the workshop, and may take a legendary; the recipe description does not show, so the warning goes on a holotape or the download page (owner).
-- **Block volley:** blocking with the torso worn fires one fan of pellets and uses one shell, with no delay beyond the block itself; kills give XP (in game, 2026-11-29). Its script is in MO2 mod "PAX Script Spike", which must be ticked too.
-- Superseded for Raider: the station arm-swap (not offered at the station), the twin-blade claw, the back shotgun rack.
-- Keep Addictol unticked: saves crashed with it on (Alexandria `fo4-testing`).
-- Left arm shield (now a T-45 option): shows and "blocking looks great" on the T-60 (in game). Position accepted for now.
-- Worn test claws (ritual, officer, Assaultron) remain in the test plugin; passed on the T-60 apart from crafting. Officer and Assaultron recipes noted; Tesla ideas for T-60. Unexplained glitch: claws stacked in one slot until a restart.
-
-Open:
-1. Shields follow the claw research and cost rule (decided). Is there an offset or drawback?
-2. How many attachments should PAX have, beside the skills that cost SPECIAL?
-3. Claws: worn item or built into the arm, which suits get which, damage amounts, drawback, SPECIAL stat for research, one-off ingredient items, whether bash triggers fire or shock, ambient effects always on or only when drawn.
-6. Tesla shield: how it differs from the legendary reflect effect.
-4. Shield types: which, their bonuses, which SPECIAL stat.
-5. In game: shield across re-entry, save and reload; shield fit on other suits.
+## Older attachment ideas (parked)
+- Left arm shield (a T-45 option): "blocking looks great" on the T-60; position accepted for now. Shield types: which, bonuses, SPECIAL stat; does Tesla differ from the reflect legendary; drawback; re-entry, reload and other suits unchecked.
+- Claws (ritual, officer, Assaultron) passed on the T-60 apart from crafting. Open: worn or built in, which suits, damage, SPECIAL stat, ingredients, effects. Unexplained: claws stacked in one slot until a restart.
+- How many attachments should PAX have, beside the skills that cost SPECIAL?
 
 ## Perks
 State: design notes only, plus the shared proofs. Suit Lockpick: any suit. Suit Intrusion: now a T-60 / X-01 helmet module. Slower armor wear is a SPECIAL-cost augment, floor about 25%; method untested. The durability note is Gemini, partly checked; two setting or keyword names were wrong.
