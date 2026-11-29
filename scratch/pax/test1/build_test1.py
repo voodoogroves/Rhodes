@@ -75,6 +75,9 @@ Round 5, crafted power armor piece spike, no scripts:
 
   The Scrappy torso carries an enchantment whose effect runs the script PAX:TorsoVolley while worn.
 
+  The arm recipes also take the junk behind their shoulder fences: an alarm clock and a baseball
+  glove (bladed), a dog bowl and a lunchbox (brick).
+
 Writes PAXTest1.esp (light; master Fallout4.esm) in a zip that MO2 can install. It holds only
 records that point at base game models; the add-perk magic effect's data is copied from
 Fallout4.esm at build time. The zip is build output: do not commit it.
@@ -357,6 +360,8 @@ TOOTH_BLADE = 0x0022576E                    # the loose sacrificial blade mod ta
 BLADED_NAMING = 0x0100086D                  # its names read "Scrappy Raider Bladed"
 BLADED_SWAPS = {"Raider Power": "Scrappy Raider Bladed", "Raider Power II": "Scrappy Raider Bladed"}
 POWER_FIST = 0x0011B336                     # WEAP PowerFist
+ALARM_CLOCK, BASEBALL_GLOVE = 0x00059B27, 0x00059A77   # MISC, worn behind the bladed arm's shoulder
+DOG_BOWL, LUNCHBOX = 0x00059A7E, 0x001E55E5            # MISC, behind the brick arm's shoulder
 DOUBLE_BARREL = 0x00092217                  # WEAP DoubleBarrelShotgun, for the torso's guns
 BRICK_NAMING = 0x01000893
 BRICK_SWAPS = {"Raider Power": "Scrappy Raider Brick", "Raider Power II": "Scrappy Raider Brick"}
@@ -374,10 +379,10 @@ LEGS = [  # records (model mod, piece, recipe), vanilla piece and its mod, our m
      "Scrappy Raider Torso", ((PLASTIC, 6), (DOUBLE_BARREL, 1)), TORSO),
     ((0x0100086A, 0x0100086B, 0x0100086C), 0x00140C53, 0x00137B7F, r"PAX\Armor\ScrappyBladedArm.nif",
      ("PAXScrapBladedModel", "PAXScrapBladedArm", "PAXScrapBladedRecipe"),
-     "Scrappy Raider Bladed Right Arm", ((TOOTH_BLADE, 1),), ARM),
+     "Scrappy Raider Bladed Right Arm", ((TOOTH_BLADE, 1), (ALARM_CLOCK, 1), (BASEBALL_GLOVE, 1)), ARM),
     ((0x01000890, 0x01000891, 0x01000892), 0x00140C52, 0x00137B7D, r"PAX\Armor\ScrappyBrickArm.nif",
      ("PAXScrapBrickModel", "PAXScrapBrickArm", "PAXScrapBrickRecipe"),
-     "Scrappy Raider Brick Left Arm", ((POWER_FIST, 1),), ARM),
+     "Scrappy Raider Brick Left Arm", ((POWER_FIST, 1), (DOG_BOWL, 1), (LUNCHBOX, 1)), ARM),
     # The helmet wears a road sign, no inventory item: the extra steel in HELM pays for it.
     ((0x010008A0, 0x010008A1, 0x010008A2), 0x00140C54, 0x00137B7B, r"PAX\Armor\ScrappyHelmet.nif",
      ("PAXScrapHelmetModel", "PAXScrapHelmet", "PAXScrapHelmetRecipe"),

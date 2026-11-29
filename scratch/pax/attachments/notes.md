@@ -629,3 +629,21 @@ To decide:
 - **Both pass in game (owner, 2026-11-29):** the first-person blade "looks good"; rapid blocks fire, paced by the blocking itself. "Good job." **The helmet and the shotgun harness are done.** Pellet damage stays at 5 (the owner did not ask for more).
 - Not reported in game: save and reload with the torso script, frame rate, the 35 degree width, crafting the new torso recipe, helmet headlamp.
 
+## Second round of junk (owner, 2026-11-29; mockup, not yet judged)
+- Owner: a few items on the upper arms **between the chain-link and the plate**, two on one side and one on the other (alarm clock, dog food bowl, baseball glove); a **pot lid** on the back of one calf and something different on the other; **move the "First St" street sign to help hold down the Power Fist**. Asked what else to add. (Assistant reading: the shoulder fences, and the sign strapped over the left forearm's cuff.)
+- `scripts/nif/placeextras.py` (draws the fence as lines): alarm clock and glove behind the right shoulder fence, dog bowl behind the left (gaps 6 to 8 units), pot lid on the right calf, toaster with a strap on the left calf, street sign bent over the cuff. Pictures `~/Downloads/PAX-claw-previews/raider/extras/`.
+- Items: AlarmClock `00059B27`, DogBowl `00059A7E`, BaseballGlove `00059A77` (inventory items, possible ingredients; cost not decided).
+- Faults: the toaster strap stands off the leg; the left thigh is left bare. Not checked: textures, movement, clipping, whether the writer takes these shapes.
+
+### Second round of junk, revision (owner, 2026-11-29; mockup, not yet judged)
+- Owner: a **lunchbox** behind an arm cage if it fits; loves the **"Dead End" sign**; things **can slide down and sit off right angles**. (The owner also enjoys watching the mockups come together.)
+- `placeextras.py`: the lunchbox (`LunchBoxKids01` `001E55E5`) joins the dog bowl behind the left fence; all four shoulder items slid down and rolled 21 to 38 degrees, and in the preview all sit under the fences. `signroad_deadend_nopost01` beaten to the left thigh, tilted, two bolts. The toaster is now chained on. The script takes about 8 minutes.
+- Fault: the Dead End sign creases sharply across the middle where it follows the thigh. Not checked: textures, movement, clipping, whether the writer takes these shapes.
+
+### Second round of junk, built (installed 2026-11-29, not tested)
+- Owner: "let's build it and see". All four limb models rebuilt from `placeextras.build()` (used by both the preview and `writeleg.py`): bladed arm (clock, glove on `R_Pauldron`), brick arm (bowl, lunchbox on `L_Pauldron`; street sign on `LArm_ForeArm1`), left leg (Dead End on the thigh, chained toaster on the calf; the street sign is gone), right leg (pot lid on the calf). The other four models rebuild byte for byte.
+- Recipes (assistant's proposal, applied on that go-ahead): bladed arm also takes AlarmClock `00059B27` and BaseballGlove `00059A77`; brick arm DogBowl `00059A7E` and LunchBoxKids01 `001E55E5`. No backup recipes for these yet. Only the two recipes changed.
+- Differences from the approved mockup: the calf pot lid and toaster are no longer beaten to the leg (that was a colour-number bug, which also cut them into very many triangles); the thigh sign is bowed instead of creased and stands off more. The first-person brick arm has no sign.
+- Build trouble: a bad edit made the builder call itself; parallel builds used all memory and the Deck's low-memory guard stopped them. Fixed; each model builds in about 25 s. Run builds one at a time with `ulimit -v`.
+- Backups: `~/Downloads/PAX-before-second-junk/`.
+

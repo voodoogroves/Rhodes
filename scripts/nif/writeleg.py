@@ -12,7 +12,8 @@ lower fins, to sit beside it as <name>_1st.nif; its blade rides the hand bone, w
 actors/powerarmor/characterassets/1stpersonpowerarmor.nif. --piece brick writes the left arm from what
 placeram.py mocks up: the brick, rebar, chain and Power Fist cuff with a bolted band;
 --piece brick1st the first-person arm, smaller and without the band. Step 1: the street sign on the
-thigh. The vanilla leg's blocks are kept byte for byte and new blocks are added
+thigh. (A second round of junk from placeextras.py goes on both legs and both arms: it replaces
+the left thigh's street sign, which now straps down the brick arm's cuff.) The vanilla leg's blocks are kept byte for byte and new blocks are added
 after them: for each piece of junk a skinned shape wholly weighted to one leg bone (stored in that
 bone's coordinates, identity skin transform), its skin, bone data, shader, textures and, where the
 source has one, alpha settings. Step 2 adds the teddy bear on the calf; step 3 a ragged
@@ -60,9 +61,11 @@ COLOURED = 0x3b00005430206             # a static layout with a colour on the en
 WAIST = 115.0                          # torso guns and straps below this height ride the pelvis
 CAGE_LOW, CAGE_HIGH, CAGE_TORN = 22.0, 39.5, 5.0     # heights, and how far the top is torn down
 COLUMNS, ROWS = 36, 6
-SPLITS = {"STREET": 3, "SIGN": 4, "ROADSIGN": 4}                      # times each triangle is cut in four, so a flat board can bend
+SPLITS = {"STREET": 3, "SIGN": 4, "ROADSIGN": 4, "DEADEND": 4, "STRAP": 3}   # as placeextras.CUTS
+# Pieces whose second round of junk comes from placeextras.py.
+EXTRAS = ("left", "right", "bladed", "brick")                      # times each triangle is cut in four, so a flat board can bend
 # The junk: the harness piece's colour name, and the leg bone it rides on.
-JUNK = {"left": (("STREET", "LLeg_Thigh"), ("BEAR", "LLeg_Calf")),
+JUNK = {"left": (("BEAR", "LLeg_Calf"),),    # the street sign moved to the brick arm
         "right": (("PAN", "RLeg_Thigh"), ("CAP", "RLeg_Calf")),
         "torso": (("SIGN", "Chest"), ("FLAMINGO", "Tank_Armor")),
         "bladed": (("PLATE", "RArm_ForeArm1"), ("TOOTH", "RArm_ForeArm1")),
@@ -349,6 +352,11 @@ def main():
                 low = sum(v[2] for v in q["verts"]) / len(q["verts"]) < WAIST
                 rack_metal.setdefault("Pelvis" if low else "Chest", []).append(q)
     # The harness sources pass through two node transforms (see below); the guns through one.
+    extras = {"jobs": [], "metal": {}}
+    if args.leg in EXTRAS:
+        extra = runpy.run_path(os.path.join(HERE, "placeextras.py"))
+        extras = extra["build"](meshes, bones)[args.leg]
+        jobs += extras["jobs"]
     for colour, bone, path, kept_shapes, to_suit, passes in [j + (2,) for j in jobs] + [g + (1,) for g in guns]:
         source = Nif(os.path.join(meshes, path + ".nif"))
         for kept_shape in kept_shapes:
@@ -462,7 +470,7 @@ def main():
     if args.leg.startswith("brick"):
         pass
     elif args.leg == "left":
-        metal["LLeg_Thigh"] = [q for c, q in junk_parts if c == harness["BOLT"]]
+        pass                                   # its bolts and chain come with the extras
     elif args.leg.startswith("bladed"):
         # Generated solids are in the forearm bone's own coordinates before the roll.
         metal["RArm_ForeArm1"] = [
@@ -483,6 +491,8 @@ def main():
             if piece[11] == "chain":
                 own = [p for p in fitted if p[0] == piece[0]]
                 metal[bone] += [q for c, q in harness["wrap"](piece, own, surface) if c == harness["CHAIN"]]
+    for bone, solids in extras["metal"].items():
+        metal[bone] = metal.get(bone, []) + solids
     # Bolt heads, straps and chain where the mockup has them, in the leg's own metal.
     leg_data = shape_data(leg, leg.av_object(vanilla_shape)[0])
     originals = place["posed"](os.path.join(meshes, leg_path), bones)

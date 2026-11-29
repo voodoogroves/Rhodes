@@ -8,7 +8,7 @@ Continue the **Raider** set (owner). Start at [`attachments/notes.md`](attachmen
 
 **The helmet and shotgun harness are done** (owner, in game 2026-11-29); the owner wanted them finished before adding ablative pieces to other parts of the armor. The volley is the torso's own script (`fo4-pax` `PAX:TorsoVolley`, PR #3).
 
-Next (owner, 2026-11-29): the other ablative pieces, and "a few other changes" not yet described.
+Next (owner, 2026-11-29): the second round of junk is built and installed, awaiting the in-game look (notes, "Second round of junk, built").
 
 Open after that:
 1. More junk pieces elsewhere on the armor (the next step above).
