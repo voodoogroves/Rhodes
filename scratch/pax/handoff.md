@@ -33,7 +33,9 @@ Also: Super T45 brainstorm is in `attachments/notes.md` (2026-11-29). Raider che
 
 Super T45 (agreed 2026-11-29, details in `attachments/notes.md`): new item consuming a basic T-45 piece, upgraded normally at the station (fallback: crafted at F), no base record overrides, no stats beyond T-45 except modest poison and chemical resistance. Open: shield and piston layout, more mods to survey. The name is **Super T45**, the armor set (extra armor bits); planned separately (owner, latest): a T-51 engineer set (servo arms wanted on one suit) and an X-01 utility set (stealth, jumping).
 
-Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a scaled-down workbench rail as a collar (`repair-bot/notes.md`). **Open PR #60** (phone session) holds the engineer backstory and note-hunt decisions, not yet merged into `dev`; read it before building tapes. It will likely conflict with this file.
+Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a scaled-down workbench rail as a collar (`repair-bot/notes.md`).
+
+Engineer's story and the note hunt (PR #60, merged 2026-11-29; `collection/notes.md`, "Reconciled"): one pickup per recipe set in any order, the first also gives the master (base PAX) holotape. The pickups **must be visible**; tool case or bare holotape is a later thought (owner).
 
 ## Open
 Release and lore:
@@ -41,7 +43,10 @@ Release and lore:
 2. Does Super T45 hold back the first release? (Assistant: release without it.) What is in it, and does it differ from the T-45 "kit-bashed" theme in [`common.md`](common.md)?
 3. Final places for the tapes and the found helmet. For testing, all tapes go in Sanctuary and move later (owner, 2026-11-29). Raider tape suggestion: near Outpost Zimonja.
 4. Is the hat needed after training?
-5. Does a section tape gate anything besides recipes? Who is the engineer, and what are they doing?
+5. Does a section tape gate anything besides recipes?
+6. Engineer: his name, whose voice tells his fate (given to the Brotherhood: captivity, execution or the wasteland), his home's location, and what "boomer" meant.
+7. Do notes replace the SPECIAL or perk cost, add to it, or stand in for research?
+8. T-51: the engineer set (latest) against the military or Gunner theme near Quincy, with a Nuka-World T-51 later.
 
 Raider set:
 - Not reported in game: save and reload with the torso script, frame rate, the volley's 35 degree width, crafting the torso and the new arm recipes, helmet headlamp, wear rate, movement with the new junk.
@@ -64,7 +69,7 @@ Raider set:
 | Attachments: Raider set, shields, claws | [`attachments/notes.md`](attachments/notes.md) (a dated log; paths in it to `test1/` and `scripts/nif/` are old) |
 | Secondary weapons (grenade key, jetpack slot) | [`secondary-weapons/notes.md`](secondary-weapons/notes.md) |
 | Repair bot (BARB1E) | [`repair-bot/notes.md`](repair-bot/notes.md) |
-| Engineer collection (backstory, note hunt, recipe unlocks) | [`collection/notes.md`](collection/notes.md) |
+| Engineer story, note hunt, places for sets | [`collection/notes.md`](collection/notes.md) |
 
 Shared: [`common.md`](common.md) (goal and rules); [`concept-spec.md`](concept-spec.md) is the unverified starting draft.
 
@@ -106,10 +111,3 @@ State: design notes only (BARB1E, a repair follower). A repair option is wanted,
 Next: test whether a script can read and repair a worn power armor piece's condition.
 
 Open: can it repair in combat, threshold, kit restock rate and cap, bot or perk does the repair, where the wreck goes and what the repair costs, whether Repair shows while not active, player voice lines, which bleep set, whether it repairs while not active, whether the plain Automatron eyebot works as the body.
-
-## Engineer collection
-State (2026-11-28, from phone): design notes only, nothing built or tested; added by a phone session, so the Steam Deck session has not seen it. An independent engineer's scattered notes unlock recipe sets in any order; the first note found grants a master holotape; the advanced manual is an owned holotape at Cambridge Police Station. Details and place ideas: [`collection/notes.md`](collection/notes.md).
-
-Next: owner to decide the open questions there; then a research check in xEdit and the Creation Kit (terminal menu conditions on a holotape, an immovable case, the home location).
-
-Open: all of them are in `collection/notes.md`, "Open questions". Phasing (owner): base game area first; a Nuka-World T-51 and a Quantum X-01 come later, in addition.
