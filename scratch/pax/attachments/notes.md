@@ -657,3 +657,10 @@ To decide:
 - **Nudge pass (built 2026-11-29, not tested):** glove about 3 higher; dog bowl moved toward the back and outward (assistant's reading of "right"); pot lid tipped bottom out and standing about 1 further off. Bladed arm, brick arm and right leg models changed. Previous models `~/Downloads/PAX-before-nudge-pass/`.
 - Owner (2026-11-29): the dog bowl could be a bit bigger; "that's the only thing I'd consider changing right now" (the rest of the second round of junk reads as accepted). Bowl upsized from 12 to 14.5; brick arm model rebuilt; installs when the game closes. Previous model `~/Downloads/ScrappyBrickArm.before-bigger-bowl.nif`.
 - **Second round of junk passed in game (owner, 2026-11-29): "looks fantastic"**, bigger dog bowl included. Not separately reported: crafting with the new arm ingredients, movement clipping, save and reload.
+
+## 2026-11-29: Super T45 brainstorm (owner; ideas, nothing built)
+
+- Add padded, dense, asbestos-lined, braced, pneumatic extras to the T-45, borrowing super mutant or metal armor looks. **No stats beyond base T-45**, only extras.
+- Arm shield from the super mutant gauntlet (spec'd on the T-60 left arm), possibly back on the right arm, with a manhole cover or similar on the other.
+- More poison and chemical resistance from the helmet or torso; perhaps the hazmat suit's front plate on the torso front.
+- Raider test wanted: on a Scrappy piece, remove the welded lining: does it revert to plain Raider, and what are the values?
