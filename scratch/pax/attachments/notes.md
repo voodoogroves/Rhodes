@@ -669,3 +669,15 @@ To decide:
 - Owner asked about Scrappy as a mod too (2026-11-29). Assistant: one method, not both; run the mod test first and decide Scrappy before the first release, since changing later strands crafted pieces.
 - Owner (2026-11-29): the Super T45 look must not conflict with other mods; not as a backpack. Assistant (general knowledge, unverified): mod slots are attach point keywords, new ones can be defined freely, but an item must list the point; adding one to vanilla pieces means overriding their records or adding it at runtime. Check in the records before designing.
 - Next survey (owner, 2026-11-29): the owner downloads popular mods; read their plugins (`scripts/esp/esp.py`) for overridden power armor records, attach points, workbench recipes and body slots, and pick for least overlap. Leave them unticked.
+
+## 2026-11-29: first mod survey (plugins read, nothing run)
+
+| Mod (Nexus ID) | Overrides | New slots | How the slots are provided |
+|---|---|---|---|
+| More Power Armour Mods (6982) | 121 COBJ, 31 OMOD, 3 PERK, 1 INNR | own Torso, Head, Legs extra, Arms misc | overrides the base piece-model OMODs (`PA_T45_Torso` etc.) |
+| PAMAP (4619) | 47 OMOD, 5 ENCH, 1 INNR, 1 KYWD | own Material, Photo | adds a slot on 24 overridden OMODs |
+| Combat Power Armor (7841) | none in the main plugin | tumba Internal, Attachment, Mat, Back | its own armor and mods; also uses Lining and Misc |
+
+- MPAM and PAMAP both override the same 24 records (T-45 and T-51 pieces among them): whichever loads last wins unless patched.
+- No mod added slots by editing the `ARMO` records. Both slot adders go through the piece-model OMOD.
+- Inference: an own item with an own model OMOD and no overrides (Combat Power Armor's way) collides with neither. Scrappy already works so, which also means it will not get these mods' extra slots.
