@@ -681,3 +681,4 @@ To decide:
 - MPAM and PAMAP both override the same 24 records (T-45 and T-51 pieces among them): whichever loads last wins unless patched.
 - No mod added slots by editing the `ARMO` records. Both slot adders go through the piece-model OMOD.
 - Inference: an own item with an own model OMOD and no overrides (Combat Power Armor's way) collides with neither. Scrappy already works so, which also means it will not get these mods' extra slots.
+- T-45 tiers (read from `Fallout4.esm`): tiers A to F are mods in `ap_PowerArmor_Lining` with **no model of their own**; the look comes from the `ap_PowerArmor_BodyMod` piece mod. Torso F costs aluminum 12, circuitry 5, adhesive 6, nuclear material 5 and needs Science 1 and Armorer 4 (B has no perk need). So: our item keeps the lining slot and the T-45 keywords and upgrades normally (preferred; untested on our pieces), or is crafted with F fitted at base cost plus F's cost and perks.
