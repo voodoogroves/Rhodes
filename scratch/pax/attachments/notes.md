@@ -687,3 +687,4 @@ To decide:
 - **Owner (2026-11-29): the name is Super T45** (not "Foundry"). It is the armor set, with more armor bits. A separate **engineering set on the T-51** will come too.
 - Piston look lead (owner, 2026-11-29): the robot leg armor appears to have piston parts; mock up from those.
 - **Owner (2026-11-29), set themes:** the Super T45 is stock armor capabilities ported onto power armor. The T-51 engineering set gets the high-tech extras (perhaps stealth and jumping), "Batman utility" style; jump legs move there.
+- **Owner (2026-11-29), revised:** the **X-01** feels more like the Batman utility set; the **T-51** is more the engineer. Owner wants servo arms on one suit (assistant: the T-51). Moving arms are untested; rigid ones are the known method. The X-01 already carries the secondary-weapon launcher idea.
