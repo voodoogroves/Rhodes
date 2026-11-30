@@ -2,7 +2,7 @@
 
 How recipes and lore are found, and the Advanced Training hat. Updated 2026-11-29 (evening).
 
-State, next steps and open questions are in [`../handoff.md`](../handoff.md). Design only so far: no records, scripts or game models are built for this area.
+State, next steps and open questions are in [`../handoff.md`](../handoff.md). Design only, apart from the throwaway discovery test below: no release records, scripts or game models are built for this area.
 
 ## Holotapes and recipes (owner, 2026-11-29)
 
@@ -32,11 +32,30 @@ First release (owner, 2026-11-29): the training options include a recipe to craf
 
 - Read: vanilla `RR201HolotapeTrackingScript` extends `ObjectReference` and uses `OnContainerChanged` on a holotape.
 - Tested in game: a failed `HasPerk` condition greys a recipe, so a perk cannot hide it. A failed `GetItemCount` condition hides one.
-- Untested: whether a failed `GetGlobalValue` or `GetStageDone` condition hides our recipe; terminal menu entries with conditions; a tape removing itself during pickup; pickup from a container as well as from the world.
+- Tested in game (2026-11-29): a failed `GetGlobalValue` or `GetStageDone` condition hides our recipe; a tape removes itself on pickup, from the world or from a container.
+- Untested: terminal menu entries with conditions.
 
-### First discovery test (not built)
+### First discovery test (passed in game, 2026-11-29)
 
-A separate small plugin: three recipes gated three ways (global, quest stage, item count), then one pickup tape that unlocks one.
+`PAXDiscovery.esp`, MO2 mod "PAX Discovery Test"; build and install with `fo4-pax` `build/test/discovery.sh`. Chemistry station, Utility, one steel each:
+
+| Recipe | Condition | Console (`cgf "PAX:DiscoveryTest.<name>"`) |
+|---|---|---|
+| PAX Test A Control | none | |
+| PAX Test B Global | global is 1 | unlocked by picking up the tape (`Tape` at the feet, `Box` in a container) |
+| PAX Test C Stage | quest stage 10 done | `Stage` |
+| PAX Test D Item | holds a token | `Token` |
+
+`Status` shows the values; `Reset` locks everything again. The tape removes itself and its message says how. Not covered: terminal menu entries with conditions, giving the base PAX tape.
+
+Results (owner, in game):
+
+- With nothing unlocked, only A was listed: the global, stage and item conditions all **hide** our recipe.
+- Picking the tape up from the world unlocked B; the tape removed itself (first method, none still held).
+- Taking it out of a container also set the global and removed the tape.
+- The unlocked recipe was still listed after saving and reloading.
+- Not run: unlocking C and D.
+- A tape lying in the world also offers **Play**, which does not pick it up.
 
 ## Advanced Training (owner, 2026-11-29)
 
@@ -83,6 +102,46 @@ python3 -I models/mockup_hat.py --pick MESHES ~/Downloads/PAX-training-hat
 | Other parts | `props/ms11powerrelaycoil.nif`, `props/vacuumtube01.nif` |
 
 **Not checked:** head turns and animation, female body, hair, glass transparency in game (faked in the preview), the light, how the hat blocks other head gear.
+
+### Current hat model: the T-45 helmet (installed 2026-11-29, not run in game)
+
+- Owner tried the Creation Club tribal T-45 helmet: "fits great", with a nice collar shadow piece (copy that if needed). Chosen over the Protectron.
+- That helmet is the base T-45 helmet moved onto a human head (same size; most matched points within rounding; the same for both sexes). We move the base one the same way, so nothing new is required.
+- `models/writehat.py`: base `pa_t45_helmet.nif`, shifted (0, 3.67, -139.25) into head coordinates, weighted to `Head_skin`, textures unchanged, with its own black neck insert. Records: slots `0x000F0003`; lying in the world it is `GO_T45_Helmet.nif`. Name "PAX Training Helmet (test)".
+- Their neck shadow piece is Creation Club geometry: if a collar is needed, make our own.
+- In game (owner, 2026-11-29): looks good and drops fine; bare head visible from underneath, so it needs a collar.
+- Added (not run): our own neck cover in place of the base neck insert: the base head and head-rear meshes pushed out 0.4, black flat material, original bone weights. Male and female models (`TrainingHelmet.nif`, `TrainingHelmetF.nif`).
+- Seen in game (owner, 2026-11-29): the cover draws but looked pale grey: the neck insert's material file (`Materials\Shared\Black Flat.BGSM`) shines under the sky. Now the material name is dropped and smoothness and specular are 0, keeping the black textures (not run).
+- Owner: this is a gimmick item, unlikely to be worn in combat; do not spend effort on how it moves.
+- The dull version still showed no dark collar (owner, 2026-11-29); parked as less important. Cause not found; an unlit effect material is untried.
+- Round 1 in game (owner, 2026-11-29): coil and capacitor load with their textures; owner: keep going. Round 2 (not run): the tubes, glass kept (vertex colours dropped), capacitor 25% larger.
+- Round 2 in game (owner, 2026-11-29): tubes and glass look good. Round 3 (not run): the Protectron insides, no longer spinning (weighted to the head).
+- Round 3 in game (owner, 2026-11-29): the lean looked off; the insides now stand upright on the centre line, the rest stays asymmetric.
+- Owner asked for a sign bolted to the back (2026-11-29), from the Vault 88 construction signs 10, 3 or 9 (`dlc06vaultsignconstruct<NN>.nif`, "DLCworkshop03"). Pictures: `~/Downloads/PAX-training-hat/v88_signs.png`, placement `helmet_sign_09.png` (`mockup_hat.py --helmet --sign N`). Using one makes Vault-Tec Workshop a requirement. The owner meant "Caution: Hazardous Material", which is base game (`SetDressing\Signage\SignBiohazard02`, texture `SingHazardMat01`): built as round 4, bent to the back with two bolt heads. Seen in game (owner, 2026-11-29): good, with a slight gap. The edges' rear now reaches back to the helmet (up to about 1 unit), face unchanged (not seen).
+- The sign passed in game (owner, 2026-11-29).
+- Owner picked the **full** set with a little asymmetry (2026-11-29); redrawn as `helmet_bolts_lopsided.png` (`mockup_hat.py --helmet --lopsided`), not yet judged. First drawn layouts: coil over each ear, two tubes and a light on the crown, loose wires; "full" adds the Protectron insides behind the light, "light" does not.
+
+### Protectron hat test (bin-sized, seen in game 2026-11-29, replaced)
+
+Owner's choice (2026-11-29), replacing F2's see-through hood:
+
+- **A face that shows needs hair that shows**; a covered face may hide the hair. Not seeing the face is fine.
+- The full Protectron head, opaque, scaled up so it looks a bit like a trash can on the head.
+
+Built: scale 0.75 (was 0.56), middle at (0, 2.5, 5); shell, dome, neck block and trim in the Protectron's own textures; hair and face slots hidden (`0x000E0003`). Name "PAX Training Hat (test)". Preview: `~/Downloads/PAX-training-hat/hat_bin_075.png`.
+
+In game (owner, 2026-11-29): still a little small and rides high; bare head visible from far underneath (a collar could block it); the texture looks like a Fallout 3 Protectron.
+
+**Idea under consideration (owner):** the Creation Club tribal power armor helmets. Installed on the Deck (`ccbgsfo4124-poweramorskin(tribalhelmets).esl`, in MO2 `overwrite`). Read offline: four wearable human helmets (T-45, T-51, T-60, X-01), male and female models, with neck and inside shadow shapes; shape `:1` of each appears to be the hanging decorations. Previews: `~/Downloads/PAX-training-hat/tribal_*.png`. Using their files would make that content a requirement.
+
+### First hood test (see-through dome, seen in game 2026-11-29, replaced)
+
+- `fo4-pax` `models/writehat.py` writes it; `build/test/hat.sh` builds and installs MO2 mod "PAX Hat Test" (`PAXHatTest.esp`). Chemistry station, Utility, one steel: "PAX Training Hood (test)".
+- Base: the flight helmet's model and records. Shell: Protectron textures, faced inside and out. Window: the flight helmet's glass material (`Materials\Armor\FlightHelmet\glass.BGEM`).
+- Slots as the flight helmet's addon (hair, eyes, beard, mouth). In the world it still looks like the flight helmet.
+- Offline render matches the F2 hood.
+- In game (owner, 2026-11-29): loads, glass see-through, face shows; "doesn't look great", with the hair hidden. Slots then changed to 54 only.
+- Other bases drawn with hair (`mockup_hat.py --bases`, `~/Downloads/PAX-training-hat/hat_base_*.png`): hood, two flight helmets, hazmat helmet. Offline: hair pokes through the flight helmets and the back of the hood; the hazmat helmet holds it in but its visor is drawn solid.
 
 ## Recipe section at the bench
 

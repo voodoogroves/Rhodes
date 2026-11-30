@@ -8,7 +8,7 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 ## Now (2026-11-29, evening)
 - **The Raider set works in game** (owner, 2026-11-29): six crafted Scrappy pieces with their junk, the torso's shotguns firing on block, arm effects, first-person arms.
 - **The mod lives in `fo4-pax`:** `build/build.sh` then `build/install-mo2.sh` make the MO2 mod "PAX" (`PAX.esp`, 8 models, 1 script). Change the mod there.
-- **"PAX" has not been reported tested in game.** Its records and models matched the test build byte for byte. Pieces crafted under the old plugin are gone from saves and need recrafting.
+- **"PAX" works as expected in game** (owner, 2026-11-29, on a fresh save from just after leaving the vault). Pieces crafted under the old plugin are gone from saves and need recrafting.
 - The old test mods are in `~/Games/pax-archive/` on the Deck; the old builder is in Alexandria `historical/pax/`.
 
 ## First release (owner, 2026-11-29)
@@ -23,16 +23,17 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 Picking up any holotape gives the base one with the overview and that subject; finding another unlocks its section. Design: [`lore/notes.md`](lore/notes.md).
 
 ## Next
-1. In game: test "PAX" (recraft the pieces, block).
-2. Discovery test: does a failed global or quest stage condition hide our recipe, and does a tape unlock on pickup (lore notes, "First discovery test"). The biggest unknown in the release.
-3. Hat: the owner judges F2, then the hood alone in its own test plugin.
+1. Hat: T-45 helmet with bolt-on rounds 1 to 4 (coil and capacitor, tubes, centred insides, hazard sign) passed in game 2026-11-29 (MO2 mod "PAX Hat Test"). Last round: light and wires, drawn on the built model (`~/Downloads/PAX-training-hat/helmet_wires.png`), awaiting the owner. After that its recipe (unlocked by the hat tape) and a found copy. The neck cover is parked.
+2. Build the Raider tape on the proven mechanism: a global gates the Raider recipes, a pickup tape sets it. The base PAX holotape (terminal menu with conditional entries) is still untested.
+
+Discovery test **passed in game 2026-11-29** (lore notes, "First discovery test"): a locked recipe is hidden, a tape taken from the world or a container unlocks it and removes itself, and the unlock survives a reload. The test code and the hat writer are uncommitted on `fo4-pax` branch `feature/discovery-test`.
 
 ## Open
 Release and lore:
 1. Which training options ship, beyond the helmet recipe?
 2. Does Super T45 hold back the first release? (Assistant: release without it.) What is in it, and does it differ from the T-45 "kit-bashed" theme in [`common.md`](common.md)?
-3. Where are the tapes and the found helmet placed? (Raider tape: near Outpost Zimonja suggested.)
-4. Hat F2: any changes? Is the hat needed after training?
+3. Final places for the tapes and the found helmet. For testing, all tapes go in Sanctuary and move later (owner, 2026-11-29). Raider tape suggestion: near Outpost Zimonja.
+4. Is the hat needed after training?
 5. Does a section tape gate anything besides recipes? Who is the engineer, and what are they doing?
 
 Raider set:
