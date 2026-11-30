@@ -10,6 +10,7 @@ Where this and the rest of this file differ, this section is newer.
 - **Testing:** all pickups go in Sanctuary for now and move later (owner).
 - **Passed in game** (lore notes, "First discovery test"): a failed global or `GetStageDone` condition hides our recipe; a holotape taken from the world or a container sets a flag and removes itself, and it survives a reload. A global per set needs no quest; quest stages (below) also work as a gate. Not tested: the stage set by a pickup, terminal menu conditions, an immovable case.
 - The **master holotape** here is the base PAX holotape in the lore notes.
+- **T-60** (owner, 2026-11-29): the robot and Tesla set, its pickup near Fort Hagen.
 - Advanced training: the lore notes have a training tape and a training helmet; this file has the Brotherhood's copy of an advanced manual at Cambridge. Whether these are one item is open.
 - Sets are now (owner): Scrappy (Raider), **Super T45** (armor), **engineer** (T-51, servo arms, self repair), **utility** (X-01, stealth and jumping). This differs from the T-51 military or Gunner place idea below; open.
 
