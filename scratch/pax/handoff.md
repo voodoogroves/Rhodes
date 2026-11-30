@@ -33,6 +33,8 @@ Also: Super T45 brainstorm is in `attachments/notes.md` (2026-11-29). Raider che
 
 Super T45 (agreed 2026-11-29, details in `attachments/notes.md`): new item consuming a basic T-45 piece, upgraded normally at the station (fallback: crafted at F), no base record overrides, no stats beyond T-45 except modest poison and chemical resistance. Open: shield and piston layout, more mods to survey. The name is **Super T45**, the armor set (extra armor bits); planned separately (owner, latest): a T-51 engineer set (servo arms wanted on one suit) and an X-01 utility set (stealth, jumping).
 
+Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a scaled-down workbench rail as a collar (`repair-bot/notes.md`). **Open PR #60** (phone session) holds the engineer backstory and note-hunt decisions, not yet merged into `dev`; read it before building tapes. It will likely conflict with this file.
+
 ## Open
 Release and lore:
 1. Which training options ship, beyond the helmet recipe?
