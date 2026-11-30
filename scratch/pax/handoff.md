@@ -24,7 +24,7 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 Picking up any holotape gives the base one with the overview and that subject; finding another unlocks its section. Design: [`lore/notes.md`](lore/notes.md).
 
 ## Next
-1. Hat: in game, test the finished model (MO2 mod "PAX Hat Test": T-45 helmet, bolt-ons, hazard sign; rounds 1 to 4 passed; round 5, red glowing light and wires, installed 2026-11-29, **not run**). Then its own ground model or keep the plain T-45, the hat tape and recipe, and a found copy, all in Sanctuary for testing. The neck cover is parked.
+1. Hat: **the model is finished and passed in game** (owner, 2026-11-29; MO2 mod "PAX Hat Test": T-45 helmet, bolt-ons, hazard sign, glowing light, wires). Next: move it into the PAX build with the hat tape, its recipe and a found copy, all in Sanctuary for testing. Ground model is still the plain T-45; the neck cover is parked.
 2. Build the Raider tape on the proven mechanism: a global gates the Raider recipes, a pickup tape sets it. The base PAX holotape (terminal menu with conditional entries) is still untested.
 
 Discovery test **passed in game 2026-11-29** (lore notes, "First discovery test"): a locked recipe is hidden, a tape taken from the world or a container unlocks it and removes itself, and the unlock survives a reload. 
