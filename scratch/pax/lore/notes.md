@@ -119,6 +119,7 @@ python3 -I models/mockup_hat.py --pick MESHES ~/Downloads/PAX-training-hat
 - Round 3 in game (owner, 2026-11-29): the lean looked off; the insides now stand upright on the centre line, the rest stays asymmetric.
 - Owner asked for a sign bolted to the back (2026-11-29), from the Vault 88 construction signs 10, 3 or 9 (`dlc06vaultsignconstruct<NN>.nif`, "DLCworkshop03"). Pictures: `~/Downloads/PAX-training-hat/v88_signs.png`, placement `helmet_sign_09.png` (`mockup_hat.py --helmet --sign N`). Using one makes Vault-Tec Workshop a requirement. The owner meant "Caution: Hazardous Material", which is base game (`SetDressing\Signage\SignBiohazard02`, texture `SingHazardMat01`): built as round 4, bent to the back with two bolt heads. Seen in game (owner, 2026-11-29): good, with a slight gap. The edges' rear now reaches back to the helmet (up to about 1 unit), face unchanged (not seen).
 - The sign passed in game (owner, 2026-11-29).
+- Round 5 (installed, not run; owner left the choices to the assistant): the light on its stalk, an unlit red effect shader for the bulb (it casts no light), and the wires in the hose's rubber, all dark.
 - Owner picked the **full** set with a little asymmetry (2026-11-29); redrawn as `helmet_bolts_lopsided.png` (`mockup_hat.py --helmet --lopsided`), not yet judged. First drawn layouts: coil over each ear, two tubes and a light on the crown, loose wires; "full" adds the Protectron insides behind the light, "light" does not.
 
 ### Protectron hat test (bin-sized, seen in game 2026-11-29, replaced)
