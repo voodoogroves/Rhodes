@@ -664,3 +664,4 @@ To decide:
 - Arm shield from the super mutant gauntlet (spec'd on the T-60 left arm), possibly back on the right arm, with a manhole cover or similar on the other.
 - More poison and chemical resistance from the helmet or torso; perhaps the hazmat suit's front plate on the torso front.
 - Raider test wanted: on a Scrappy piece, remove the welded lining: does it revert to plain Raider, and what are the values?
+- Owner (2026-11-29): the Super T45 recipe **consumes a T-45 piece**. Bake the cost of reaching a fully upgraded T-45f into the recipe, unless our piece can be upgraded later at the station (untested; check on a Scrappy piece first).
