@@ -103,6 +103,10 @@ Base game records, read 2026-12-01 (not tested):
 - **Owner's pick (2026-12-01), for now:** version C's mismatched wraps with version B's sickly green, and keep the waistcloth. Drawn as `super_D_chosen.png`: the red sash moved below the waistcloth hem, the base game waistcloth (`smrags1_lower.nif` without its boots) pushed out around the T-45 hips. The mockup script is `~/Downloads/PAX-t45-ideas/mock_t45.py` (scratch, not in a repo). (assistant, untested) The source cloth is weighted to pelvis and thigh bones, so carrying those weights to the suit's bones may let it move with the legs.
 - `super_E_chest_wrist.png` (2026-12-01, not yet judged): at the owner's request the bladed helmet is turned so the blade runs along the upper arm; added the mutant heavy armor's front plate on the chest, slightly crooked, and a tan wrap near the right wrist. The plate was then seated closer and a little lower; a raised block on the T-45 chest stops it lying flat (it pokes through if pushed further), so the game model needs the plate bent or its back trimmed.
 
+#### Disguise and shield test (built 2026-12-01; installs when the game closes, not tested)
+
+MO2 mod "PAX Super Test" (`PAXSuperTest.esp`), `fo4-pax` branch `feature/super-test`, `build/test/super.sh`. Console helpers `cgf "PAX:SuperTest.<name>"`: `Disguise` (ability with a script: joins the faction out of combat, drops it on the first hit by the player or a companion, returns after **20 seconds** out of combat, a test value), `Meter` (reports health lost and whether blocking), `Shield` (the perk: explosion damage x0.8 not blocking, x0.5 blocking, all incoming x0.8 blocking), `Blast` (grenade explosion at the player after 5 seconds). The blocking condition is function 569, inferred from the Cavalier's legendary effect. Unknown: whether the all-damage reduction also hits explosions (which would give x0.4 when blocking).
+
 
 ## Devil X-02 (owner, 2026-12-01)
 
