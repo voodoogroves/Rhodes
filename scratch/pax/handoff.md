@@ -23,6 +23,14 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 Picking up any holotape gives the base one with the overview and that subject; finding another unlocks its section. Design: [`lore/notes.md`](lore/notes.md).
 
 ## Next
+**Super T45 build (agreed 2026-12-01; design and tests in [`sets/notes.md`](sets/notes.md)).** One piece per round, each seen in game before the next:
+0. Model merger: a script like `fo4-pax` `models/writeleg.py` (its `add()` appends skinned shapes with a donor shader to a vanilla piece) for `pa_t45_*.nif`, plus the green look (own `.bgsm` and recoloured diffuse textures built from the player's game files; never committed). Prove it on the left arm.
+1. **Left arm**: T-45 arm with the gauntlet shield (`placeshield.py --slide 0 --tilt -12 --roll -40 --out 5.0 --arm pa_t45_larm.nif`; the T-60 mount blocks missed this arm, so redo them), the shield perk from `build/test/build_super.py`, +1 Strength, a recipe consuming a T-45 arm and the Heavy Gauntlets. Records follow `crafted_leg()` in `build/build_plugin.py`; piece IDs are never reused.
+2. Right arm (bladed helmet along the upper arm, wrist wrap), helmet (bearskin cowl; needs Far Harbor and a Yao Guai Hide), torso (heavy armor plate, waistcloth), legs (wraps, shin chains, cage knee). The mockup script is `~/Downloads/PAX-t45-ideas/mock_t45.py` on the Deck.
+3. The disguise: wear all six; reuse `PAX:SuperDisguise`; the full-set check needs a keyword or a count of worn pieces.
+
+Also waiting: the training helmet into the PAX build with its tape, and the Raider tape (details in the old list below).
+
 1. Hat: **the model is finished and passed in game** (owner, 2026-11-29; MO2 mod "PAX Hat Test": T-45 helmet, bolt-ons, hazard sign, glowing light, wires). Next: move it into the PAX build with the hat tape, its recipe and a found copy, all in Sanctuary for testing. Ground model is still the plain T-45; the neck cover is parked.
 2. Build the Raider tape on the proven mechanism: a global gates the Raider recipes, a pickup tape sets it. The base PAX holotape (terminal menu with conditional entries) is still untested.
 
