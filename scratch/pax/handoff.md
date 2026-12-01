@@ -37,7 +37,7 @@ Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a sca
 
 Engineer's story and the note hunt (PR #60, merged 2026-11-29; `collection/notes.md`, "Reconciled"): one pickup per recipe set in any order, the first also gives the master (base PAX) holotape. The pickups **must be visible**; tool case or bare holotape is a later thought (owner).
 
-Scrappy balance (2026-12-01, installed, not run; `fo4-pax` `feature/bladed-arm-balance`, uncommitted): Machete and Sledgehammer recipes, each arm +10% unarmed, brick arm ignores 10% armor, bladed arm poisons. Volley arc now 25 degrees. Test: damage per blast with both arms worn; if too strong, lower pellet damage (5). Details at the end of `attachments/notes.md`.
+Scrappy balance (2026-12-01, merged): Machete and Sledgehammer recipes, each arm +10% unarmed, brick arm ignores 10% armor, bladed arm poisons, volley arc 30 degrees, first-person brick on the hand; the owner reports it looks good. Not separately reported: volley damage per blast with the arms.
 
 ## Open
 Release and lore:
