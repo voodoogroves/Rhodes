@@ -10,7 +10,6 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 - **The mod lives in `fo4-pax`:** `build/build.sh` then `build/install-mo2.sh` make the MO2 mod "PAX" (`PAX.esp`, 8 models, 1 script). Change the mod there.
 - **"PAX" works as expected in game** (owner, 2026-11-29, on a fresh save from just after leaving the vault). Pieces crafted under the old plugin are gone from saves and need recrafting.
 - The old test mods are in `~/Games/pax-archive/` on the Deck; the old builder is in Alexandria `historical/pax/`.
-- **Unmerged:** `fo4-pax` PR #5 (`feature/discovery-test`: both test builds) and Rhodes PR #65 (`dev`).
 
 ## First release (owner, 2026-11-29)
 | Item | State |
@@ -32,6 +31,8 @@ Discovery test **passed in game 2026-11-29** (lore notes, "First discovery test"
 Also: Super T45 brainstorm is in `attachments/notes.md` (2026-11-29). Raider check: remove the welded lining from a Scrappy piece and read its look, name and values. Predicted from the build script, untested: stays Scrappy; torso 400/200/100, helmet 200/100/50, limbs 200/50/25 (health/armor/energy).
 
 Super T45 (agreed 2026-11-29, details in `attachments/notes.md`): new item consuming a basic T-45 piece, upgraded normally at the station (fallback: crafted at F), no base record overrides, no stats beyond T-45 except modest poison and chemical resistance. Open: shield and piston layout, more mods to survey. The name is **Super T45**, the armor set (extra armor bits); planned separately (owner, latest): a T-51 engineer set (servo arms wanted on one suit) and an X-01 utility set (stealth, jumping).
+
+**Super T45, latest (2026-12-01, [`sets/notes.md`](sets/notes.md), replaces the layout above where they differ):** green super mutant look from rare early items; left arm gauntlet shield (less damage, 50% less explosive while blocking); +1 Strength per piece; faction disguise with the full suit. Nothing built. Tests first: the owner's console faction test (`player.addtofaction 58305 1`), then a shield perk (do the reductions apply, does blocking count against explosions).
 
 Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a scaled-down workbench rail as a collar (`repair-bot/notes.md`).
 
@@ -65,6 +66,7 @@ Raider set:
 ## Areas
 | Area | Notes |
 |---|---|
+| Later sets: Devil X-02, Quantum X-01, Nuka T-51; T-45 and T-60 re-think | [`sets/notes.md`](sets/notes.md) |
 | Lore, holotapes, discovery, training hat | [`lore/notes.md`](lore/notes.md) |
 | Perks, augments, SPECIAL costs | [`perks/notes.md`](perks/notes.md), [`perks/power-armor-durability.md`](perks/power-armor-durability.md) |
 | Overclocks and overcharges | [`overclocks/notes.md`](overclocks/notes.md) |
