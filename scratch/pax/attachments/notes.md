@@ -688,3 +688,13 @@ To decide:
 - Piston look lead (owner, 2026-11-29): the robot leg armor appears to have piston parts; mock up from those.
 - **Owner (2026-11-29), set themes:** the Super T45 is stock armor capabilities ported onto power armor. The T-51 engineering set gets the high-tech extras (perhaps stealth and jumping), "Batman utility" style; jump legs move there.
 - **Owner (2026-11-29), revised:** the **X-01** feels more like the Batman utility set; the **T-51** is more the engineer. Owner wants servo arms on one suit (assistant: the T-51). Moving arms are untested; rigid ones are the known method. The X-01 already carries the secondary-weapon launcher idea.
+
+## 2026-12-01: Scrappy arm ingredients (owner)
+
+- The Power Fist and the sacrificial blade are too late-game, and the blade too strong, as Scrappy ingredients.
+- **Bladed arm changed** (`fo4-pax` `feature/bladed-arm-balance`; installed, not run in game): consumes a plain **Machete** instead of the Sacrificial Blade mod; the bleed is dropped, the poison kept (assistant reading; confirm). The model still wears the sacrificial blade.
+- **Brick arm unchanged**, still consumes a Power Fist. Read from `Fallout4.esm` leveled lists: first random loot about level 20 (Gunners), level 24 general unarmed loot, 26 melee vendors, 33 legendary base. Exceptions not traced: Swan's Power Fist (a unique) and hand-placed copies. Machete: level 1 at general traders, 12 on raiders.
+- **Brick arm changed** (owner, 2026-12-01; installed, not run): consumes a **Sledgehammer** instead of the Power Fist; armor ignored down from 25% to **15%**. Damage bonus still 25%. Vanilla anchors read from the records: mundane melee penetration 15% (`PlayerPerk`), a Weighted arm lining 10% armor ignored, a Brawling arm lining +10% unarmed damage (one limb each; the Weighted and Brawling figures come from their mods' 10 points and perks of 1% a point).
+- **Arm numbers set** (owner, 2026-12-01; installed, not run): each arm +10% unarmed damage (two separate perks, so both worn multiply to about +21%); brick arm ignores **10%** of armor; bladed arm keeps the poison (magnitude 3 for 10 seconds). Recipes: any Machete (base weapon), Sledgehammer. The effects are on unarmed attacks, not per hand.
+- Volley spread history: the weapon record's cone was first 24 degrees; the owner asked for about 45; "may be a little wide", now **35** (`TorsoVolley.psc` `Arc`). Tightening it is under discussion (assistant suggests 25).
+- **Volley arc set to 25 degrees** (owner, 2026-12-01; installed, not run). The owner counts the dropped bleed as the main nerf: it was the stronger damage over time and ignored armor.
