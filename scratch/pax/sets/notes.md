@@ -51,10 +51,10 @@ One recipe per piece, each also consuming the T-45 piece.
 
 | T-45 piece | Look | Super mutant items consumed | From |
 |---|---|---|---|
-| Helmet | Blade crest over the dome | Bladed Helmet | Weston |
+| Helmet | Bearskin cowl | Super Mutant Helmet, Yao Guai Hide | Medford or Fraternal Post 115; yao guai |
 | Torso | Chest plate, waistcloth showing | Heavy Armor, Waistcloth | Medford, Breakheart |
 | Left arm | Gauntlet shield | Heavy Gauntlets | Weston |
-| Right arm | Mutant helmet as a shoulder pad | Helmet | Medford or Fraternal Post 115 |
+| Right arm | Bladed helmet as the arm piece | Bladed Helmet | Weston |
 | Right leg | Chains around the shin | Chains | West Everett |
 | Left leg | Cage helmet as a knee guard | Cage Helmet | West Everett |
 
@@ -86,6 +86,22 @@ Base game records, read 2026-12-01 (not tested):
 - **Agreed (owner, 2026-12-01):** on the shield arm, 20% less explosive damage always; while blocking, 20% less damage and **50% less explosive damage**. These are on top of the game's normal block reduction. The owner likes that it rewards a specific behaviour. (assistant, untested) Build a test perk first: whether the reductions can be applied and whether blocking counts against explosions.
 - Prior art ([`../attachments/notes.md`](../attachments/notes.md), "Arm shield"): plate cut from `SMArmor0_Arms.nif`, two mount blocks, T-60 placement `--slide 0 --tilt -12 --roll -40 --out 5.0`, passed in game ("blocking looks great"). `fo4-pax` `models/placeshield.py`, `writeshield.py`, `mounts.py`. It was a worn item; not yet fitted to a T-45 arm. Offline, a deeply bent elbow cut slightly into the upper arm.
 - Gauntlet supply: `00248FD3`, two placements (Weston and Boston Public Library).
+
+#### Faction console test (in game, owner, 2026-12-01, Weston)
+
+- `player.addtofaction 58305 1` made the mutants **very forgiving**: some let the owner keep hitting them and never turned hostile. **Only two turned hostile, and only those two**; the others kept walking their paths while being punched.
+- So joining the faction works as a disguise, and the game's own retaliation cannot be relied on: our script has to drop the disguise on a hit.
+- Not reported: what happens on `player.removefromfaction`, companions, settlers, hounds, ranged weapons.
+- Removing the faction turned them hostile **immediately** (in game, owner, 2026-12-01).
+- **Agreed (owner, 2026-12-01): one hit blows the cover.** The first swing is free, then they figure it out. Cover returns after a time out of combat (time not set). (assistant) Candidate trigger: a perk spell applied on hit to mutants and hounds, as the tooth poison perk does, whose script removes the faction; untested, and explosions may not count as hits.
+- **Companions blow the cover too** (owner, 2026-12-01): don't travel with them if you plan to sneak.
+- **Helmet and right arm changed (owner, 2026-12-01; pieces table above updated):** the helmet gets the Far Harbor bearskin **cowl** as its look, made from a **Yao Guai Hide** and a super mutant helmet; the **Bladed Helmet** becomes the right arm piece. This brings the cowl back: only its model is borrowed, so the player does not need to reach it, but Far Harbor becomes a requirement. Records: `YaoGuaiHide` `0022B62A`, in the yao guai drop list `LLD_YaoGuai` (read; drop chance not read).
+
+#### First mockup (offline, 2026-12-01; not yet judged)
+
+`super_A_olive_spiral.png`, `super_B_sick_sashes.png`, `super_C_moss_mixed.png` in `~/Downloads/PAX-t45-ideas/`: green T-45, bearskin cowl, bladed helmet on the right shoulder, gauntlet shield on the left forearm (T-60 placement, which also cleared the T-45 arm at a straight elbow), and the owner's requested **cloth leg wraps** (own geometry). Not drawn: torso plate, waistcloth, chains, cage knee, shield mounts (the T-60 mount block missed the T-45 arm).
+- **Owner's pick (2026-12-01), for now:** version C's mismatched wraps with version B's sickly green, and keep the waistcloth. Drawn as `super_D_chosen.png`: the red sash moved below the waistcloth hem, the base game waistcloth (`smrags1_lower.nif` without its boots) pushed out around the T-45 hips. The mockup script is `~/Downloads/PAX-t45-ideas/mock_t45.py` (scratch, not in a repo). (assistant, untested) The source cloth is weighted to pelvis and thigh bones, so carrying those weights to the suit's bones may let it move with the legs.
+- `super_E_chest_wrist.png` (2026-12-01, not yet judged): at the owner's request the bladed helmet is turned so the blade runs along the upper arm; added the mutant heavy armor's front plate on the chest, slightly crooked, and a tan wrap near the right wrist. The plate was then seated closer and a little lower; a raised block on the T-45 chest stops it lying flat (it pokes through if pushed further), so the game model needs the plate bent or its back trimmed.
 
 
 ## Devil X-02 (owner, 2026-12-01)
