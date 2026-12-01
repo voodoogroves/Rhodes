@@ -1,0 +1,123 @@
+# PAX sets: ideas for later
+
+Eventual list; release order is not being decided here (owner, 2026-12-01). Nothing below is built, tested or checked against records. Tags: **(owner)** stated by the owner; **(assistant)** a suggestion or caution, not agreed. Current set themes: [`../attachments/notes.md`](../attachments/notes.md), 2026-11-29.
+
+## T-45 and T-60 / Tesla
+
+Owner (2026-12-01): having a bit of a re-think on both. On the T-45, **two shields may be too much**; look for other super mutant profile pieces to add, perhaps a **wolf hood**, and Creation Club content with an animal pelt on the arm. The T-60 / Tesla re-think is not yet described.
+
+Read 2026-12-01 (files and offline renders; nothing tested):
+- **Scorched Sierra** (`ccbgsfo4122-poweramorskin(scorchedsierra).esl`, installed on the Deck) holds a paint for T-45, T-51, T-60 and X-01 (description: "Increases Strength with all pieces painted") and, for each of those four, a **left arm with a bear head on the shoulder** (`PA_T45_LArm_Bear.nif` and matching, with first-person versions). No other power armor pieces. A quest and a leveled list hand out the arm; where is not read. Using its files would make it a requirement.
+- No wolf hood turned up in a name search of armor mesh paths in the installed archives. Candidates for pelts or hoods: Far Harbor trapper armor.
+- Renders (shapes only, no textures): `~/Downloads/PAX-t45-ideas/` on the Deck.
+
+### Super mutant look (owner, 2026-12-01; "wacky idea", nothing decided)
+
+- Something super-mutant-looking on the T-45, skipping some earlier ideas, with the **rare in-game super mutant armor pieces** as crafting components. Layer on leg guards, a cowl or similar.
+- Question: could wearing it change faction, to "pretend" to be a super mutant?
+
+Read 2026-12-01 from records and offline renders; nothing tested:
+- **Far Harbor "Super Mutant Bearskin Outfit"** `DLC03_Armor_EriksonOutfit` `DLCCoast.esm` `xx02E026`, model `DLC03\Armor\Erikson\Erikson.nif`: separate shapes for a bear head cowl, torso straps and back plate, two arm guards, and a skirt and boots with skulls and tusks. It sits in Erikson's outfit and a leveled list. Render: `bearskin_outfit.png` in `~/Downloads/PAX-t45-ideas/`.
+- **Wearable super mutant pieces** are in the base game (records `Supermutant..._Playable`, `00248FD3` to `00248FE4`: arm guards, bracers, leg guards, leg armor, cowl armor, heavy armor, helmets, harness, chains). 34 references found, all fixed world placements (table below). An earlier reading that put pieces at Fort Hagen was wrong.
+- **Faction:** `SuperMutantFaction` `00058305` lists only itself and mutant hounds as allies and `CaptiveFaction` as friend; no faction record found listing it as an enemy. (assistant, untested) A script could add the player to it while the pieces are worn and remove them after. Quick console test: `player.addtofaction 58305 1`, undo with `player.removefromfaction 58305`. To check: enemies already in combat, hitting a mutant, companions, settlers and guards, quests with super mutants.
+
+#### Where the early pieces are (base game records, 2026-12-01; not visited)
+
+Distance is in map cells from the Sanctuary marker, straight line; Diamond City is 29. Interiors are matched to a map marker by name.
+
+| Cells | Place | Pieces |
+|---|---|---|
+| 22 | Weston Water Treatment Plant (outdoors) | Bladed Helmet, Heavy Gauntlets |
+| 23 | Medford Memorial Hospital (inside) | Heavy Armor, Helmet |
+| 25 | Fraternal Post 115 (inside) | Helmet |
+| 26 | near West Everett Estates | Cage Helmet, Chains |
+| 29 | near Breakheart Banks | Chest Harness, Waistcloth |
+
+Farther (33 to 50 cells): Boston Public Library, Trinity Tower (Cowl Armor, Leg Guards, Leg Armor among others), Revere Satellite Array, Wilson Atomatoys, Big John's Salvage, Shaw High School, West Roxbury Station, Scrap Palace, Gwinnett Brewery, and Virgil's lab (distance not computed).
+
+(owner, 2026-12-01) Leave the Far Harbor hood out for now: the T-45 is early armor and the hood takes a while to reach.
+
+#### Direction (owner, 2026-12-01)
+
+- **Paint the base armor a green**, not quite super mutant green: a "semi fake super mutant". (This also applies as new sets of this kind are generated.)
+- **Disguise:** fine, even wanted, that mutants fight back if attacked; it must not mean they never attack. On entering the suit, a timer or condition check (such as not in combat) before the faction is set or reset.
+- Leaning to a **melee, two-handed** spec, or another passive boost; asked whether it should be Strength or melee damage.
+
+(assistant, untested) Do not rely on the game's own retaliation: a script should join the faction on entering with the full set only when out of combat, drop it as soon as the player hits a mutant, and rejoin after a delay out of combat. Suggested boost: two-handed melee damage, +10% per arm, as a perk (the Scrappy method), not Strength. Paint: the base game has `PA_T45_Material_Military` and Minutemen paints; our own green would be a material swap with textures built from the player's game files, never committed.
+
+#### Super T45 pieces: early path (owner agreed, 2026-12-01; not mocked up)
+
+One recipe per piece, each also consuming the T-45 piece.
+
+| T-45 piece | Look | Super mutant items consumed | From |
+|---|---|---|---|
+| Helmet | Blade crest over the dome | Bladed Helmet | Weston |
+| Torso | Chest plate, waistcloth showing | Heavy Armor, Waistcloth | Medford, Breakheart |
+| Left arm | Gauntlet shield | Heavy Gauntlets | Weston |
+| Right arm | Mutant helmet as a shoulder pad | Helmet | Medford or Fraternal Post 115 |
+| Right leg | Chains around the shin | Chains | West Everett |
+| Left leg | Cage helmet as a knee guard | Cage Helmet | West Everett |
+
+- The owner wants the waistcloth visible. (assistant) Hang it from the torso as separate front and back flaps; legs clipping through is the risk.
+- One shield, made from the Heavy Gauntlets (corrected by the owner, 2026-12-01; see below), no second shield. Leg Guards and Leg Armor are left out as too far for early armor. The Creation Club bear arm is not required.
+
+#### Super T45 Strength (owner, 2026-12-01)
+
+**+1 Strength per piece, on top of the power armor bonus: 17 with all six** (the super mutant idea). This replaces the suggested two-handed damage perk. A blocking damage reduction on one arm is still being discussed.
+
+Base game records, read 2026-12-01 (not tested):
+- The frame's `EnchPA_Abilities` raises base Strength to 11; other bonuses add to it.
+- Melee and unarmed multiplier is 1 + 0.1 x Strength (`fDamageStrengthBase`, `fDamageStrengthMult`); carry weight 200 + 10 x Strength.
+- Motion-Assist Servos (`PA_T45_Torso_Misc_Str`): +2 Strength, in the torso's misc slot.
+- Military Paint (`PA_T45_Material_Military`): `EnchPA_Strength`, 0.2 per piece, only with six painted pieces, so about +1 (inferred).
+- So 17 alone, 19 with servos, 20 with servos and the paint. (assistant) Put our +1 on the piece itself, not on a paint mod, so paints still work and stack.
+
+#### Super T45 benefits (owner, 2026-12-01; latest)
+
+- **No full-set Strength bonus.** +1 per piece: 17 in the suit, **19 with Motion-Assist Servos**, which is close enough to Strong.
+- **Shield extras:** better blocking, maybe some passive explosive resistance. (Whether the "shield" is an actual shield or the left arm's helmet shoulder pad is open; the early path table says no shields.)
+- **Super mutant camouflage** (the faction disguise).
+- The owner finds that good and fun enough. Amounts for blocking and explosive resistance are not set.
+
+#### The shield (owner, 2026-12-01; latest)
+
+- The shield **is the super mutant Heavy Gauntlet**, as first framed on the T-60 left arm. Pieces table above updated: left arm shield, right arm helmet shoulder pad.
+- **20% less damage when blocking, and 20% explosive** (read by the assistant as passive explosive resistance): "the carrot for the weaker armor". Method untested.
+- **Agreed (owner, 2026-12-01):** on the shield arm, 20% less explosive damage always; while blocking, 20% less damage and **50% less explosive damage**. These are on top of the game's normal block reduction. The owner likes that it rewards a specific behaviour. (assistant, untested) Build a test perk first: whether the reductions can be applied and whether blocking counts against explosions.
+- Prior art ([`../attachments/notes.md`](../attachments/notes.md), "Arm shield"): plate cut from `SMArmor0_Arms.nif`, two mount blocks, T-60 placement `--slide 0 --tilt -12 --roll -40 --out 5.0`, passed in game ("blocking looks great"). `fo4-pax` `models/placeshield.py`, `writeshield.py`, `mounts.py`. It was a worn item; not yet fitted to a T-45 arm. Offline, a deeply bent elbow cut slightly into the upper arm.
+- Gauntlet supply: `00248FD3`, two placements (Weston and Boston Public Library).
+
+
+## Devil X-02 (owner, 2026-12-01)
+
+Replaces "X-02: none, strong enough already" in [`../common.md`](../common.md) for this set.
+
+- Swap the Tesla aura for a **flame aura**, if possible: damage type and visual.
+- An option to upgrade, using an **asbestos** item.
+- **Fear effect on kill.**
+- **Dual Shishkebab claw arms** (look at).
+- **None of the additions work without the full X-02 set.**
+
+## Quantum X-01 (owner, 2026-12-01)
+
+- A **quantum pump** replaces the medic pump: below 15% health, or at zero AP, you drink a Nuka-Cola Quantum.
+- A **chiller** that turns Quantum into Ice Cold Quantum over time.
+- One upgrade consumes something strong, such as the **Captain Cosmos cryo cannon** (name as the owner gave it).
+- On the pump's drink: show the **overheating sentry bot's vent** effect (visual only).
+- Built-in **cryo resistance**, possibly freeze immunity.
+- With a jet pack: consider **blue jets**.
+- With a targeting visor: consider **blue highlights**.
+
+(assistant) AP reaches zero often (sprinting, VATS), so the zero-AP trigger probably wants a cooldown or it will empty the supply.
+
+## Nuka-World T-51 (owner, 2026-12-01)
+
+- A **helmet mod** that removes the radiation from Nuka products (unless Rad Scrubbers already does).
+- A torso mod, **"Liquid Diet"**: Nuka-Cola changes from a thirst refresher that raises hunger into a slight sustenance booster, so you can live on it for both food and drink.
+- Maybe something with the **Mr. Frosty propellers**.
+- Possibly a mod that **boosts Nuka-Cola's effect but removes the benefit of other food and drink**, maybe tied into Liquid Diet.
+- The radiation helmet mod: **our own new version of Rad Scrubbers under another name** (not yet named), removing the radiation from Nuka drinks.
+
+Base game records, read 2026-12-01 (not tested in game): Rad Scrubbers does not appear to cover Nuka-Cola. Its perk `PA_RadScrubbers` `000B8588` is checked by the water radiation effect `DamageRadiationWater` `000B8587`; Nuka-Cola, Cherry and Quantum use `DamageRadiationChem` `00024056` (magnitude 5 on plain Nuka-Cola), which does not reference the perk. So the helmet mod has its own job.
+
+Not checked: how Survival mode applies hunger and thirst, which Liquid Diet has to change.
