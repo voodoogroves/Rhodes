@@ -58,6 +58,8 @@ Draft sensor toggles and companion support are not in these.
 | X-01 | Sentry bot gear, backpack launcher; Nuka launchers | Owner (not checked): an X-01 set in Nuka-World |
 | Overboss, Hellfire, X-02 | None | Strong enough already |
 
+**Newer (owner, 2026-11-29), for T-45, T-51 and X-01:** T-45 is **Super T45**, stock armor capabilities ported on, with more armor bits; T-51 is the **engineer** set; X-01 is the **utility** set, "Batman" style (stealth, jumping). T-60 stays **robot and Tesla**, found near Fort Hagen. Details: [`attachments/notes.md`](attachments/notes.md). Where this differs, the table above is older.
+
 Open:
 - Assistant suggestion, not agreed: a core with no DLC plus one add-on each for Automatron, Far Harbor and Nuka-World. T-60 and X-01 without those would get only base game pieces.
 - For other suit-themed effects: which piece decides when suits are mixed (torso or helmet likely)?

@@ -8,32 +8,45 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 ## Now (2026-11-29, evening)
 - **The Raider set works in game** (owner, 2026-11-29): six crafted Scrappy pieces with their junk, the torso's shotguns firing on block, arm effects, first-person arms.
 - **The mod lives in `fo4-pax`:** `build/build.sh` then `build/install-mo2.sh` make the MO2 mod "PAX" (`PAX.esp`, 8 models, 1 script). Change the mod there.
-- **"PAX" has not been reported tested in game.** Its records and models matched the test build byte for byte. Pieces crafted under the old plugin are gone from saves and need recrafting.
+- **"PAX" works as expected in game** (owner, 2026-11-29, on a fresh save from just after leaving the vault). Pieces crafted under the old plugin are gone from saves and need recrafting.
 - The old test mods are in `~/Games/pax-archive/` on the Deck; the old builder is in Alexandria `historical/pax/`.
+- **Unmerged:** `fo4-pax` PR #5 (`feature/discovery-test`: both test builds) and Rhodes PR #65 (`dev`).
 
 ## First release (owner, 2026-11-29)
 | Item | State |
 |---|---|
 | Holotape that gives the advanced training options | Not built |
 | Recipe among those options to craft a training helmet if it is lost | Not built |
-| An already crafted training helmet, found in the world | Not built; hat design F2 mocked up |
-| Holotape that teaches the Scrappy Raider plans | Tape not built; the armor works |
+| An already crafted training helmet, found in the world | Helmet model built (test plugin); not placed |
+| Holotape that teaches the Scrappy Raider plans | Tape not built (unlock method passed in test); the armor works |
 | Separate holotape that teaches the Super T45 plans | Armor not designed |
 
 Picking up any holotape gives the base one with the overview and that subject; finding another unlocks its section. Design: [`lore/notes.md`](lore/notes.md).
 
 ## Next
-1. In game: test "PAX" (recraft the pieces, block).
-2. Discovery test: does a failed global or quest stage condition hide our recipe, and does a tape unlock on pickup (lore notes, "First discovery test"). The biggest unknown in the release.
-3. Hat: the owner judges F2, then the hood alone in its own test plugin.
+1. Hat: **the model is finished and passed in game** (owner, 2026-11-29; MO2 mod "PAX Hat Test": T-45 helmet, bolt-ons, hazard sign, glowing light, wires). Next: move it into the PAX build with the hat tape, its recipe and a found copy, all in Sanctuary for testing. Ground model is still the plain T-45; the neck cover is parked.
+2. Build the Raider tape on the proven mechanism: a global gates the Raider recipes, a pickup tape sets it. The base PAX holotape (terminal menu with conditional entries) is still untested.
+
+Discovery test **passed in game 2026-11-29** (lore notes, "First discovery test"): a locked recipe is hidden, a tape taken from the world or a container unlocks it and removes itself, and the unlock survives a reload.
+
+Also: Super T45 brainstorm is in `attachments/notes.md` (2026-11-29). Raider check: remove the welded lining from a Scrappy piece and read its look, name and values. Predicted from the build script, untested: stays Scrappy; torso 400/200/100, helmet 200/100/50, limbs 200/50/25 (health/armor/energy).
+
+Super T45 (agreed 2026-11-29, details in `attachments/notes.md`): new item consuming a basic T-45 piece, upgraded normally at the station (fallback: crafted at F), no base record overrides, no stats beyond T-45 except modest poison and chemical resistance. Open: shield and piston layout, more mods to survey. The name is **Super T45**, the armor set (extra armor bits); planned separately (owner, latest): a T-51 engineer set (servo arms wanted on one suit) and an X-01 utility set (stealth, jumping).
+
+Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a scaled-down workbench rail as a collar (`repair-bot/notes.md`).
+
+Engineer's story and the note hunt (PR #60, merged 2026-11-29; `collection/notes.md`, "Reconciled"): one pickup per recipe set in any order, the first also gives the master (base PAX) holotape. The pickups **must be visible**; tool case or bare holotape is a later thought (owner).
 
 ## Open
 Release and lore:
 1. Which training options ship, beyond the helmet recipe?
 2. Does Super T45 hold back the first release? (Assistant: release without it.) What is in it, and does it differ from the T-45 "kit-bashed" theme in [`common.md`](common.md)?
-3. Where are the tapes and the found helmet placed? (Raider tape: near Outpost Zimonja suggested.)
-4. Hat F2: any changes? Is the hat needed after training?
-5. Does a section tape gate anything besides recipes? Who is the engineer, and what are they doing?
+3. Final places for the tapes and the found helmet. For testing, all tapes go in Sanctuary and move later (owner, 2026-11-29). Raider tape suggestion: near Outpost Zimonja.
+4. Is the hat needed after training?
+5. Does a section tape gate anything besides recipes?
+6. Engineer: his name, whose voice tells his fate (given to the Brotherhood: captivity, execution or the wasteland), his home's location, and what "boomer" meant.
+7. Do notes replace the SPECIAL or perk cost, add to it, or stand in for research?
+8. T-51: the engineer set (latest) against the military or Gunner theme near Quincy, with a Nuka-World T-51 later.
 
 Raider set:
 - Not reported in game: save and reload with the torso script, frame rate, the volley's 35 degree width, crafting the torso and the new arm recipes, helmet headlamp, wear rate, movement with the new junk.
@@ -56,6 +69,7 @@ Raider set:
 | Attachments: Raider set, shields, claws | [`attachments/notes.md`](attachments/notes.md) (a dated log; paths in it to `test1/` and `scripts/nif/` are old) |
 | Secondary weapons (grenade key, jetpack slot) | [`secondary-weapons/notes.md`](secondary-weapons/notes.md) |
 | Repair bot (BARB1E) | [`repair-bot/notes.md`](repair-bot/notes.md) |
+| Engineer story, note hunt, places for sets | [`collection/notes.md`](collection/notes.md) |
 
 Shared: [`common.md`](common.md) (goal and rules); [`concept-spec.md`](concept-spec.md) is the unverified starting draft.
 

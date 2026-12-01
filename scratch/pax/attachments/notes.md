@@ -657,3 +657,34 @@ To decide:
 - **Nudge pass (built 2026-11-29, not tested):** glove about 3 higher; dog bowl moved toward the back and outward (assistant's reading of "right"); pot lid tipped bottom out and standing about 1 further off. Bladed arm, brick arm and right leg models changed. Previous models `~/Downloads/PAX-before-nudge-pass/`.
 - Owner (2026-11-29): the dog bowl could be a bit bigger; "that's the only thing I'd consider changing right now" (the rest of the second round of junk reads as accepted). Bowl upsized from 12 to 14.5; brick arm model rebuilt; installs when the game closes. Previous model `~/Downloads/ScrappyBrickArm.before-bigger-bowl.nif`.
 - **Second round of junk passed in game (owner, 2026-11-29): "looks fantastic"**, bigger dog bowl included. Not separately reported: crafting with the new arm ingredients, movement clipping, save and reload.
+
+## 2026-11-29: Super T45 brainstorm (owner; ideas, nothing built)
+
+- Add padded, dense, asbestos-lined, braced, pneumatic extras to the T-45, borrowing super mutant or metal armor looks. **No stats beyond base T-45**, only extras.
+- Arm shield from the super mutant gauntlet (spec'd on the T-60 left arm), possibly back on the right arm, with a manhole cover or similar on the other.
+- More poison and chemical resistance from the helmet or torso; perhaps the hazmat suit's front plate on the torso front.
+- Raider test wanted: on a Scrappy piece, remove the welded lining: does it revert to plain Raider, and what are the values?
+- Owner (2026-11-29): the Super T45 recipe **consumes a T-45 piece**. Bake the cost of reaching a fully upgraded T-45f into the recipe, unless our piece can be upgraded later at the station (untested; check on a Scrappy piece first).
+- To keep a piece's upgrade tier (owner asked, 2026-11-29). Assistant idea, untested: make the Super T45 a **mod applied to the owned T-45 piece** at the station, not a new item, so tier, legendary and paint stay on it. A new-item recipe carries nothing over (tested with Scrappy). Test: which mod slot can swap the model without losing the tier mod, and whether the recipe hides behind the tape's global.
+- Owner asked about Scrappy as a mod too (2026-11-29). Assistant: one method, not both; run the mod test first and decide Scrappy before the first release, since changing later strands crafted pieces.
+- Owner (2026-11-29): the Super T45 look must not conflict with other mods; not as a backpack. Assistant (general knowledge, unverified): mod slots are attach point keywords, new ones can be defined freely, but an item must list the point; adding one to vanilla pieces means overriding their records or adding it at runtime. Check in the records before designing.
+- Next survey (owner, 2026-11-29): the owner downloads popular mods; read their plugins (`scripts/esp/esp.py`) for overridden power armor records, attach points, workbench recipes and body slots, and pick for least overlap. Leave them unticked.
+
+## 2026-11-29: first mod survey (plugins read, nothing run)
+
+| Mod (Nexus ID) | Overrides | New slots | How the slots are provided |
+|---|---|---|---|
+| More Power Armour Mods (6982) | 121 COBJ, 31 OMOD, 3 PERK, 1 INNR | own Torso, Head, Legs extra, Arms misc | overrides the base piece-model OMODs (`PA_T45_Torso` etc.) |
+| PAMAP (4619) | 47 OMOD, 5 ENCH, 1 INNR, 1 KYWD | own Material, Photo | adds a slot on 24 overridden OMODs |
+| Combat Power Armor (7841) | none in the main plugin | tumba Internal, Attachment, Mat, Back | its own armor and mods; also uses Lining and Misc |
+
+- MPAM and PAMAP both override the same 24 records (T-45 and T-51 pieces among them): whichever loads last wins unless patched.
+- No mod added slots by editing the `ARMO` records. Both slot adders go through the piece-model OMOD.
+- Inference: an own item with an own model OMOD and no overrides (Combat Power Armor's way) collides with neither. Scrappy already works so, which also means it will not get these mods' extra slots.
+- T-45 tiers (read from `Fallout4.esm`): tiers A to F are mods in `ap_PowerArmor_Lining` with **no model of their own**; the look comes from the `ap_PowerArmor_BodyMod` piece mod. Torso F costs aluminum 12, circuitry 5, adhesive 6, nuclear material 5 and needs Science 1 and Armorer 4 (B has no perk need). So: our item keeps the lining slot and the T-45 keywords and upgrades normally (preferred; untested on our pieces), or is crafted with F fitted at base cost plus F's cost and perks.
+- **Agreed (owner, 2026-11-29):** the Super T45 is a new item that consumes a basic T-45 piece, crafted at tier A and upgraded normally; if the station offers no upgrades on our piece, craft at F. The recipe warns to use a basic piece.
+- Owner (2026-11-29, brainstorm): T-45 as a **utility suit**; leg pistons for greater jump height (method unknown); no raw stat changes, small extras that take collecting; recipes could require items such as a dense metal chest plate or a padded metal limb. Assistant idea, unverified: require the **loose armor mods** (Dense, Padded, Asbestos Lined, Braced, Pneumatic) as ingredients, since a recipe cannot tell which mods a worn item carries; a unique loose weapon mod has worked as an ingredient (Scrappy).
+- **Owner (2026-11-29): the name is Super T45** (not "Foundry"). It is the armor set, with more armor bits. A separate **engineering set on the T-51** will come too.
+- Piston look lead (owner, 2026-11-29): the robot leg armor appears to have piston parts; mock up from those.
+- **Owner (2026-11-29), set themes:** the Super T45 is stock armor capabilities ported onto power armor. The T-51 engineering set gets the high-tech extras (perhaps stealth and jumping), "Batman utility" style; jump legs move there.
+- **Owner (2026-11-29), revised:** the **X-01** feels more like the Batman utility set; the **T-51** is more the engineer. Owner wants servo arms on one suit (assistant: the T-51). Moving arms are untested; rigid ones are the known method. The X-01 already carries the secondary-weapon launcher idea.

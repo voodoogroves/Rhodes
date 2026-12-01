@@ -142,3 +142,9 @@ REPAIR (1 kit per damaged piece)
 
 ## Player voice (owner, 2026-11-27)
 - Find existing player character voice files to use for the player's choices, later; there are plenty of stock ones. Both player voices (male and female) would need a line (*inferred*). Reference them without copying audio into the repo.
+
+## Engineer suit (owner, 2026-11-29)
+
+- Find a way for the **engineer set (T-51) to repair itself**.
+- Mount arms from the **robot workbench** on it, with the workbench's **rail, scaled far down, as a collar** the arms mount on. Nothing built or checked.
+- The owner thought an earlier note or pull request mentioned this; none was found. Related unmerged brainstorm: Rhodes PR #60 (engineer backstory and note hunt; no mention of the arms).
