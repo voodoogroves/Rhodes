@@ -1,5 +1,5 @@
 # Handoff: pax
-Updated: 2026-12-01, from Steam Deck (VS Code)
+Updated: 2026-12-01 (evening), from Steam Deck (VS Code)
 
 **Any other device (phone, iPad):** branch from `dev` and open the PR into `dev`.
 
@@ -23,10 +23,16 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 Picking up any holotape gives the base one with the overview and that subject; finding another unlocks its section. Design: [`lore/notes.md`](lore/notes.md).
 
 ## Next
-**Super T45 build (agreed 2026-12-01; design and tests in [`sets/notes.md`](sets/notes.md)).** One piece per round, each seen in game before the next:
-0. Model merger: a script like `fo4-pax` `models/writeleg.py` (its `add()` appends skinned shapes with a donor shader to a vanilla piece) for `pa_t45_*.nif`, plus the green look (own `.bgsm` and recoloured diffuse textures built from the player's game files; never committed). Prove it on the left arm.
-1. **Left arm**: T-45 arm with the gauntlet shield (`placeshield.py --slide 0 --tilt -12 --roll -40 --out 5.0 --arm pa_t45_larm.nif`; the T-60 mount blocks missed this arm, so redo them), the shield perk from `build/test/build_super.py`, +1 Strength, a recipe consuming a T-45 arm and the Heavy Gauntlets. Records follow `crafted_leg()` in `build/build_plugin.py`; piece IDs are never reused.
-2. Right arm (bladed helmet along the upper arm, wrist wrap), helmet (bearskin cowl; needs Far Harbor and a Yao Guai Hide), torso (heavy armor plate, waistcloth), legs (wraps, shin chains, cage knee). The mockup script is `~/Downloads/PAX-t45-ideas/mock_t45.py` on the Deck.
+**Super T45 build (agreed 2026-12-01; design and tests in [`sets/notes.md`](sets/notes.md)).** One piece per round, each seen in game before the next.
+
+Done, in `fo4-pax` branch `feature/super-t45-arm` (PR not yet opened):
+- **Round 0, model merger and green** (built, offline checks): `models/writesuper.py` appends the placed shield to the vanilla `pa_t45_larm.nif` (vanilla blocks kept; `--first` writes the green first-person arm); `models/makegreen.py` writes a green palette and `PA_T45_Super.bgsm` (the T-45's diffuse is a grey mask, the colour is the palette). `models/mounts.py` now starts the first block at 4.0 and lists every missed point (the T-45 elbow end has a hole at 3.0). `build/build.sh` builds all of it (about 3 minutes).
+- **Round 1, left arm records** (installed in MO2 "PAX"): `PAXSuperArmLeft` "Super T-45 Left Arm" is the vanilla T-45 arm with its default combination and our model; one constant enchantment gives +1 Strength (AbFortifyStrength) and adds the blocking shield perk (explosions x0.5, all damage x0.8, only while blocking); the recipe uses up a T-45 left arm and the Heavy Gauntlets, no other cost, at the power armor station under Utility; naming rules turn "T-45" into "Super T-45". IDs `0x010008D0` to `0x010008D6` (model mod, piece, recipe, perk, effect, enchantment, naming); the next free is `0x010008D7` (never reused).
+- **In game (owner, 2026-12-01):** the recipe works, the name is right, **Strength 12** (frame 11 + 1), the **shield placement looks good** held in a block (`tfc 1` freezes the world to look). The green reads as bright lime, flat and clean beside the rusty suit: the palette recolour kept the brightness of the brightest entries and dropped the wear; variants with less brightness and some rust blended in are next.
+- **Not yet checked:** the shield numbers on the real piece (grenade `000EEBED`; timing by hand was too hard, use the test mod's `cgf "PAX:SuperTest.Blast"` with "PAX Super Test" ticked and no `Shield` helper; expected about 53 not blocking, about 0 blocking), the first-person arm, whether the recipe eats a workshop arm.
+
+Next rounds (one piece each, seen in game before the next):
+2. Right arm (bladed helmet along the upper arm, wrist wrap), helmet (bearskin cowl; needs Far Harbor and a Yao Guai Hide), torso (heavy armor plate, waistcloth), legs (wraps, shin chains, cage knee). Each follows `super_arm()` in `build/build_plugin.py` and `writesuper.py`. The mockup script is `~/Downloads/PAX-t45-ideas/mock_t45.py` on the Deck.
 3. The disguise: wear all six; reuse `PAX:SuperDisguise`; the full-set check needs a keyword or a count of worn pieces.
 
 Also waiting: the training helmet into the PAX build with its tape, and the Raider tape (details in the old list below).
