@@ -1,5 +1,5 @@
 # Handoff: pax
-Updated: 2026-11-29, from Steam Deck (VS Code)
+Updated: 2026-12-01, from Steam Deck (VS Code)
 
 **Any other device (phone, iPad):** branch from `dev` and open the PR into `dev`.
 
@@ -36,6 +36,8 @@ Super T45 (agreed 2026-11-29, details in `attachments/notes.md`): new item consu
 Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a scaled-down workbench rail as a collar (`repair-bot/notes.md`).
 
 Engineer's story and the note hunt (PR #60, merged 2026-11-29; `collection/notes.md`, "Reconciled"): one pickup per recipe set in any order, the first also gives the master (base PAX) holotape. The pickups **must be visible**; tool case or bare holotape is a later thought (owner).
+
+Scrappy balance (2026-12-01, installed, not run; `fo4-pax` `feature/bladed-arm-balance`, uncommitted): Machete and Sledgehammer recipes, each arm +10% unarmed, brick arm ignores 10% armor, bladed arm poisons. Volley arc now 25 degrees. Test: damage per blast with both arms worn; if too strong, lower pellet damage (5). Details at the end of `attachments/notes.md`.
 
 ## Open
 Release and lore:
