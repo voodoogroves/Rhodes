@@ -102,6 +102,7 @@ Raider set:
 | Overclocks and overcharges | [`overclocks/notes.md`](overclocks/notes.md) |
 | Attachments: Raider set, shields, claws | [`attachments/notes.md`](attachments/notes.md) (a dated log; paths in it to `test1/` and `scripts/nif/` are old) |
 | Secondary weapons (grenade key, jetpack slot) | [`secondary-weapons/notes.md`](secondary-weapons/notes.md) |
+| Future options, not core: temporary turret mine, ambient fire, mounted guns, animations in armor, slim armor | [`future/notes.md`](future/notes.md) |
 | Repair bot (BARB1E) | [`repair-bot/notes.md`](repair-bot/notes.md) |
 | Engineer story, note hunt, places for sets | [`collection/notes.md`](collection/notes.md) |
 
