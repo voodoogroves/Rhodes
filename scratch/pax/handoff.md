@@ -65,6 +65,8 @@ Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a sca
 
 Engineer's story and the note hunt (PR #60, merged 2026-11-29; `collection/notes.md`, "Reconciled"): one pickup per recipe set in any order, the first also gives the master (base PAX) holotape. The pickups **must be visible**; tool case or bare holotape is a later thought (owner).
 
+Scrappy torso rack (2026-12-02, merged, `fo4-pax` PR #10; owner: "both look fantastic"): the combat shotgun takes its small box magazine (the drum overlapped the helmet's hose) and the right hip double's barrels are longer (0.75, was 0.55) so the muzzles clear the hip's metal piece. The owner also tested removing and re-adding a lining: no drift in the piece's limit; a base-plus-upgrade Scrappy (plate off the default mods, as on the T-45) is possible, not wanted yet.
+
 Scrappy balance (2026-12-01, merged): Machete and Sledgehammer recipes, each arm +10% unarmed, brick arm ignores 10% armor, bladed arm poisons, volley arc 30 degrees, first-person brick on the hand; the owner reports it looks good. Not separately reported: volley damage per blast with the arms.
 
 ## Open
