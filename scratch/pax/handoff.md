@@ -11,7 +11,9 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 - **"PAX" works as expected in game** (owner, 2026-11-29, on a fresh save from just after leaving the vault). Pieces crafted under the old plugin are gone from saves and need recrafting.
 - The old test mods are in `~/Games/pax-archive/` on the Deck; the old builder is in Alexandria `historical/pax/`.
 
-## First release (owner, 2026-11-29)
+## First release (owner, 2026-11-29; scope set 2026-12-02)
+**Scope (owner, 2026-12-02): two to three armor sets, plus the advanced training with its helmet and holotapes.** The Scrappy Raider and the Super T45 are built and seen in game, so that is two; a third set is open (candidates in [`sets/notes.md`](sets/notes.md): Devil X-02, Quantum X-01, Nuka T-51, the engineer's T-51, the T-60 / Tesla re-think). Left to build: the base PAX holotape (terminal menu; untested), the training helmet (hat) into the PAX build with its recipe and a found copy, the Scrappy tape and the Super T45 tape on the proven pickup-sets-a-global mechanism, and where each is found (all in Sanctuary for testing).
+
 | Item | State |
 |---|---|
 | Holotape that gives the advanced training options | Not built |
@@ -43,7 +45,6 @@ Not done or not checked:
 - **Shield numbers checked in game (owner, 2026-12-01, full set, `cgf "PAX:SuperTest.Blast"`; its box says "Shield OFF" because it looks for the test perk):** a frag grenade cost 57 health not blocking and 0 blocking. The factors cut the raw 150 to about 60 before armor, which soaks about 93, so a grenade-size blast is absorbed whole; a much bigger blast would get through. Not tested: the all-damage x0.8 on bullets or melee. The owner accepts it, given the finicky timing.
 - The cowl has three small flaws the owner left alone: a bit of the helmet at the top right, fur tangled with the right vent hose, a little fur through the left pauldron. `helm_cleanup()` fixes them but also cut the fur beside the face, so `HELM_CLEANUP = False`; fix one at a time if wanted.
 - Left out: the red sash at the right knee (no red cloth source), the waistcloth's ropes and skulls, first-person detail on the arms (the first-person arms are plain green).
-- Release: does Super T45 hold back the first release (open question 2 below).
 - Test mod `PAX Super Test` also holds a `SuperDisguise`; keep it unticked with PAX.
 
 Next for Super T45: the PR; the holotape that teaches its plans and where the pieces are found (the early-path table in [`sets/notes.md`](sets/notes.md)).
@@ -72,7 +73,7 @@ Scrappy balance (2026-12-01, merged): Machete and Sledgehammer recipes, each arm
 ## Open
 Release and lore:
 1. Which training options ship, beyond the helmet recipe?
-2. Does Super T45 hold back the first release? (Assistant: release without it.) What is in it, and does it differ from the T-45 "kit-bashed" theme in [`common.md`](common.md)?
+2. ~~Does Super T45 hold back the first release?~~ Resolved (owner, 2026-12-02): it ships, with the Scrappy Raider; two to three sets in all. Open: which is the third set, or only two?
 3. Final places for the tapes and the found helmet. For testing, all tapes go in Sanctuary and move later (owner, 2026-11-29). Raider tape suggestion: near Outpost Zimonja.
 4. Is the hat needed after training?
 5. Does a section tape gate anything besides recipes?
@@ -101,6 +102,7 @@ Raider set:
 | Overclocks and overcharges | [`overclocks/notes.md`](overclocks/notes.md) |
 | Attachments: Raider set, shields, claws | [`attachments/notes.md`](attachments/notes.md) (a dated log; paths in it to `test1/` and `scripts/nif/` are old) |
 | Secondary weapons (grenade key, jetpack slot) | [`secondary-weapons/notes.md`](secondary-weapons/notes.md) |
+| Future options, not core: temporary turret mine, ambient fire, mounted guns, animations in armor, slim armor | [`future/notes.md`](future/notes.md) |
 | Repair bot (BARB1E) | [`repair-bot/notes.md`](repair-bot/notes.md) |
 | Engineer story, note hunt, places for sets | [`collection/notes.md`](collection/notes.md) |
 
