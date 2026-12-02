@@ -31,7 +31,7 @@ Picking up any holotape gives the base one with the overview and that subject; f
 | Right arm | Bladed Helmet on the shoulder, ground flat at the pauldron's inner end, the pauldron cut away under it (the bolted disc stays), a liner and plugs so the slots do not show sky; the Wrist Wraps' own cloth | Bladed Helmet |
 | Left leg | Cage Helmet knee guard; cloth from the waistcloth model's boots | Cage Helmet |
 | Right leg | Chain-link band round the shin; boot cloth | Super Mutant Chains |
-| Torso | Heavy Armor front plate bent to the body's profile; the waistcloth's skirt (long back, short front and sides) | Heavy Armor, Waistcloth |
+| Torso | Heavy Armor front plate bent to the body's profile; the waistcloth's skirt (long back, short front and sides) | Heavy Armor (the waistcloth's model stays; it is no longer an ingredient, owner 2026-12-01) |
 | Helmet | Far Harbor bearskin cowl over the T-45 helmet (model only: no new master; Yao Guai Hide is a base game record; Far Harbor's textures show it) | Super Mutant Helmet, Yao Guai Hide |
 
 **The disguise (passed in game, owner, 2026-12-01):** every piece's enchantment has an effect that runs `PAX:SuperPiece`: it counts the worn piece in the global `PAXSuperCount` (`0x8EE`) and at six gives the player the ability `PAXSuperDisguise` (`0x8EC`, script `PAX:SuperDisguise`: out of combat they join `SuperMutantFaction`; the first hit by the player or a companion blows the cover; back after 20 quiet seconds). Below six the ability is taken away. Its "PAX disguise: ..." messages are test notices; trim them for release (owner's call).
@@ -42,7 +42,6 @@ Not done or not checked:
 - The shield numbers on the real piece (a grenade, `000EEBED`; use `cgf "PAX:SuperTest.Blast"` with "PAX Super Test" ticked and no `Shield` helper; expected about 53 not blocking, about 0 blocking). Companion hits on the disguise. Save and reload with all six worn.
 - The cowl has three small flaws the owner left alone: a bit of the helmet at the top right, fur tangled with the right vent hose, a little fur through the left pauldron. `helm_cleanup()` fixes them but also cut the fur beside the face, so `HELM_CLEANUP = False`; fix one at a time if wanted.
 - Left out: the red sash at the right knee (no red cloth source), the waistcloth's ropes and skulls, first-person detail on the arms (the first-person arms are plain green).
-- Whether the torso needs both the Heavy Armor and the Waistcloth (owner: possibly too much, but the two are close together).
 - Release: does Super T45 hold back the first release (open question 2 below).
 - Test mod `PAX Super Test` also holds a `SuperDisguise`; keep it unticked with PAX.
 
