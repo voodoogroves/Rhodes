@@ -1,5 +1,5 @@
 # Handoff: pax
-Updated: 2026-12-01 (evening), from Steam Deck (VS Code)
+Updated: 2026-12-01 (night), from Steam Deck (VS Code)
 
 **Any other device (phone, iPad):** branch from `dev` and open the PR into `dev`.
 
@@ -18,22 +18,35 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 | Recipe among those options to craft a training helmet if it is lost | Not built |
 | An already crafted training helmet, found in the world | Helmet model built (test plugin); not placed |
 | Holotape that teaches the Scrappy Raider plans | Tape not built (unlock method passed in test); the armor works |
-| Separate holotape that teaches the Super T45 plans | Armor not designed |
+| Separate holotape that teaches the Super T45 plans | Armor built and seen in game (all six pieces and the disguise); tape not built |
 
 Picking up any holotape gives the base one with the overview and that subject; finding another unlocks its section. Design: [`lore/notes.md`](lore/notes.md).
 
 ## Next
-**Super T45 build (agreed 2026-12-01; design and tests in [`sets/notes.md`](sets/notes.md)).** One piece per round, each seen in game before the next.
+**Super T45: all six pieces and the disguise are built, installed and seen in game (owner, 2026-12-01).** Branch `fo4-pax` `feature/super-t45-arm` (PR opened; 29 commits). Each piece is the vanilla T-45 piece (same stats, its default combination) with our model, a constant enchantment (+1 Strength, so **17 with all six**; the frame gives 11) and a recipe at the power armor station under Utility that uses up the T-45 piece and the super mutant items. Record IDs `0x010008D0` to `0x010008EE`; the next free is `0x010008EF` (never reused).
 
-Done, in `fo4-pax` branch `feature/super-t45-arm` (PR not yet opened):
-- **Round 0, model merger and green** (built, offline checks): `models/writesuper.py` appends the placed shield to the vanilla `pa_t45_larm.nif` (vanilla blocks kept; `--first` writes the green first-person arm); `models/makegreen.py` writes a green palette and `PA_T45_Super.bgsm` (the T-45's diffuse is a grey mask, the colour is the palette). `models/mounts.py` now starts the first block at 4.0 and lists every missed point (the T-45 elbow end has a hole at 3.0). `build/build.sh` builds all of it (about 3 minutes).
-- **Round 1, left arm records** (installed in MO2 "PAX"): `PAXSuperArmLeft` "Super T-45 Left Arm" is the vanilla T-45 arm with its default combination and our model; one constant enchantment gives +1 Strength (AbFortifyStrength) and adds the blocking shield perk (explosions x0.5, all damage x0.8, only while blocking); the recipe uses up a T-45 left arm and the Heavy Gauntlets, no other cost, at the power armor station under Utility; naming rules turn "T-45" into "Super T-45". IDs `0x010008D0` to `0x010008D6` (model mod, piece, recipe, perk, effect, enchantment, naming); the next free is `0x010008D7` (never reused).
-- **In game (owner, 2026-12-01):** the recipe works, the name is right, **Strength 12** (frame 11 + 1), the **shield placement looks good** held in a block (`tfc 1` freezes the world to look). The green reads as bright lime, flat and clean beside the rusty suit: the palette recolour kept the brightness of the brightest entries and dropped the wear; variants with less brightness and some rust blended in are next.
-- **Not yet checked:** the shield numbers on the real piece (grenade `000EEBED`; timing by hand was too hard, use the test mod's `cgf "PAX:SuperTest.Blast"` with "PAX Super Test" ticked and no `Shield` helper; expected about 53 not blocking, about 0 blocking), the first-person arm, whether the recipe eats a workshop arm.
+| Piece | Look | Also uses up |
+|---|---|---|
+| Left arm | Heavy Gauntlet as a shield on the forearm; blocking: explosions x0.5, all damage x0.8 (perk) | Heavy Gauntlets |
+| Right arm | Bladed Helmet on the shoulder, ground flat at the pauldron's inner end, the pauldron cut away under it (the bolted disc stays), a liner and plugs so the slots do not show sky; the Wrist Wraps' own cloth | Bladed Helmet |
+| Left leg | Cage Helmet knee guard; cloth from the waistcloth model's boots | Cage Helmet |
+| Right leg | Chain-link band round the shin; boot cloth | Super Mutant Chains |
+| Torso | Heavy Armor front plate bent to the body's profile; the waistcloth's skirt (long back, short front and sides) | Heavy Armor, Waistcloth |
+| Helmet | Far Harbor bearskin cowl over the T-45 helmet (model only: no new master; Yao Guai Hide is a base game record; Far Harbor's textures show it) | Super Mutant Helmet, Yao Guai Hide |
 
-Next rounds (one piece each, seen in game before the next):
-2. Right arm (bladed helmet along the upper arm, wrist wrap), helmet (bearskin cowl; needs Far Harbor and a Yao Guai Hide), torso (heavy armor plate, waistcloth), legs (wraps, shin chains, cage knee). Each follows `super_arm()` in `build/build_plugin.py` and `writesuper.py`. The mockup script is `~/Downloads/PAX-t45-ideas/mock_t45.py` on the Deck.
-3. The disguise: wear all six; reuse `PAX:SuperDisguise`; the full-set check needs a keyword or a count of worn pieces.
+**The disguise (passed in game, owner, 2026-12-01):** every piece's enchantment has an effect that runs `PAX:SuperPiece`: it counts the worn piece in the global `PAXSuperCount` (`0x8EE`) and at six gives the player the ability `PAXSuperDisguise` (`0x8EC`, script `PAX:SuperDisguise`: out of combat they join `SuperMutantFaction`; the first hit by the player or a companion blows the cover; back after 20 quiet seconds). Below six the ability is taken away. Its "PAX disguise: ..." messages are test notices; trim them for release (owner's call).
+
+How it is built (`fo4-pax`): `models/writesuper.py` merges parts into the vanilla T-45 models (`--piece left|right|lleg|rleg|torso|helm`); `models/makegreen.py` writes the green (the T-45's diffuse is a grey mask, the colour is a palette; the owner chose "worn", a hue shift that keeps each column's tones) and one material per piece type; `build/build_plugin.py` holds the pieces as the table `SUPER_PIECES`. Lessons for the next set: borrow the super mutant models' own shapes and fit them bone to bone (`borrow()`), and **cut borrowed cloth finer before fitting** (big triangles sag into the armor); a thin generated sheet or a rope will not survive a vertex-by-vertex fit; a see-through check from several directions finds gaps no edge check does; the fit knobs are constants at the top of the file (`SINK`, `GRIND_AT`, `LINER_*`, `KNEE_*`, `PLATE_*`, `WAIST_*`, `COWL_*`).
+
+Not done or not checked:
+- The shield numbers on the real piece (a grenade, `000EEBED`; use `cgf "PAX:SuperTest.Blast"` with "PAX Super Test" ticked and no `Shield` helper; expected about 53 not blocking, about 0 blocking). Companion hits on the disguise. Save and reload with all six worn.
+- The cowl has three small flaws the owner left alone: a bit of the helmet at the top right, fur tangled with the right vent hose, a little fur through the left pauldron. `helm_cleanup()` fixes them but also cut the fur beside the face, so `HELM_CLEANUP = False`; fix one at a time if wanted.
+- Left out: the red sash at the right knee (no red cloth source), the waistcloth's ropes and skulls, first-person detail on the arms (the first-person arms are plain green).
+- Whether the torso needs both the Heavy Armor and the Waistcloth (owner: possibly too much, but the two are close together).
+- Release: does Super T45 hold back the first release (open question 2 below).
+- Test mod `PAX Super Test` also holds a `SuperDisguise`; keep it unticked with PAX.
+
+Next for Super T45: the PR; the holotape that teaches its plans and where the pieces are found (the early-path table in [`sets/notes.md`](sets/notes.md)).
 
 Also waiting: the training helmet into the PAX build with its tape, and the Raider tape (details in the old list below).
 
@@ -46,7 +59,7 @@ Also: Super T45 brainstorm is in `attachments/notes.md` (2026-11-29). Raider che
 
 Super T45 (agreed 2026-11-29, details in `attachments/notes.md`): new item consuming a basic T-45 piece, upgraded normally at the station (fallback: crafted at F), no base record overrides, no stats beyond T-45 except modest poison and chemical resistance. Open: shield and piston layout, more mods to survey. The name is **Super T45**, the armor set (extra armor bits); planned separately (owner, latest): a T-51 engineer set (servo arms wanted on one suit) and an X-01 utility set (stealth, jumping).
 
-**Super T45, latest (2026-12-01, [`sets/notes.md`](sets/notes.md), replaces the layout above where they differ):** green super mutant look from rare early items; left arm gauntlet shield (less damage, 50% less explosive while blocking); +1 Strength per piece; faction disguise with the full suit. Nothing built. The console faction test passed (2026-12-01): disguise works, retaliation is weak. Removing it turns them hostile at once; one hit blows the cover (agreed). Test mod `PAX Super Test` (`fo4-pax` branch `feature/super-test`): the shield passed and its numbers are kept; the disguise script passed (companion hits untested). Next for Super T45: build the real pieces.
+**Super T45, latest (2026-12-01, [`sets/notes.md`](sets/notes.md), replaces the layout above where they differ):** green super mutant look from rare early items; left arm gauntlet shield (less damage, 50% less explosive while blocking); +1 Strength per piece; faction disguise with the full suit. The console faction test passed (2026-12-01): disguise works, retaliation is weak. Removing it turns them hostile at once; one hit blows the cover (agreed). Test mod `PAX Super Test` (`fo4-pax` branch `feature/super-test`): the shield passed and its numbers are kept; the disguise script passed (companion hits untested).
 
 Engineer set (owner, 2026-11-29): self repair, and robot workbench arms on a scaled-down workbench rail as a collar (`repair-bot/notes.md`).
 
