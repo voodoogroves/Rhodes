@@ -27,7 +27,7 @@ Working name **FO4-Assault** (owner's pick). Lives in Rhodes `scratch/` until th
 
 ## The suit (one item) and the head frame
 
-**One suit (owner, 2026-12-02):** a single full-body armor record like the Mechanist outfit: **`Assault Frame - Hydraulic`**, ARMO `03000810`, head frame included. Eight addons: our five (chest `03000800`, arms `03000801`/`02`, legs `03000803`/`04`), the head frame `03000805` (slot 54, leaves the hair) and Far Harbor's Marine wetsuit body and gloves (`0103A553`, `0103A554`), so it needs no underarmor (slots 33 to 45 and 54). Three masters (Fallout4.esm, DLCCoast.esm, DLCRobot.esm), so our IDs start `03` (the console IDs `fe...` do not change). The old piece ARMOs `03000811` to `03000815` stay as **non-playable** records (saves may hold them); never reuse IDs (next free ARMO `0x03000816`, addon `0x03000806`, other records from `0x03000826`). In game: `help "Assault Frame" 4 ARMO`. Women's models only.
+**One suit (owner, 2026-12-02):** a single full-body armor record like the Mechanist outfit: **`Assault Frame - Hydraulic`**, ARMO `03000810`, head frame included. Eight addons: our five (chest `03000800`, arms `03000801`/`02`, legs `03000803`/`04`), the head frame `03000805` (slot 54, leaves the hair) and Far Harbor's Marine wetsuit body and gloves (`0103A553`, `0103A554`), so it needs no underarmor (slots 33 to 45 and 54). Three masters (Fallout4.esm, DLCCoast.esm, DLCRobot.esm), so our IDs start `03` (the console IDs `fe...` do not change). The old piece ARMOs `03000811` to `03000815` stay as **non-playable** records (saves may hold them); never reuse IDs (next free ARMO `0x03000816`, addon `0x03000806`, other records from `0x03000826`). In game: `help "Assault Frame" 4 ARMO`. **Scope (owner, 2026-12-02): female body shape only for now** (the vanilla female body; no male models, no other body shapes; the male model slot of each addon points at the same female model).
 
 **Stats (owner, 2026-12-02):** damage 225, energy 225, radiation 75 for the whole suit (wetsuit with ballistic weave +150 under sturdy combat armor in BOS paint, as the upper limit). No weave keyword and no tier or paint slot: not weave-able. The lining, size and legendary mod slots are kept from the chest piece (workbench behaviour **not checked**).
 
@@ -53,7 +53,7 @@ Working name **FO4-Assault** (owner's pick). Lives in Rhodes `scratch/` until th
 
 ## Not done
 
-First-person arm models (the arm items show the third-person model in first person); male models; recipes and a way to find the pieces in the world (console only so far); our own ground model (all use the vanilla combat chest); the workbench mod slots unchecked; minor capabilities for the frame (owner idea); a black or other paint option for the frame; the Voltaic and Actuated tiers; the light suit (owner: stealth suit with Graf-style plates over it, shelved).
+First-person arm models (the arm items show the third-person model in first person); male models (out of scope for now); a way to find the pieces in the world (the recipe works; no world placement); our own ground model (all use the vanilla combat chest); the workbench mod slots unchecked; minor capabilities for the frame (owner idea); a black or other paint option for the frame; the Voltaic and Actuated tiers; the light suit (owner: stealth suit with Graf-style plates over it, shelved).
 
 ## Open questions
 
