@@ -25,20 +25,13 @@ Working name **FO4-Assault** (owner's pick). Lives in Rhodes `scratch/` until th
 
 `writeframe.py` flags for fault finding: `--leg-clear`, `--no-outer-fix`, `--no-winding`. It stops the build if a shape uses a bone number past its own bone list, and reads every model back.
 
-## The six pieces
+## The suit (one item) and the head frame
 
-| Piece | ARMO | Addon | Slot |
-|---|---|---|---|
-| Chest | `01000810` | `01000800` | 41 |
-| Left arm | `01000811` | `01000801` | 42 |
-| Right arm | `01000812` | `01000802` | 43 |
-| Left leg | `01000813` | `01000803` | 44 |
-| Right leg | `01000814` | `01000804` | 45 |
-| Head frame | `01000815` | `01000805` | 54 (the slot a hat took without hiding hair) |
+**One suit (owner, 2026-12-02):** a single full-body armor record like the Mechanist outfit: **`Assault Frame - Hydraulic`**, ARMO `02000810`, head frame included. Eight addons: our five (chest `02000800`, arms `02000801`/`02`, legs `02000803`/`04`), the head frame `02000805` (slot 54, leaves the hair) and Far Harbor's Marine wetsuit body and gloves (`0103A553`, `0103A554`), so it needs no underarmor (slots 33 to 45 and 54). Two masters (Fallout4.esm, DLCCoast.esm), so our IDs start `02`. The old piece ARMOs `02000811` to `02000815` stay as **non-playable** records (saves may hold them); never reuse IDs (next free ARMO `0x02000816`, addon `0x02000806`, other records from `0x02000825`). In game: `help "Assault Frame" 4 ARMO`. Women's models only.
 
-IDs are fixed and never reused (next free ARMO `0x01000816`, addon `0x01000806`). In game: `help "Assault Hydraulic" 4 ARMO`. Women's models only.
+**Stats (owner, 2026-12-02):** damage 225, energy 225, radiation 75 for the whole suit (wetsuit with ballistic weave +150 under sturdy combat armor in BOS paint, as the upper limit). No weave keyword and no tier or paint slot: not weave-able. The lining, size and legendary mod slots are kept from the chest piece (workbench behaviour **not checked**).
 
-**Stats (owner's call):** base values from the vanilla combat piece plus a small frame bonus (chest 15 to 19, arms 9 to 11, legs 8 to 10, head 6; energy equals physical); a built-in radiation resistance (chest 5, limbs 3, head 2: about a third of a vanilla radiation lining, "Brotherhood-style", black and no logo); keywords and the lining, size and legendary mod slots copied from the combat piece; the material tier and paint slots left off (they would swap the model or colour). No object template or naming rules, so whether the workbench offers the mod slots is **not yet checked**.
+**Built-in capabilities** (one default mod `AssaultHydraulicSystems` `02000824`, attach point `02000820`, in the suit's default object template, modelled on the Captain Cosmos Space Suit): Strength +2 and Endurance +2 (2x Fortifying); falling damage +100 with ENCH `02000823` (2x Acrobat's); jump height +2.5 via our own MGEF `02000821` and ENCH `02000822` (the Moon Boots' top level); Strengthened x3 (limb damage +60), Weighted x1, Dense x1 (vanilla enchantments, keywords and actor values). **None of it is checked in game yet**: the default-template record layout was copied, not confirmed; whether 2.5 means 2.5x or 3.5x jump is unknown.
 
 ## What the suit is
 
