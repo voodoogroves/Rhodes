@@ -3,7 +3,7 @@
 
   python3 -I buildplugin.py OUT.esp
 
-A light plugin with Fallout4.esm and DLCCoast.esm (for the Marine wetsuit's own body and gloves addons) as masters.
+A light plugin with Fallout4.esm, DLCCoast.esm (for the Marine wetsuit's own body and gloves addons) and DLCRobot.esm (the recipe's unlock) as masters.
 **One suit** (owner, 2026-12-02): a single full-body armor record, like the Mechanist outfit, that lists the wetsuit's body and gloves
 addons and our five (chest, both arms, both legs); the head frame is part of it too (slot 54, hair stays). The old piece
 records stay in the file as non-playable, because saves may hold them. Each piece is an ARMO with its own ARMA that
@@ -46,20 +46,30 @@ GROUND_MODEL = "Armor\\CombatArmor\\GO_Torso.nif"      # the vanilla combat ches
 BOUNDS = bytes.fromhex("8bffe4ff8bff75001c007500")
 PREVIEW = 0x00248D73                     # PTRN, as the Chinese Stealth armor
 NO_HASHES = bytes.fromhex("0400000000000000000000000000000000000000")
-BASE_ARMA, BASE_ARMO = 0x02000800, 0x02000810       # the top byte is our own file's number: two masters now
+BASE_ARMA, BASE_ARMO = 0x03000800, 0x03000810       # the top byte is our own file's number: three masters now
 COAST = Path.home() / ".local/share/Steam/steamapps/common/Fallout 4/Data/DLCCoast.esm"
 WETSUIT_ADDONS = (0x0103A553, 0x0103A554)          # DLC03_AACombatUnderArmorBody and ...Gloves: Far Harbor's own addons
 WETSUIT_GROUND = "DLC03\\Armor\\CombatUnderArmor\\OutfitGO.nif"
 NON_PLAYABLE = 0x00000004                          # record flag
 SUIT_NAME = "Assault Frame - Hydraulic"
+RECIPE = 0x03000825
+# The recipe (owner, 2026-12-02): at the chemistry station, six Hydraulic parts (head, chest, two arms, two legs: 8 steel, 8 rubber, 8 ceramic,
+# 4 adhesive each, as the robot workbench asks) plus the scrap of a sturdy combat set (28 steel, 28 leather, 24 cloth, 12 adhesive). Locked as
+# vanilla locks the Hydraulic Assaultron parts: the finale-quest global and Armorer rank 4.
+C_STEEL, C_RUBBER, C_CERAMIC, C_ADHESIVE, C_LEATHER, C_CLOTH = 0x1FABD, 0x1FAB9, 0x1FA9A, 0x1FAA5, 0x1FAAE, 0x1223C7
+RECIPE_COMPONENTS = ((C_STEEL, 48 + 28), (C_RUBBER, 48), (C_CERAMIC, 48), (C_ADHESIVE, 24 + 12), (C_LEATHER, 28), (C_CLOTH, 24))
+WORKBENCH_CHEMLAB, RECIPE_UTILITY = 0x102158, 0x6980C
+GLOBAL_HYDRAULIC = 0x0200DE32            # co_DLC01Bot_Torso_Assaultron_Armor_Construction_Global (DLCRobot.esm, our third master); set by quest DLC01MQ05
+PERK_ARMORER_4 = 0x0004B256              # Armorer03, the fourth rank
 
 # Owner's call (2026-12-02): the whole suit is 225 / 225 / 75 (damage, energy, radiation): the wetsuit with ballistic weave (+150)
 # under sturdy combat armor in the Brotherhood paint (75 radiation), not itself weave-able (no weave keyword, no tier slot).
 SUIT_RATING, SUIT_RADIATION = 225, 75
+SUIT_WEIGHT = 34.0       # a full sturdy combat set is about 30 (owner: match it or more), plus the wetsuit (2) and the frame
 # Built-in capabilities: the equivalent of 2x Fortifying (Strength and Endurance +2 each), 2x Acrobat's (falling damage 100, as the
 # Captain Cosmos space suit does), jump height (the Moon Boots' top, 2.5), 3x Strengthened, 1x Weighted, 1x Dense.
 JUMP_MAGNITUDE = 2.5
-AP_SYSTEMS, MGEF_JUMP, ENCH_JUMP, ENCH_FALL, OMOD_SYSTEMS = (0x02000820 + k for k in range(5))
+AP_SYSTEMS, MGEF_JUMP, ENCH_JUMP, ENCH_FALL, OMOD_SYSTEMS = (0x03000820 + k for k in range(5))
 STRENGTH, ENDURANCE, FALLING_DAMAGE_MOD, REDUCE_LIMB_DAMAGE, IGNORE_ARMOR_AV, JUMP_HEIGHT_AV = 0x2C2, 0x2C4, 0x0BA43D, 0x0BA43E, 0x245BA4, 0x249E95
 ENCH_STRENGTHENED, KW_STRENGTHENED = 0x0BA431, 0x1FE35B     # mod_Lining_ReinforcedLimbs_Enchantment, dn_HasLining_ResistanceLimbDamage
 ENCH_WEIGHTED, KW_WEIGHTED = 0x245B9F, 0x245B9E             # enchArmorIgnoreArmorMod, dn_HasLining_IgnoreArmor
@@ -155,8 +165,7 @@ def armo(i, slot, name, base, bonus, parts, flags=0):
         sub("INDX", struct.pack("<H", 0)), sub("MODL", struct.pack("<I", BASE_ARMA + i)),
         sub("DATA", struct.pack("<ifi", value, weight, 0)),
         sub("FNAM", struct.pack("<HHI", rating, 0, 0)),
-        sub("DAMA", struct.pack("<II", ENERGY, rating)),
-        sub("DAMA", struct.pack("<II", RADIATION, RAD_RESIST[slot])),
+        sub("DAMA", struct.pack("<IIII", ENERGY, rating, RADIATION, RAD_RESIST[slot])),      # one record holds every pair
         sub("APPR", struct.pack("<%dI" % len(attach), *attach)) if attach else b"",
     ])
     print("%-30s resist %2d (vanilla %s + %d), radiation %d, value %d, weight %.1f, %d keywords, %d mod slots" % (
@@ -184,7 +193,7 @@ def suit_armo(stats, wet_mask):
         mask |= 1 << (slot - 30)
     rating, rad = SUIT_RATING, SUIT_RADIATION
     value = sum(s["value"] for s in stats) + 240
-    weight = sum(s["weight"] for s in stats)
+    weight = SUIT_WEIGHT
     keywords, attach = stats[0]["keywords"], stats[0]["attach"]       # the chest's: the torso mod keywords and slots
     addons = [BASE_ARMA + k for k in range(6)] + list(WETSUIT_ADDONS)       # our five, the head frame (slot 54, leaves the hair), the wetsuit
     body = b"".join([
@@ -200,9 +209,8 @@ def suit_armo(stats, wet_mask):
         b"".join(sub("INDX", struct.pack("<H", 0)) + sub("MODL", struct.pack("<I", a)) for a in addons),
         sub("DATA", struct.pack("<ifi", value, weight, 0)),
         sub("FNAM", struct.pack("<HHI", rating, 0, 0)),
-        sub("DAMA", struct.pack("<II", ENERGY, rating)),
-        sub("DAMA", struct.pack("<II", RADIATION, rad)),
-        sub("APPR", struct.pack("<%dI" % len(attach), *attach)) if attach else b"",
+        sub("DAMA", struct.pack("<IIII", ENERGY, rating, RADIATION, rad)),      # one record holds every pair
+        sub("APPR", struct.pack("<%dI" % (len(attach) + 1), *attach, AP_SYSTEMS)),      # the slots we keep, and the one the built-in mod attaches to
         # the default object template: one combination (the default one) that includes our systems mod
         sub("OBTE", struct.pack("<I", 1)), sub("OBTF", b""), text("FULL", "Hydraulic Systems"),
         sub("OBTS", struct.pack("<II", 1, 0) + bytes(4) + bytes.fromhex("ffff01000000") + struct.pack("<IBBB", OMOD_SYSTEMS, 0, 0, 1)),
@@ -247,6 +255,19 @@ def omod_systems():
         sub("DATA", data), sub("MNAM", struct.pack("<I", TARGET_KEYWORD))]))
 
 
+def recipe():
+    cond_global = bytes.fromhex("000000000000803f4a000000") + struct.pack("<I", GLOBAL_HYDRAULIC) + bytes.fromhex("000000000000000000000000ffffffff")
+    cond_perk = bytes.fromhex("000000000000803fc001000056b20400000000000200000014000000ffffffff")
+    assert len(cond_global) == 32 and len(cond_perk) == 32 and struct.unpack_from("<I", cond_perk, 12)[0] == PERK_ARMORER_4
+    return record("COBJ", RECIPE, b"".join([
+        text("EDID", "co_AssaultHydraulicSuit"),
+        sub("FVPA", b"".join(struct.pack("<II", c, n) for c, n in RECIPE_COMPONENTS)),
+        text("DESC", "Build the Assaultron Hydraulic frame over a sturdy combat set and the Marine wetsuit."),
+        sub("CTDA", cond_global), sub("CTDA", cond_perk),
+        sub("CNAM", struct.pack("<I", BASE_ARMO)), sub("BNAM", struct.pack("<I", WORKBENCH_CHEMLAB)),
+        sub("FNAM", struct.pack("<I", RECIPE_UTILITY)), sub("INTV", struct.pack("<HH", 1, 0))]))
+
+
 def build():
     base = vanilla()
     armas = [arma(i, slot, model) for i, (slot, _, model, _, _) in enumerate(PIECES)]
@@ -260,12 +281,13 @@ def build():
     groups = [("KYWD", [keyword_ap()]), ("MGEF", [mgef_jump()]),
               ("ENCH", [ench(ENCH_JUMP, "AssaultHydraulicJump", "Hydraulic Jump Assist", MGEF_JUMP, JUMP_MAGNITUDE),
                         ench(ENCH_FALL, "AssaultHydraulicFall", "Hydraulic Shock Absorbers", MGEF_FALLING, 100.0)]),
-              ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()])]
+              ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()]), ("COBJ", [recipe()])]
     count = sum(len(r) for _, r in groups) + len(groups)
     header = record("TES4", 0, b"".join([
         sub("HEDR", struct.pack("<fiI", 1.0, count, 0x900)), text("CNAM", "voodoogroves"),
         text("MAST", "Fallout4.esm"), sub("DATA", bytes(8)),
-        text("MAST", "DLCCoast.esm"), sub("DATA", bytes(8))]), flags=0x200)
+        text("MAST", "DLCCoast.esm"), sub("DATA", bytes(8)),
+        text("MAST", "DLCRobot.esm"), sub("DATA", bytes(8))]), flags=0x200)
     return header + b"".join(group(tag, r) for tag, r in groups)
 
 
