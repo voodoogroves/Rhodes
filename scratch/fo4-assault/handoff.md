@@ -58,8 +58,8 @@ First-person arm models (the arm items show the third-person model in first pers
 ## Next (owner, 2026-12-02; for another session)
 
 1. The **Voltaic** frame (tier `_09`; busiest, crowds the left elbow).
-2. A **slimmer body armor set**, maybe like Graf's (prior art in `~/Downloads`; permission needed to build on it).
-3. Look at the **other Assaultron armor models** (the standard and Wasteland tiers).
+2. A **slimmer body armor set**: the same idea as Graf's, but **our own**, not built on it (owner: Graf's is not quite enough). Graf's stays prior art only.
+3. Look at the **other Assaultron armor models**: the head helms (Gorgon, Hag, Succubus and the like, from the Assaultron head armor mods; Gorgon needs Armorer 3 and boosts the head laser) as head options.
 4. **Colour and paint options** for the Hydraulic (white, black, olive, blue, red, green and so on): palettes in `makeshadow.py`; the frame's own colour and the plates' palette both need variants; the vanilla paint slot (`ap_armor_Paint`) was left off the suit.
 Also waiting: the owner's mannequin pictures to check fit and clipping on the whole suit.
 
