@@ -55,6 +55,14 @@ Working name **FO4-Assault** (owner's pick). Lives in Rhodes `scratch/` until th
 
 First-person arm models (the arm items show the third-person model in first person); male models (out of scope for now); a way to find the pieces in the world (the recipe works; no world placement); our own ground model (all use the vanilla combat chest); the workbench mod slots unchecked; minor capabilities for the frame (owner idea); a black or other paint option for the frame; the Voltaic and Actuated tiers; the light suit (owner: stealth suit with Graf-style plates over it, shelved).
 
+## Next (owner, 2026-12-02; for another session)
+
+1. The **Voltaic** frame (tier `_09`; busiest, crowds the left elbow).
+2. A **slimmer body armor set**, maybe like Graf's (prior art in `~/Downloads`; permission needed to build on it).
+3. Look at the **other Assaultron armor models** (the standard and Wasteland tiers).
+4. **Colour and paint options** for the Hydraulic (white, black, olive, blue, red, green and so on): palettes in `makeshadow.py`; the frame's own colour and the plates' palette both need variants; the vanilla paint slot (`ap_armor_Paint`) was left off the suit.
+Also waiting: the owner's mannequin pictures to check fit and clipping on the whole suit.
+
 ## Open questions
 
 - Release: shipping reshaped vanilla meshes and recoloured textures is the accepted risk from the PAX decision; Graf's and other authors' pieces would need permission (none are used).
