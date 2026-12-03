@@ -57,6 +57,41 @@ Results (owner, in game):
 - Not run: unlocking C and D.
 - A tape lying in the world also offers **Play**, which does not pick it up.
 
+## Master holotape and training menu (owner, 2026-12-03; design only, nothing built or tested)
+
+Scope: two sets ship (Scrappy Raider, Super T45). Terminal facts are from the offline CK wiki (`Terminal.html`); none tested in game.
+
+**Master tape, in the engineer's voice.** Entries appear as found:
+
+| Entry | Visible | Voice |
+|---|---|---|
+| Introduction | Always, once the tape is held | Engineer: who he is, what PAX means, that he left notes (hints at the three: raider rig, green rig, training; no greyed "missing" entries) |
+| Scrappy Raider | After its tape | Engineer; what it unlocks, where crafted, what it consumes |
+| Super T45 | After its tape | Same |
+| Advanced Training | After its tape | A menu, see below |
+| About this mod | Always | Out of character: where the tapes are, the SPECIAL cost, that the disguise breaks when you attack, the crafting warning. Short (terminal screens are probably small, unchecked). The download page carries install, requirements and the long version |
+
+- The first tape picked up gives the master tape with the Introduction plus that tape's section.
+- The engineer's fate stays out of release one (his voice, whose telling, are open in `collection/notes.md`); a "Last Entry" can come later. His tone beyond "slightly mad" is not set.
+
+**Training menu.** Each option has a **page** (a submenu terminal). Menu items and body texts take conditions; a failed condition hides the item or line; **Force Redraw** keeps the player on the menu and rechecks conditions.
+
+| Page piece | Shows when |
+|---|---|
+| Description: what it does, cost, prerequisites | Not learned |
+| "Learned. See Perks in your Pip-Boy." | Learned |
+| "Requires <rank 1> first." | Rank 2 and rank 1 missing |
+| "Remove your power armor first." | In power armor |
+| "Put on the training helmet first." | Helmet not worn |
+| "Not enough <stat> to train this." | The stat is at 1 |
+| Confirm training (-1 stat) | Not learned and every requirement above met |
+| Return | Always |
+
+- The perk is the record of the purchase; Confirm's script lowers the named base stat by 1 per rank and adds the perk, then redraws. No other state. If the perk is lost, the option returns.
+- The description is in two places (the page and the perk record) by the owner's choice, because the perk cannot be seen in the Pip-Boy before it is owned. **Consistency sensor:** each training is one row in the build script (name, description, stat, effect values); the build writes the page text and the perk description from that row, takes the effect values from the same row, and fails if a page and its perk disagree.
+- Optional polish (assistant, not decided): two list entries with opposite conditions so an owned option reads "[learned]" before opening.
+- **Untested:** terminal item and body conditions, `HasPerk`, hat-worn and not-in-power-armor conditions on the player (a condition on a terminal's Subject runs on the top-level terminal), the Confirm script, and whether a perk added by script shows in the Pip-Boy list with its description (expected). First test: a throwaway tape with one option.
+
 ## Advanced Training (owner, 2026-11-29)
 
 - Done **outside power armor**, wearing the hat.
