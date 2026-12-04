@@ -1,39 +1,47 @@
 # Frame tiers: the Armor slot (draft, for the owner to edit)
 
-One frame (the **Assault Frame**), one **Armor** slot. Each option below is a mod: it swaps the frame's look, adds resistances, adds static effects and has a cost. Edit anything; leave `?` where undecided. The build will read the **ladder** and **rough frames** tables, so keep their header rows and column order (the last two columns are reference only).
+One frame (the **Assault Frame**), one **Armor** slot. Each option below is a mod: it swaps the frame's look, adds resistances, adds static effects and has a cost. Edit anything; leave `?` where undecided. The build will read **the spec table** (every option on one table), so keep its header row and column order.
 
 How the numbers work: the bare frame is **10 / 10 / 5** (damage / energy / radiation). Resistances in the **DR / ER / RR** columns are the **totals you see in the Pip-Boy** with that option installed (the build subtracts the frame's own 10 / 10 / 5). Lining mods (Chest, both Arms, both Legs) and paint stack on top and are not in this table. Assaultrons are immune to radiation, so RR is yours to set.
 
-Status: **built** = the look exists in the plugin and works in game; **model** = the look exists, the option does not; **new** = not built yet.
+## The spec: every Armor option on one table
 
-**Workbench columns** (reference, added 2026-12-04): what the same pieces give when installed from the Automatron robot workbench, summed over the six pieces we use (front, rear, two arms, two legs). Source data and the per-piece numbers are in the next sections. The robot's numbers are on the robot's scale; yours are on the player's.
+One row per option. DR / ER / RR are the Pip-Boy totals with that option installed (the build subtracts the frame's own 10 / 10 / 5). **Lean** is offense or defense. **Gate** is the two perks and the level they imply (perk rank levels: Armorer 1 / 2 / 3 / 4 = level 1 / 13 / 25 / 39; Science 1 to 4 = 1 / 17 / 28 / 41; Blacksmith 1 to 3 = 1 / 16 / 29; Robotics Expert 1 to 3 = 1 / 19 / 44). **Materials** are the robot workbench's recipes summed over the frame's pieces (front, rear, arms, legs, and the waist where it has one). Status: **built** = look and option exist in the plugin; **model** = the look exists, the option does not; **look** = look only; **new** = not built. Include is for the rough frames.
 
-## Ladder
-
-| Tier | Option | Look | Role | DR | ER | RR | Static effects (target: tier 3 has about 5, tier 2 about 3, tier 1 has 1 to 2) | Craft level | Materials | Status | Workbench DR / ER (6 pieces) | Workbench effects | Carry weight (a cost must buy something: see the trade-off notes) |
+| Tier | Option | Look | Role | Lean | DR | ER | RR | Static effects | Carry weight | Gate (perks, level) | Materials (total) | Include | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | Unarmored | bare frame (no Armor mod) | the base | 10 | 10 | 5 | none | free (console / found) | none | built | none | none | none |
-| 1 | Armored | the factory plates (today's "Stealth" look) | basic armor | 71 | 71 | 22 | ? | 15? | ? | built | 24 / 12 (factory plates, 4 / 2 each) | none | ? |
-| 2 | Actuated | lean back pack, shoulder pads, leg panels | light and mobile | 120 | 120 | 35 | ? | 15? | ? | built | 96 / 96 (16 each) | more melee damage, more carry weight, a little faster legs | ? |
-| 2 | Invader | same look as Armored | entry stealth | ? | ? | ? | Chameleon (legendary: 20%, only while sneaking and standing still); ? | 25? | ? | model | n/a (our own) | n/a | ? |
-| 2 | Merciless | ribbed shoulders, boxy tank back (a rough frame) | rough, mid | ? | ? | ? | ? | 25? | ? | built (look only) | see rough table | see rough table | ? |
-| 3 | Hydraulic | pistons, hoses, motor discs | brute and mobility | 200 | 200 | 75 | built: Strength +2, Endurance +2, higher jumps, no falling damage; ? to add | 40? | ? | built | 150 / 150 (175 / 175 with the waist, 25 each) | chance to stagger melee targets, more melee damage, more carry weight | ? |
-| 3 | Voltaic | coils, discs, big back unit, electric glow | ? (energy / tech?) | ? | ? | ? | ? | 40? | ? | built (look and glow, no option yet) | 120 / 120 (20 each) | melee also deals energy damage, more melee damage, more carry weight | ? |
-| 3 | Infiltrator | same look as Armored | top-tier stealth | ? | ? | ? | the Chinese suit's stealth (Chameleon 50% while sneaking, moving or still, needs AP above 1; drains 2 AP only while sneaking and moving); ? | 40? | ? | new | n/a (our own) | n/a | ? |
+| 0 | Unarmored | bare frame (no Armor mod) | the base | none | 10 | 10 | 60 | none | none | free (console / found) | none | yes | built |
+| 1 | Armored | the factory plates | basic armor | defense | 71 | 71 | 60 | poison resistance | ? | Armorer 2 + Science 1 (13) | 24 steel, 12 ceramic, 12 adhesive, 18 rubber (66) | yes | built |
+| 1 | Raider | symmetric mix: narrow back, short shoulder caps, heavy shins | scrap brawler | a little offense | 54 | 54 | 60 | poison resistance, melee targets are poisoned (the sacrificial blade's poison) | +35 lb frame weight (7 pieces x 5) | Armorer 1 + Blacksmith 1 (1) | 22 steel, 10 screws, 16 copper, 2 rubber (50) | yes | look |
+| 2 | Actuated | lean back pack, shoulder pads, leg panels | light and mobile | defense and speed | 120 | 120 | 75 | poison resistance, Sprinter's, Fortifying | ? | Armorer 2 + Robotics Expert 1 (13) | 12 steel, 12 rubber, 12 ceramic, 6 adhesive (42) | yes | built |
+| 2 | Invader | same look as Armored | stealth | evasion | 90 | 90 | 75 | poison resistance, Chameleon (20%, sneaking and still), Cunning, Cloaking (Far Harbor legendary: invisibility when hit in melee) | ? | Armorer 3 + Science 2 (25) | like Armored? | yes | model |
+| 2 | Merciless | ribbed shoulders, boxy tank back | rough bruiser | offense | 78 | 78 | 60 | poison resistance, melee targets bleed, melee targets irradiated, Fortifying | +35 lb frame weight (7 pieces x 5) | Armorer 3 + Blacksmith 2 (25) | 26 steel, 13 screws, 14 copper, 18 adhesive (71) | yes (sticks out) | look |
+| 2 | Devil | scrap-raider patchwork, Primal's flat back | scrap DoT | offense | 63 | 63 | 60 | poison resistance, melee targets bleed and are poisoned | +35 lb frame weight (7 pieces x 5) | Armorer 2 + Blacksmith 1 (13) | 20 steel, 9 screws, 17 copper, 4 rubber (50) | yes (asymmetric) | look |
+| 2 | Gorgon | wide spiked fan back, heavy arms and legs | heavy spiked | offense | 72 | 72 | 60 | poison resistance, melee targets bleed, Punishing (reflect melee damage) | +35 lb frame weight (7 pieces x 5) | Armorer 3 + Blacksmith 2 (25) | 12 steel, 12 screws, 14 copper, 20 adhesive, 2 rubber, 15 aluminum (75) | maybe (110 across: clips) | look |
+| 3 | Fury | your mash-up: Gorgon legs, Merciless arms plus the Raider cap, close spiked front, fan back pulled in | fast bruiser | offense | 100 | 100 | 60 | poison resistance, melee targets bleed, melee targets irradiated, Punishing, Sprinter's | +35 lb frame weight (7 pieces x 5) | Armorer 3 + Blacksmith 3 (29) | 14 steel, 11 screws, 14 copper, 16 adhesive, 4 rubber, 10 aluminum (69) | yes (the favourite) | look |
+| 3 | Warmonger | spikes, wide back drum, long wrapped legs | heavy bruiser | offense and defense | 115 | 115 | 60 | poison resistance, melee targets bleed, melee targets irradiated, Titan's, Bolstering, Duelist's | +35 lb frame weight (7 pieces x 5) | Armorer 4 + Blacksmith 3 (39) | 2 steel, 13 screws, 14 copper, 30 aluminum, 24 adhesive (83) | yes (back is large) | look |
+| 3 | Hydraulic | pistons, hoses, motor discs | brute and mobility | offense and mobility | 200 | 200 | 75 | poison resistance, Strength +2, Endurance +2, higher jumps, no falling damage (all built bar poison resistance) | none | Armorer 4 + Robotics Expert 2 (39) | 56 steel, 56 rubber, 56 ceramic, 28 adhesive (196; trim?) | yes | built |
+| 3 | Voltaic | coils, discs, big back unit, electric glow | energy and tech | offense (energy) | 140 | 180 | 90 | poison resistance, melee also deals energy damage, Powered (faster AP refresh), Sharp (+1 Charisma, Intelligence), VATS Enhanced | none | Armorer 3 + Science 3 (28) | 24 steel, 24 rubber, 24 ceramic, 12 adhesive (84) | yes | look and glow |
+| 3 | Infiltrator | same look as Armored | top-tier stealth | evasion | 110 | 110 | 75 | poison resistance, the Chinese suit's stealth (Chameleon 50% sneaking, moving or still; needs AP above 1; drains 2 AP only while sneaking and moving), Powered, Assassin's (15% less damage from humans), Acrobat's | none | Armorer 4 + Science 4 (41) | ? | yes | new |
 
-## Rough frames (the Rust Devils kits and mash-ups)
+Gates are proposals, to iterate. A perk rank can be bought at its level at the earliest. Raider is cheap and open from level 1.
 
-Proposed placements from our chat; change freely. Include = yes / maybe / no. The workbench columns are the sum over the six pieces each kit uses (tier numbers are the Wasteland plate tiers: 01 Primal ... 10 Warmonger).
+## Reference: what the robot workbench gives for the same pieces
 
-| Frame | Look | Tier | Include | Role | Notes | Workbench DR (ER is 0) | Workbench effects | Carry weight (a cost must buy something: see the trade-off notes) |
-|---|---|---|---|---|---|---|---|---|
-| Fury | your mash-up: Gorgon legs, Merciless arms plus the Raider cap, a close spiked front, the fan back pulled in | 3 | yes | ? | the favourite | 74 | melee targets bleed (front, rear, legs) and are irradiated (arms) | ? |
-| Warmonger | spikes, wide back drum, long wrapped legs | 3 | yes | ? | back is large | 84 | bleed (front, arms, legs) and irradiated (rear) | ? |
-| Merciless | ribbed shoulders, boxy tank back | 2 | yes (added at your word: "someone may want it") | ? | sticks out too far on a person | 78 | bleed (front, legs) and irradiated (rear, arms) | ? |
-| Gorgon | the Gorgon kit: wide spiked fan back, heavy arms and legs | 2 | maybe | ? | the widest back (110 across): clipping | 80 | bleed (front, rear, left arm, legs) and irradiated (right arm) | ? |
-| Primal | flat shield plates, leg cages | 2 | yes | ? | cleanest and smallest; the forearm look you liked | 30 | none | ? |
-| Devil | scrap-raider patchwork, Primal's flat back | 2 | yes | ? | asymmetric | 43 | bleed (front, rear) and poisoned (right arm) | ? |
-| Raider | symmetric mix: narrow back, short shoulder caps, heavy shins | 1 | yes | ? | front and back stick out a little | 49 | poisoned (rear) | ? |
+Not used by the build; for comparison. Sums over the pieces each frame uses (rough kits: the sum of the pieces' tier numbers plus 5 for the waist plate every rough frame now has). Robot numbers are on the robot's scale, yours on the player's.
+
+| Option | Workbench DR / ER | Workbench effects |
+|---|---|---|
+| Armored (factory plates) | 24 / 12 (4 / 2 each) | none |
+| Actuated | 96 / 96 (16 each) | more melee damage, more carry weight, a little faster legs |
+| Voltaic | 120 / 120 (20 each) | melee also deals energy damage, more melee damage, more carry weight |
+| Hydraulic | 150 / 150, 175 with the waist ring (25 each) | chance to stagger melee targets, more melee damage, more carry weight |
+| Fury | 79 | bleed (front, rear, legs), irradiated (arms) |
+| Warmonger | 89 | bleed (front, arms, legs), irradiated (rear) |
+| Merciless | 83 | bleed (front, legs), irradiated (rear, arms) |
+| Gorgon | 85 | bleed (front, rear, left arm, legs), irradiated (right arm) |
+| Devil | 48 | bleed (front, rear), poisoned (right arm) |
+| Raider | 54 | poisoned (rear) |
 
 ## Source: the robot workbench mods, per piece
 
@@ -56,7 +64,7 @@ Read from `DLCRobot.esm` (2026-12-04). Each Automatron armor mod carries its num
 | Merciless (09) | front (serrated), rear (toxic), arms (toxic), legs (serrated) | 13 | 0 | serrated: bleed; toxic: melee targets are irradiated |
 | Warmonger (10) | front (serrated), rear (toxic), arms (serrated), legs (serrated); hands | 14 | 0 | serrated: bleed; toxic: irradiated |
 
-Sums for the frames we use (the numbers in the Workbench columns above): Actuated 6 x 16 = 96; Voltaic 6 x 20 = 120; Hydraulic 6 x 25 = 150, or 175 with its waist ring; factory plates 6 x 4 = 24 DR and 6 x 2 = 12 ER; a Wasteland kit is the sum of its tier numbers (Warmonger 6 x 14 = 84, Merciless 6 x 13 = 78, Primal 6 x 5 = 30).
+Sums for the frames we use (the Workbench columns above): Actuated 6 x 16 = 96; Voltaic 6 x 20 = 120; Hydraulic 6 x 25 = 150, or 175 with its waist ring; factory plates 6 x 4 = 24 DR and 6 x 2 = 12 ER. A rough kit is the sum of its six pieces' tier numbers plus 5 for the waist: Warmonger 6 x 14 + 5 = 89, Merciless 6 x 13 + 5 = 83, Primal 6 x 5 + 5 = 35 (Primal's own waist is its seventh piece).
 
 ## Source: the "magical" effects the robot mods carry
 
@@ -115,3 +123,13 @@ Other effect pieces we have or can build:
 - **Voltaic's role** and the three tier-3 roles: Hydraulic is the brute, Infiltrator is the ghost, Voltaic is open (its workbench identity is energy damage, which suggests an energy / tech role).
 - **Scale (your guide):** Hydraulic was 225 when it had a head frame; without the head it is **200** by your guide (the robot gives 25 per piece: eight pieces with the head is 200; our seven pieces with the waist ring is 175). The same guide, per piece times eight, would give Voltaic 160, Actuated 128 and the factory plates 32 / 16 (we have Actuated at 120 and Armored at 71 for now). Pick any of these, or your own: the Ladder columns are the ones the build uses.
 - **Carry weight is a trade, not a penalty (your rule, 2026-12-04):** a frame may *reduce* carry weight if it gets something for it: more armor or another effect. For example the spiked plates cost carry weight and buy **Punishing** (reflect melee damage). The robot's own plates take 20 carry weight per piece (about 120 over six); that is a vanilla enchantment (`ReduceCarryWeight20`) we can reuse at any size, once per frame instead of per piece. Fill the "Carry weight" column with how much each frame costs and what it buys.
+- **Poison resistance (your rule, 2026-12-04):** every option from tier 1 up has it. Vanilla's Poisoner's gives +25; say if you want a bigger number (we can write our own at any size). Unarmored has none.
+- **Radiation (RR):** the frame is meant to be immune-ish, so the table now shows RR as a real number (Unarmored 10 / 10 / 60; most options 60, tier 2 light frames 75).
+- **Carry weight (your rule, 2026-12-04):** a frame may cost carry weight, but robots start with higher Strength, so a player is hurt less than the robot is. Do not charge the full penalty: add weight to the pieces at about **5 pounds a piece for every 20 of carry weight the vanilla piece takes** (a 20 piece gets +5 pounds; two pieces at 20 get 5 each). Fill the "Carry weight" column with the per-piece weight and what it buys.
+- **Bleed / poison like the sacrificial blade:** copied from our PAX work (hidden perk on the worn item, applied on a melee hit; bleed 2 for 5 seconds from `EnchWeapModBleed`, poison 3 for 10 seconds from the legendary poison effect). PAX worked in game; you confirmed it works on melee hits too, so no extra test is needed for the idea.
+- **Craft level:** read from DLCRobot.esm's recipes for the same pieces: Standard plates and Actuated need no perk; Voltaic Armorer 2; Hydraulic Armorer 3; Wasteland 01 to 03 none, 04 to 05 Armorer 1, 06 Armorer 2, 07 to 09 Armorer 3, 10 Armorer 4. Every Armorer rank needs Strength 3. The character level each rank needs is not in the data I read. No armor recipe asks for Science or Robotics Expert (only heads, limbs and the shock claws do). Our options can ask for any perk, as the table suggests for Invader and Infiltrator.
+- **Open:** Hydraulic's poison resistance (no row yet), Voltaic, Infiltrator and the three tier-3 rough frames (Fury, Warmonger, Gorgon): the next round.
+- **Balance (your calls, 2026-12-04):** DR varies within a tier on purpose: strong effects (bleed) earn more armor, so Devil is 63 / 63 / 60. Actuated stays 120. The melee effects (bleed, poison, irradiate) are kept for every build, since PAX found that some melee effects also boost ranged hits.
+- **Primal dropped from the lineup (your call, 2026-12-04):** no Armor option. Its parts stay in use: its waist plate is on every rough frame, and the Devil kit uses its flat back and left arm. The plugin still has the built Primal frame until the next build removes it.
+- **Where this set sits (your note, 2026-12-04):** these are an early to mid-game set. Late game a player wears Ballistic Weave under five legendary pieces, so nothing here has to be very strong. Actuated is the generic mid-game good set; the spiked frames' bleed and poison are the strong ones and are balanced with armor, not nerfed.
+- **Tier 3 first proposals (2026-12-04, for you to change):** Hydraulic stays 200 (built). Voltaic leans energy (ER above DR). Infiltrator is the ghost with less armor than the brutes. Fury and Warmonger split the rough top: Fury is the fast spiked bruiser, Warmonger the heavy one. Gorgon (tier 2, maybe) is a spiked fan back with Punishing. Carry weight: rough frames take +35 lb of frame weight (5 lb for each of seven pieces the robot kit would cut 20 carry weight on), no carry-weight penalty. Hydraulic, Voltaic and Infiltrator take none.
