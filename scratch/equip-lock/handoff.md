@@ -7,6 +7,20 @@ The cryopod is the equipment. The player enters it to **enable or disable** the 
 
 Open points: which item(s) get locked (a fixed outfit or whatever is worn); how the pod knows the current state (a global or the lock flag itself); whether to add a message or holotape for feedback; fade method (the vanilla `vaultExitCommonWealthSCRIPT.psc` fades with an imagespace and a timed wait, a pattern to reuse); hook the toggle to the furniture's exit event (`OnExitFurniture`, or `OnSit` for the start).
 
+## Fiction (owner, 2026-12-04)
+
+Pre-war precedent: Nuka-World shows a head kept alive in a jar, and robobrains are extracted from people. Re-attaching is not shown, but cryopods now are: **the pod holds your frozen body**.
+
+- Go into the pod; exit with a **robot body and your own head** (an FO4-Assault frame). Looking into the pod afterward shows your **headless body**.
+- In robot form you can **swap frames at another workbench**.
+- To go back, enter the pod again and exit with your **full human body**.
+
+Consequences for the design:
+- The lock means "stay in robot form": you cannot go human by any means except the pod. It is not a lock on one specific frame.
+- Frame swaps at the workbench must stay allowed, so the workbench has to swap through script (unlock, change, relock) or the lock must cover "the body slot is a frame", not one item.
+- The pod needs an **occupied state** (a headless body visible inside while you are a robot). Candidates: a prop or actor in the pod, or one of the pod's own sequences (Occupied, Frozen).
+- Where it is taught: a hidden lab, reached by a new door off Vault 111 or another cryo area. A terminal and holotape logs teach the surgery; the buildable pod recipe unlocks from it. Open: one-time unlock or per-frame recipes (undecided).
+
 ## Idea
 
 Interact with a piece of equipment (a workshop object or furniture) and an armor piece or outfit is **locked on** the player. The player cannot take it off, and no stray menu or other place can undo it. Interacting with the same equipment again **removes** the lock. Possible pose or "treatment" on the furniture (sitting or lying).
