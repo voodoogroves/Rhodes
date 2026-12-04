@@ -30,7 +30,7 @@ python3 sculpt.py hug.nif defined.nif
 
 - `~/Repos/Rhodes/scratch/outfits/work/proofs/`: `vault111suit-defined.nif` (accepted), `vault111suit-hug-only.nif` (before shaping), `rear.py` (renders two models from behind with smooth shading: `rear.py OUT.png A.nif B.nif`)
 - `~/Repos/Rhodes/scratch/outfits/work/renders/`: pictures; the last comparisons are `rear-old-vs-new.png` and `torso-shaped.png`
-- `~/Repos/Rhodes/scratch/outfits/work/proofs/Prudy-VanillaFit-test.zip``: Prudy's dark suit pushed out to the vanilla shape (separate trial, personal use, untested in game)
+- `~/Repos/Rhodes/scratch/outfits/work/proofs/Prudy-VanillaFit-test.zip`: Prudy's dark suit pushed out to the vanilla shape (separate trial, personal use, untested in game)
 
 ## Next
 
