@@ -4,6 +4,12 @@ Updated: 2026-12-04 (evening), from VS Code on Steam Deck. Rewritten whole after
 
 Working name **FO4-Assault**. Repo: `~/Repos/fo4-assault-frame` (README only; the scripts live here in `scratch/fo4-assault/scripts/` until the owner says to move them). Never commit game assets (`docs/decisions.md`, 2026-11-24). Only the owner asks for commit, push and merge; they have asked each time this session. Never commit to `main`: work on `dev`, PR, merge when asked.
 
+## Start here (new session)
+
+1. Run context prep for the project (`python3 ~/Repos/Rhodes/scripts/memory/memindex.py ~/Repos/fo4-assault-frame`), read the "Read now" docs, then this file and `tiers.md`.
+2. **State at the end of the last session (2026-12-04):** the installed mod equals the latest build (`diff -rq ~/Games/assault-build/Assault ~/Games/mo2-lint/mo2-fallout4-steam/mods/Assault` is empty), and the scripts, `tiers.md` and this handoff are merged to `main` in Rhodes (Alexandria's `fo4-modular-armor-mods` too). The test logger is built in. **Nothing from the last two builds has been run in game: the first job is the play-test below.**
+3. The owner will test and send screenshots. Give them a go-ahead line to say: "game is closed, go ahead and install". The logger gives them OK popups to screenshot (worn option on equip; seen / not seen when a fight ends).
+
 ## What it is: ONE frame, everything is a mod
 
 **`Assault Frame`** (ARMO file id `03000920`, plugin edid `AssaultFrameModular`): the Assaultron's own metal body as underarmor, a bound item (slots 33 to 45), vanilla female body only. The owner gets it by console. Everything else is a mod at the armor workbench:
