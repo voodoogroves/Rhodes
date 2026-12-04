@@ -42,3 +42,6 @@ xe.log
 
 # Python caches
 __pycache__/
+
+# local work inside a scratch idea: renders, proofs, throwaway scripts (never committed; decisions.md, 2026-12-04)
+/scratch/*/work/
