@@ -10,24 +10,43 @@ import subprocess
 import sys
 
 NIF = os.path.expanduser("~/Repos/Rhodes/scripts/nif")
-# model -> part numbers dropped in first person
-DROP = {"AssaultVoltaicArmRight": {1, 2, 8, 9, 18, 19, 21, 22, 29, 30}, "AssaultVoltaicArmLeft": {1, 2, 8, 9, 18, 19, 21, 22, 29, 30},       # the hose over the shoulder, its end caps and glow copies
-        "AssaultRough10ArmLeft": {2, 4}, "AssaultRough10ArmRight": {2, 4}}                                                                      # the Warmonger's big shoulder plates
+# The first-person rule (owner, 2026-12-04: Warmonger's power attacks, Grim's block, Merciless' normal swing and Voltaic's wires all had pieces in the camera): keep only parts that are
+# skinned mostly to the forearm or hand, drop everything on the shoulder and upper arm. A left arm that is all upper arm becomes empty. Hydraulic and Actuated stay as they were.
+MODELS = [kit + side for kit in ("AssaultVoltaicArm", "AssaultRough10Arm", "AssaultRough09Arm", "AssaultRaiderArm", "AssaultFuryArm", "AssaultDevilArm", "AssaultGorgonArm")
+          for side in ("Left", "Right")]
 
 
-def part_count(path):
+def parts(path):
+    """[(part number, forearm or hand share of its weights)] from nifpreview's info."""
     out = subprocess.run([sys.executable, "-I", os.path.join(NIF, "nifpreview.py"), "info", path], capture_output=True, text=True, check=True).stdout
-    return sum(1 for line in out.splitlines() if line.startswith("part "))
+    result, number = [], 0
+    for line in out.splitlines():
+        if line.startswith("part "):
+            number = int(line.split()[1])
+        elif line.strip().startswith("bones:"):
+            share = 0.0
+            for item in line.split("bones:")[1].split(","):
+                name, pct = item.split()
+                if "ForeArm" in name or "Hand" in name:
+                    share += float(pct.rstrip("%"))
+            result.append((number, share))
+    return result
 
 
 def main():
     folder = os.path.join(sys.argv[1], "Meshes/Assault/Armor")
-    for name, drop in DROP.items():
+    for name in MODELS:
         src = os.path.join(folder, name + ".nif")
-        n = part_count(src)
-        keep = ",".join(str(i) for i in range(1, n + 1) if i not in drop)
-        subprocess.run([sys.executable, "-I", os.path.join(NIF, "trimparts.py"), src, os.path.join(folder, name + "_1st.nif"), "--keep", keep], check=True, capture_output=True)
-        print("  %s_1st.nif: %d of %d parts kept" % (name, n - len(drop), n))
+        if not os.path.exists(src):
+            continue
+        info = parts(src)
+        keep = [i for i, share in info if share >= 50.0]
+        dst = os.path.join(folder, name + "_1st.nif")
+        if not keep:                                   # nothing near the forearm: an empty arm in first person (the trimmer needs one part: keep the smallest)
+            keep = [info[-1][0]]               # parts are listed biggest first: the last is the smallest
+            print("  %s: no forearm parts" % name)
+        subprocess.run([sys.executable, "-I", os.path.join(NIF, "trimparts.py"), src, dst, "--keep", ",".join(str(i) for i in keep)], check=True, capture_output=True)
+        print("  %s_1st.nif: %d of %d parts kept" % (name, len(keep), len(info)))
 
 
 if __name__ == "__main__":

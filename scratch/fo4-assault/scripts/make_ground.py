@@ -20,6 +20,7 @@ import writeframe as WF  # noqa: E402
 PARTS = ("AssaultChassis", "AssaultPlateChest", "AssaultPlateArmLeft", "AssaultPlateArmRight", "AssaultPlateLegLeft", "AssaultPlateLegRight")
 SKIP = ("Sleeves", "Collar")                 # the wetsuit's navy forearm sleeves and collar
 SCALE = 0.22
+LIFT = 6.0                                   # the preview sat the model low: moved up, in the model's final units (owner, 2026-12-04)
 STATIC_DESC = 0x0001B00000430205
 OUT_NAME = "AssaultFrameGO.nif"
 
@@ -87,7 +88,7 @@ def main():
         pts_new = []
         body = b""
         for v, p in zip(s["verts"], s["pts"]):
-            q = [(p[k] - mid[k]) * SCALE for k in range(3)]
+            q = [(p[k] - mid[k]) * SCALE + (LIFT if k == 2 else 0.0) for k in range(3)]
             body += struct.pack("<3e", *q) + v[6:]          # keeps the bitangent's x half (bytes 6 to 8), UV, normal, tangent
             pts_new.append(q)
         centre = WF.sphere([pts_new[i] for i in s["used"]])
