@@ -274,21 +274,60 @@ HYDRA_DESCRIPTION = ("The Assaultron's Hydraulic frame on its own metal body: ex
                      "strength, endurance and jump systems.")
 HYDRA_PIECES = ((41, "AssaultHydraChest"), (42, "AssaultHydraArmLeft"), (43, "AssaultHydraArmRight"), (44, "AssaultHydraLegLeft"), (45, "AssaultHydraLegRight"))
 
+# The Actuated frame (the lowest Automatron tier, `_01`; owner 2026-12-03): lean plating on the same body. Same shape as the Hydraulic, no built-in systems
+# (paint only) for now; stats are placeholders to tune. IDs from 0x03000870: ARMO, six ARMA (five pieces and the body), the recipe.
+ACTU_ARMO, ACTU_ARMA, ACTU_RECIPE = 0x03000870, 0x03000871, 0x03000877
+ACTU_DESCRIPTION = "The Assaultron's lightest construction frame on its own metal body: a back pack, shoulder pads and leg panels over the factory plating."
+ACTU_PIECES = ((41, "AssaultActuatedChest"), (42, "AssaultActuatedArmLeft"), (43, "AssaultActuatedArmRight"), (44, "AssaultActuatedLegLeft"), (45, "AssaultActuatedLegRight"))
+ACTU_STATS = (500, 26.0, 120, 35)         # value, weight, damage and energy rating, radiation: placeholders
+# six parts at the vanilla Actuated cost each (2 steel, 2 rubber, 2 ceramic, 1 adhesive)
+ACTU_COMPONENTS = ((C_STEEL, 12), (C_RUBBER, 12), (C_CERAMIC, 12), (C_ADHESIVE, 6))
 
-def hydra_records():
+
+# The rough frames (owner, 2026-12-03): Wasteland plate tiers on the robot body, three picks. Looks only for now: placeholder stats, no recipe, no built-in systems.
+# IDs: ARMO then six ARMA each, in steps of 16 from 0x03000880.
+ROUGH_STATS = (400, 28.0, 100, 30)
+ROUGH = (("Warmonger", "AssaultRough10", 0x03000880, "Spiked plating over the Assaultron's metal body, with a wide drum on the back: the top of the Wasteland plate tiers."),
+         ("Merciless", "AssaultRough09", 0x03000890, "Ribbed plating and a boxy tank on the back over the Assaultron's metal body: the middle of the Wasteland plate tiers."),
+         ("Primal", "AssaultRough01", 0x030008A0, "Flat shield plates and tubular leg cages over the Assaultron's metal body: the lowest, roughest Wasteland plating."),
+         ("Devil", "AssaultDevil", 0x030008B0, "A scrap raider's patchwork over the Assaultron's metal body: mismatched shoulders and legs, as the Rust Devils wear."),
+         ("Gorgon", "AssaultGorgon", 0x030008D0, "The Rust Devils' Gorgon kit over the Assaultron's metal body: serrated front, a wide spiked fan on the back, heavy arms and legs."),
+         ("Fury", "AssaultFury", 0x030008E0, "The Gorgon's legs and Merciless arms with a closer-fitting spiked front and the fan-shaped back pulled in close: a mash-up of the best Wasteland plating."),
+         ("Raider", "AssaultRaider", 0x030008C0, "Short shoulder caps, a narrow back plate and heavy shin plating over the Assaultron's metal body: a symmetric mix of Wasteland plating."))
+
+
+def rough_records():
+    armas, armos = [], []
+    for name, pre, first, desc in ROUGH:
+        pieces = ((41, pre + "Chest"), (42, pre + "ArmLeft"), (43, pre + "ArmRight"), (44, pre + "LegLeft"), (45, pre + "LegRight"))
+        a, o = frame_records(first, first + 1, pieces, name, "Assault Frame - " + name, desc, ROUGH_STATS, False)
+        armas += a
+        armos.append(o)
+    return armas, armos
+
+
+def frame_records(armo_id, arma_id, pieces, tag, name, desc, stats, systems):
+    """A frame on the robot body: one ARMA per piece model, the body's own addon last, and the bound ARMO."""
     armas = []
-    for i, (slot, model) in enumerate(HYDRA_PIECES):
+    for i, (slot, model) in enumerate(pieces):
         path = "Assault\\Armor\\%s.nif" % model
-        armas.append(record("ARMA", HYDRA_ARMA + i, b"".join([
-            text("EDID", "AssaultHydraAddon%d" % i), sub("BOD2", struct.pack("<I", 1 << (slot - 30))), sub("RNAM", struct.pack("<I", HUMAN)),
+        armas.append(record("ARMA", arma_id + i, b"".join([
+            text("EDID", "Assault%sAddon%d" % (tag, i)), sub("BOD2", struct.pack("<I", 1 << (slot - 30))), sub("RNAM", struct.pack("<I", HUMAN)),
             sub("DNAM", bytes.fromhex("000000000200001700000000")),
             text("MOD2", path), sub("MO2T", NO_HASHES), text("MOD3", path), sub("MO3T", NO_HASHES),
             b"".join(sub("MODL", struct.pack("<I", r)) for r in OTHER_RACES)])))
-    body_arma, armo = chassis_records(HYDRA_ARMA + 5, HYDRA_ARMO, "AssaultChassis", "AssaultHydraFrame", "Assault Frame - Hydraulic",
-                              HYDRA_DESCRIPTION, 0, False, (660, 34.0, SUIT_RATING, SUIT_RADIATION),
-                              [HYDRA_ARMA + i for i in range(len(HYDRA_PIECES))], [s for s, _ in HYDRA_PIECES], None, True)
-    armas.append(body_arma)             # this suit's own body addon, the same robot body model
+    body_arma, armo = chassis_records(arma_id + len(pieces), armo_id, "AssaultChassis", "Assault%sFrame" % tag, name, desc, 0, False, stats,
+                                      [arma_id + i for i in range(len(pieces))], [sl for sl, _ in pieces], None, systems)
+    armas.append(body_arma)             # this frame's own body addon, the same robot body model
     return armas, armo
+
+
+def hydra_records():
+    return frame_records(HYDRA_ARMO, HYDRA_ARMA, HYDRA_PIECES, "Hydra", "Assault Frame - Hydraulic", HYDRA_DESCRIPTION, (660, 34.0, SUIT_RATING, SUIT_RADIATION), True)
+
+
+def actuated_records():
+    return frame_records(ACTU_ARMO, ACTU_ARMA, ACTU_PIECES, "Actuated", "Assault Frame - Actuated", ACTU_DESCRIPTION, ACTU_STATS, False)
 
 
 # The lower-arm turn test suit (owner, 2026-12-03): the Hydraulic robot-body suit with the body's stub and sleeves, the gloves and the Hydraulic arm armor turned
@@ -445,6 +484,18 @@ def omod_systems():
         sub("DATA", data), sub("MNAM", struct.pack("<I", TARGET_KEYWORD))]))
 
 
+def recipe_actuated():
+    """As vanilla gates the Actuated parts: the Hydraulic finale-quest global (the robot parts unlock), no perk."""
+    cond_global = bytes.fromhex("000000000000803f4a000000") + struct.pack("<I", GLOBAL_HYDRAULIC) + bytes.fromhex("000000000000000000000000ffffffff")
+    return record("COBJ", ACTU_RECIPE, b"".join([
+        text("EDID", "co_AssaultActuatedFrame"),
+        sub("FVPA", b"".join(struct.pack("<II", c, n) for c, n in ACTU_COMPONENTS)),
+        text("DESC", "Build the Assaultron Actuated frame."),
+        sub("CTDA", cond_global),
+        sub("CNAM", struct.pack("<I", ACTU_ARMO)), sub("BNAM", struct.pack("<I", WORKBENCH_CHEMLAB)),
+        sub("FNAM", struct.pack("<I", RECIPE_UTILITY)), sub("INTV", struct.pack("<HH", 1, 0))]))
+
+
 def recipe():
     cond_global = bytes.fromhex("000000000000803f4a000000") + struct.pack("<I", GLOBAL_HYDRAULIC) + bytes.fromhex("000000000000000000000000ffffffff")
     cond_perk = bytes.fromhex("000000000000803fc001000056b20400000000000200000014000000ffffffff")
@@ -471,13 +522,19 @@ def build():
     hy_arma, hy_armo = hydra_records()
     armas += hy_arma
     armos.append(hy_armo)
+    ac_arma, ac_armo = actuated_records()
+    armas += ac_arma
+    armos.append(ac_armo)
+    ro_arma, ro_armos = rough_records()
+    armas += ro_arma
+    armos += ro_armos
     pl_arma, _ = plate_records(base, NON_PLAYABLE)             # only the addons are used: the plates are bound into the Stealth suit
     armas += pl_arma
     p_kws, p_omods, p_cobjs = paint_records()
     groups = [("KYWD", [keyword_ap()] + p_kws), ("MGEF", [mgef_jump()]),
               ("ENCH", [ench(ENCH_JUMP, "AssaultHydraulicJump", "Hydraulic Jump Assist", MGEF_JUMP, JUMP_MAGNITUDE),
                         ench(ENCH_FALL, "AssaultHydraulicFall", "Hydraulic Shock Absorbers", MGEF_FALLING, 100.0)]),
-              ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()] + p_omods), ("COBJ", [recipe()] + p_cobjs)]
+              ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()] + p_omods), ("COBJ", [recipe(), recipe_actuated()] + p_cobjs)]
     count = sum(len(r) for _, r in groups) + len(groups)
     header = record("TES4", 0, b"".join([
         sub("HEDR", struct.pack("<fiI", 1.0, count, 0x900)), text("CNAM", "voodoogroves"),

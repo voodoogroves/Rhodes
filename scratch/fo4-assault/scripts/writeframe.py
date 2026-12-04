@@ -83,10 +83,13 @@ def sphere(points):
     return (*c, max(math.dist(p, c) for p in points))
 
 
-def raw_shape(nif, prefix=None):
+def raw_shape(nif, prefix=None, nth=0):
     """The shape (the first, or the first whose name starts with `prefix`): raw vertex bytes, layout, shader block."""
     for i, (kind, _, _) in enumerate(nif.blocks):
         if kind.endswith("TriShape") and (prefix is None or nif.av_object(i)[0].startswith(prefix)):
+            if nth:
+                nth -= 1
+                continue
             _, _, p = nif.av_object(i)
             skin, shader = struct.unpack_from("<2i", nif.d, p + 16)
             desc = struct.unpack_from("<Q", nif.d, p + 28)[0]
@@ -119,18 +122,22 @@ def carried(fn, v, normal, tangent, bitangent):
     return point, turn(normal), along(tangent), along(bitangent)
 
 
-def build_geometry(sources, skin_index):
+def build_geometry(sources, skin_index, shape_nth=0, only_nth=False):
     """sources: [(nif path, plan)] where plan(k, mid, tris) -> (fn, drop) or None to leave a part out.
     Returns vertices [(point, uv, normal, tangent, bitangent, [(bone index, weight)])], triangles."""
     vertices, tris_out = [], []
     shader_from = None
     for path, plan in sources:
         nif = n.Nif(path)
-        rs = raw_shape(nif)
-        bones = list(nif.shapes())[0]["bones"]
+        rs = raw_shape(nif, nth=shape_nth)
+        bones = list(nif.shapes())[shape_nth]["bones"]
         if shader_from is None:
             shader_from = (nif, rs["shader"])
-        for k, (shape, tris) in enumerate(n.all_parts(nif), 1):
+        everything = n.all_parts(nif)
+        if only_nth:                 # one shape of a multi-shape part: its own raw bytes, bones and shader
+            one = list(nif.shapes())[shape_nth]
+            everything = sorted(((one, tr) for tr in n.loose_parts(one, False)), key=lambda p: len(p[1]), reverse=True)
+        for k, (shape, tris) in enumerate(everything, 1):
             pts = [shape["verts"][i] for t in tris for i in t]
             mid = [(max(p[a] for p in pts) + min(p[a] for p in pts)) / 2 for a in range(3)]
             got = plan(k, mid, tris, pts)
@@ -381,13 +388,13 @@ def shape_bytes(name, flags, centre, skin, shader, desc, nt, nv, body, faces):
             + body + faces + segments)
 
 
-def plate_item(path, rule, material, nodes, fit=None):
+def plate_item(path, rule, material, nodes, fit=None, prefix="F_"):
     """A vanilla combat armor shape cut down to the loose parts `rule` keeps. Its vertex bytes are the
     vanilla ones (weights and bone numbers stay), so it is skinned as the vanilla piece is, with a skin
     instance of its own pointing at the container's bone nodes by name."""
     nif = n.Nif(path)
-    rs = raw_shape(nif, "F_")
-    shape0 = next(sh for sh in nif.shapes() if sh["name"].startswith("F_"))
+    rs = raw_shape(nif, prefix)
+    shape0 = next(sh for sh in nif.shapes() if sh["name"].startswith(prefix))
     info = []
     for k, (shape, tris) in enumerate(n.all_parts(nif), 1):
         if shape["name"] != shape0["name"]:
@@ -472,7 +479,7 @@ def write_piece(container, items, label, out):
             src, shader_at = item["nif"], item["shader"]
             shader = block_of(src, shader_at)
             material = item["material"]
-            skinned, no_colour = True, False
+            skinned, no_colour = True, item.get("no_colour", False)
             tris, body, desc, nv = item["tris"], item["body"], item["desc"], item["count"]
             centre = sphere(item["points"])
             skin = ints(0, base + 2) + struct.pack("<I", len(item["bones"])) + ints(*item["bones"]) + struct.pack("<I", 0)

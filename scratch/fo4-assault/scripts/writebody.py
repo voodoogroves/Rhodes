@@ -183,7 +183,7 @@ def arm_fit(root, body_nif):
     far_d = ds[int(len(ds) * 0.995)]          # how far along the forearm bone's axis, from the elbow, the fitted stub reaches
     print("  stub aligned by the robot forearm bone's axis, turned %.0f degrees onto the human forearm; reaches %.1f units along it (bone length %.1f)" % (
         math.degrees(math.acos(max(-1, min(1, F.dot(fr, fh))))), far_d, math.dist(He, Hw)))
-    return fn, {"He": He, "fh": fh, "far_d": far_d, "L": math.dist(He, Hw)}
+    return fn, {"He": He, "fh": fh, "far_d": far_d, "L": math.dist(He, Hw), "Hs": Hs}
 
 
 SLEEVE_FROM, SLEEVE_TO = 0.84, 1.16       # the wetsuit's forearm, from just past the robot arm's end (0.89) to the wrist, along the arm (0 shoulder, 1 wrist)
