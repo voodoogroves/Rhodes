@@ -29,6 +29,7 @@ rm -rf "${EXTRACT:?}/wasteland-all"; mkdir -p "$EXTRACT/wasteland-all"
 python3 -I "$HERE/writebody.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor"
 python3 -I "$HERE/writehydra.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor"
 python3 -I "$HERE/writehydra.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor" 01
+python3 -I "$HERE/writehydra.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor" 09
 for T in w10 w09 w01 kdevil kraider kgorgon kfury; do python3 -I "$HERE/writehydra.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor" $T; done
 python3 -I "$HERE/buildplugin.py" "$MOD/Assault.esp"
 # the forearm armor's recoloured material and texture (the metal armor's, matched to the plating's colour) (the heavy forearm's spike and clasps use it)

@@ -326,6 +326,18 @@ def hydra_records():
     return frame_records(HYDRA_ARMO, HYDRA_ARMA, HYDRA_PIECES, "Hydra", "Assault Frame - Hydraulic", HYDRA_DESCRIPTION, (660, 34.0, SUIT_RATING, SUIT_RADIATION), True)
 
 
+# The Voltaic frame (the heaviest Automatron tier, `_09`; owner 2026-12-04: "voltaic I for sure want"): coils, discs and a big back unit on the same body. Same shape as the
+# Actuated: no built-in systems, placeholder stats, no recipe. Its glow (the animated effect shapes of the `_09` parts) is not built yet. IDs from 0x03000900.
+VOLT_ARMO, VOLT_ARMA = 0x03000900, 0x03000901
+VOLT_DESCRIPTION = "The Assaultron's heaviest construction frame on its own metal body: coils, discs and a large back unit over the factory plating."
+VOLT_PIECES = ((41, "AssaultVoltaicChest"), (42, "AssaultVoltaicArmLeft"), (43, "AssaultVoltaicArmRight"), (44, "AssaultVoltaicLegLeft"), (45, "AssaultVoltaicLegRight"))
+VOLT_STATS = (600, 30.0, 140, 40)         # value, weight, damage and energy rating, radiation: placeholders
+
+
+def voltaic_records():
+    return frame_records(VOLT_ARMO, VOLT_ARMA, VOLT_PIECES, "Voltaic", "Assault Frame - Voltaic", VOLT_DESCRIPTION, VOLT_STATS, False)
+
+
 def actuated_records():
     return frame_records(ACTU_ARMO, ACTU_ARMA, ACTU_PIECES, "Actuated", "Assault Frame - Actuated", ACTU_DESCRIPTION, ACTU_STATS, False)
 
@@ -525,6 +537,9 @@ def build():
     ac_arma, ac_armo = actuated_records()
     armas += ac_arma
     armos.append(ac_armo)
+    vo_arma, vo_armo = voltaic_records()
+    armas += vo_arma
+    armos.append(vo_armo)
     ro_arma, ro_armos = rough_records()
     armas += ro_arma
     armos += ro_armos

@@ -91,12 +91,12 @@ def raw_shape(nif, prefix=None, nth=0):
                 nth -= 1
                 continue
             _, _, p = nif.av_object(i)
-            skin, shader = struct.unpack_from("<2i", nif.d, p + 16)
+            skin, shader, alpha = struct.unpack_from("<3i", nif.d, p + 16)
             desc = struct.unpack_from("<Q", nif.d, p + 28)[0]
             count = struct.unpack_from("<H", nif.d, p + 40)[0]
             stride = (desc & 0xF) * 4
             raw = [nif.d[p + 46 + v * stride:p + 46 + (v + 1) * stride] for v in range(count)]
-            return {"raw": raw, "stride": stride, "desc": desc, "shader": shader, "skin": skin}
+            return {"raw": raw, "stride": stride, "desc": desc, "shader": shader, "skin": skin, "alpha": alpha}
     raise SystemExit("no shape")
 
 
@@ -380,11 +380,11 @@ def pack_vertex(v):
             + packed(bit[2:3]) + struct.pack("<4e4B", *w, *b))
 
 
-def shape_bytes(name, flags, centre, skin, shader, desc, nt, nv, body, faces):
+def shape_bytes(name, flags, centre, skin, shader, desc, nt, nv, body, faces, alpha=-1):
     segments = struct.pack("<3I", nt, 3, 3) + b"".join(
         struct.pack("<IIiI", 0, nt if k == 2 else 0, -1, 0) for k in range(3))
     head = struct.pack("<iIiI13fi", name, 0, -1, flags, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -1)
-    return (head + struct.pack("<4f3iQIHI", *centre, skin, shader, -1, desc, nt, nv, len(body) + len(faces))
+    return (head + struct.pack("<4f3iQIHI", *centre, skin, shader, alpha, desc, nt, nv, len(body) + len(faces))
             + body + faces + segments)
 
 
@@ -444,6 +444,51 @@ def plate_item(path, rule, material, nodes, fit=None, prefix="F_"):
             "nif": nif, "shader": rs["shader"], "material": material[0], "kept": len(keep), "of": len(info)}
 
 
+def effect_blocks(container, first, item, base, string, flags):
+    """The blocks of an animated effect shape (Voltaic's electric glow): the shape, a skin instance (the container's: its bones), then the source part's own effect shader, its
+    controller chain (UV scrolls), their interpolators and data, and the alpha property, copied as they are with every reference renumbered to start at `base`.
+    Returns (blocks, kinds)."""
+    src, sidx, aidx = item["src"], item["shader"], item["alpha"]
+    shader = bytearray(block_of(src, sidx))
+    ctrls, c = [], struct.unpack_from("<i", shader, 8)[0]                  # the shader's first controller; each controller names the next
+    while c >= 0:
+        ctrls.append(c)
+        c = struct.unpack_from("<i", block_of(src, c), 0)[0]
+    interps = [struct.unpack_from("<i", block_of(src, c), 26)[0] for c in ctrls]
+    datas = [struct.unpack_from("<i", block_of(src, i), 4)[0] for i in interps]
+    nc = len(ctrls)
+    at_shader, at_ctrl, at_int, at_data, at_alpha = base + 2, base + 3, base + 3 + nc, base + 3 + 2 * nc, base + 3 + 3 * nc
+    vertices, tris = item["vertices"], item["tris"]
+    body = b"".join(pack_vertex(v) for v in vertices)
+    faces = b"".join(struct.pack("<3H", *t) for t in tris)
+    out = [shape_bytes(string(item["name"]), flags, sphere([v[0] for v in vertices]), base + 1, at_shader, SKINNED_LAYOUT, len(tris), len(vertices), body, faces, alpha=at_alpha),
+           bytes(block_of(container, first + 1))]
+    name = struct.unpack_from("<i", shader, 0)[0]
+    if name >= 0:
+        struct.pack_into("<i", shader, 0, string(src.string(name)))
+    struct.pack_into("<i", shader, 8, at_ctrl if nc else -1)
+    out.append(bytes(shader))
+    for k, c in enumerate(ctrls):
+        b = bytearray(block_of(src, c))
+        struct.pack_into("<i", b, 0, at_ctrl + k + 1 if k + 1 < nc else -1)
+        struct.pack_into("<i", b, 22, at_shader)
+        struct.pack_into("<i", b, 26, at_int + k)
+        out.append(bytes(b))
+    for k, i in enumerate(interps):
+        b = bytearray(block_of(src, i))
+        struct.pack_into("<i", b, 4, at_data + k)
+        out.append(bytes(b))
+    out += [bytes(block_of(src, d)) for d in datas]
+    alpha = bytearray(block_of(src, aidx))
+    name = struct.unpack_from("<i", alpha, 0)[0]
+    if name >= 0:
+        struct.pack_into("<i", alpha, 0, string(src.string(name)))
+    out.append(bytes(alpha))
+    kinds = ["BSSubIndexTriShape", "BSSkin::Instance", src.blocks[sidx][0]] + [src.blocks[c][0] for c in ctrls] + [src.blocks[i][0] for i in interps] \
+        + [src.blocks[d][0] for d in datas] + [src.blocks[aidx][0]]
+    return out, kinds
+
+
 def write_piece(container, items, label, out):
     """items: the frame item (dict kind 'frame': vertices, tris, shader_from) then plate items."""
     kinds = [k for k, _, _ in container.blocks]
@@ -461,8 +506,18 @@ def write_piece(container, items, label, out):
     blocks = [bytes(block_of(container, i)) for i in range(first)]
     kinds_out = list(kinds[:first])
     summary = []
+    roots = []                                   # each item's shape block, for the root's children (an effect item has more blocks than the usual five)
     for n_item, item in enumerate(items):
-        base = first + 5 * n_item
+        base = len(blocks)
+        roots.append(base)
+        if item["kind"] == "effect":
+            if n_item == 0:
+                raise SystemExit("the first item must be the frame: the effect's skin points at its bone data")
+            eb, ek = effect_blocks(container, first, item, base, string, flags)
+            blocks += eb
+            kinds_out += ek
+            summary.append((item["name"], len(item["vertices"]), len(item["tris"]), "effect shader"))
+            continue
         if item["kind"] == "frame":
             src, shader_at = item["shader_from"]
             shader = block_of(src, shader_at)
@@ -507,7 +562,7 @@ def write_piece(container, items, label, out):
         if len(root) != 76 + 4 * count:
             raise SystemExit("unexpected root node layout")
         struct.pack_into("<I", root, 72, count + len(items) - 1)
-        root += ints(*[first + 5 * k for k in range(1, len(items))])
+        root += ints(*roots[1:])
         blocks[0] = bytes(root)
 
     before, after = header_parts(container.d)
