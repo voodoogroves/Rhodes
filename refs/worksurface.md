@@ -12,7 +12,7 @@ The personal side draws on the Seven Wonders of the Ancient World. A name is pic
 |---|---|
 | **Rhodes** (this repo) | The harbor. Hub and base for the work surface. Common scripts and anything that applies across projects live here. Brainstorming lives here too, in `scratch/`, until the idea has a repo. |
 | **Alexandria** | Knowledge and the archive. Curated, topical (not general) memory, generated output, and archived ideas, kept in separate subdirectories (`memory/`, `output/`, `historical/`) so generated or old material is never mistaken for a source of truth. |
-| **Project repos** | One repo per produced project. They dock to Rhodes and hold the work itself. They hold all the work of their project (spec, handoff, build scripts, tests), kept true as we learn. A git-ignored `work/` folder holds renders, proofs and throwaway scripts; never `~/Downloads`. Current: `fo4-pax`, `fo4-regalia-of-mystery`. |
+| **Project repos** | One repo per produced project. They dock to Rhodes and hold the work itself. They hold all the work of their project (spec, handoff, build scripts, tests), kept true as we learn. A git-ignored `work/` folder holds renders, proofs and throwaway scripts; never `~/Downloads`. Current: `fo4-assault-frame`, `fo4-pax`, `fo4-regalia-of-mystery`. |
 
 All repos are under the GitHub account `voodoogroves`.
 
