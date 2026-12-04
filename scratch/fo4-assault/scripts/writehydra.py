@@ -32,6 +32,7 @@ TIERS = {"10": ("AssaultHydra", ("frontarmor", "reararmor", "waistarmor")), "09"
 WASTE_ROOT = "meshes/actors/dlc01/robot/parts/assaultron/"
 for _t in ("10", "09", "05", "01"):
     TIERS["w" + _t] = ("AssaultRough" + _t, ("frontarmor", "reararmor"))
+TIERS["w01"] = ("AssaultRough01", ("frontarmor", "reararmor", "waistarmor"))      # only Primal (Wasteland 01) has a waist plate ("Mid Primal Plate"); owner 2026-12-04: add it
 
 
 # Kits: the Rust Devils' patchworks, a Wasteland tier per slot (read from the actors' object templates, Alexandria fo4-parts-index). Key "kNAME".
@@ -74,6 +75,9 @@ EXTRA_SCALE = {"kfury": 0.85}       # the added part scaled about the shoulder j
 
 def models(tier):
     pre, chest = TIERS[tier]
+    # every rough frame (a Wasteland tier or a kit) carries Primal's waist plate: it is the only Wasteland waist piece the robot workbench has (owner, 2026-12-04)
+    if (tier.startswith("w") or tier in KITS) and tier != "w01" and "waistarmor" not in chest:
+        chest = chest + (("waistarmor", "w01"),)
     extra = EXTRA.get(tier, {})
     arm = lambda nm: (nm,) + (((nm, "w" + extra[nm]),) if nm in extra else ())
     return ((pre + "Chest", chest), (pre + "ArmLeft", arm("armleftarmor")), (pre + "ArmRight", arm("armrightarmor")),
@@ -261,7 +265,7 @@ def main():
             pn = n.Nif(path)
             f_ass, shared, spread = H.to_assembled(pn, bases)
 
-            shrink = EXTRA_SCALE.get(tier) if isinstance(entry, tuple) else None
+            shrink = EXTRA_SCALE.get(tier) if isinstance(entry, tuple) and nm in ("armleftarmor", "armrightarmor") else None      # only the added arm cap is scaled
             Hs = arm_info["Hs"]
 
             def scaled(res, side, shrink=shrink):
