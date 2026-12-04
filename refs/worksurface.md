@@ -10,15 +10,15 @@ The personal side draws on the Seven Wonders of the Ancient World. A name is pic
 
 | Place | Role |
 |---|---|
-| **Rhodes** (this repo) | The harbor. Hub and base for the work surface. Common scripts and anything that applies across projects live here. Brainstorming lives here too, in `scratch/`. |
+| **Rhodes** (this repo) | The harbor. Hub and base for the work surface. Common scripts and anything that applies across projects live here. Brainstorming lives here too, in `scratch/`, until the idea has a repo. |
 | **Alexandria** | Knowledge and the archive. Curated, topical (not general) memory, generated output, and archived ideas, kept in separate subdirectories (`memory/`, `output/`, `historical/`) so generated or old material is never mistaken for a source of truth. |
-| **Project repos** | One repo per produced project. They dock to Rhodes and hold the work itself. They hold specs and work that are ready to build from, kept true as we learn. Current: `fo4-pax`, `fo4-regalia-of-mystery`. |
+| **Project repos** | One repo per produced project. They dock to Rhodes and hold the work itself. They hold all the work of their project (spec, handoff, build scripts, tests), kept true as we learn. A git-ignored `work/` folder holds renders, proofs and throwaway scripts; never `~/Downloads`. Current: `fo4-pax`, `fo4-regalia-of-mystery`. |
 
 All repos are under the GitHub account `voodoogroves`.
 
 ## Brainstorming
 
-Ideas start as `scratch/<idea>/` in Rhodes, one folder or file per idea. It is not known up front whether an idea is one project, so don't promote it to its own repo until it needs one. Current scratch folders: `pax`, `regalia-of-mystery`.
+Ideas start as `scratch/<idea>/` in Rhodes, one folder or file per idea. It is not known up front whether an idea is one project, so don't promote it to its own repo until it needs one. Current scratch folders: see `scratch/`.
 
 ## How work flows
 

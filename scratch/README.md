@@ -4,7 +4,7 @@ Brainstorming and fleshing out concepts, one folder per idea. Not a source of tr
 
 ## Handoffs (phone and chat to any machine, and back)
 
-Each idea may have one `handoff.md` at `scratch/<idea>/handoff.md`. It is the in-flight state a session leaves for the next one, from any client (claude.ai, mobile, VS Code on Linux, Steam Deck, Mac).
+Each idea may have one `handoff.md` at `scratch/<idea>/handoff.md`. Once the idea has a repo, the handoff lives at `docs/handoff.md` in that repo and the scratch folder is retired (decision 2026-12-04). It is the in-flight state a session leaves for the next one, from any client (claude.ai, mobile, VS Code on Linux, Steam Deck, Mac).
 
 - **Overwrite, don't append.** It describes now, not history.
 - **Start a session by reading it; end a session by rewriting it.**
