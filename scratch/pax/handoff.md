@@ -1,5 +1,5 @@
 # Handoff: pax
-Updated: 2026-12-01 (night), from Steam Deck (VS Code)
+Updated: 2026-12-03, from Steam Deck (VS Code)
 
 **Any other device (phone, iPad):** branch from `dev` and open the PR into `dev`.
 
@@ -11,8 +11,10 @@ One PAX work stream, one handoff: this file. Area notes hold the detail.
 - **"PAX" works as expected in game** (owner, 2026-11-29, on a fresh save from just after leaving the vault). Pieces crafted under the old plugin are gone from saves and need recrafting.
 - The old test mods are in `~/Games/pax-archive/` on the Deck; the old builder is in Alexandria `historical/pax/`.
 
-## First release (owner, 2026-11-29; scope set 2026-12-02)
-**Scope (owner, 2026-12-02): two to three armor sets, plus the advanced training with its helmet and holotapes.** The Scrappy Raider and the Super T45 are built and seen in game, so that is two; a third set is open (candidates in [`sets/notes.md`](sets/notes.md): Devil X-02, Quantum X-01, Nuka T-51, the engineer's T-51, the T-60 / Tesla re-think). Left to build: the base PAX holotape (terminal menu; untested), the training helmet (hat) into the PAX build with its recipe and a found copy, the Scrappy tape and the Super T45 tape on the proven pickup-sets-a-global mechanism, and where each is found (all in Sanctuary for testing).
+## First release (owner, 2026-11-29; scope set 2026-12-03)
+**Scope (owner, 2026-12-03): TWO armor sets (Scrappy Raider and Super T45, both built and seen in game), plus the advanced training with its helmet and holotapes. No third set in this release.** Master tape and training menu design: [`lore/notes.md`](lore/notes.md), "Master holotape and training menu". Training options: [`perks/notes.md`](perks/notes.md), "First release training options". Build order: (1) a throwaway terminal test tape (menu conditions, Confirm script, perk in the Pip-Boy); (2) Stability Compensators; (3) Crushing Blows and Servo Control; (4) armor wear, after its own test perk; with the Scrappy and Super T45 tapes and the hat on the proven pickup mechanism.
+
+*Superseded (2026-12-02, kept for the later-sets list):* a third set was open (candidates in [`sets/notes.md`](sets/notes.md): Devil X-02, Quantum X-01, Nuka T-51, the engineer's T-51, the T-60 / Tesla re-think, and a **Warmonger** set from the Assaultron plates, owner 2026-12-02: see `scratch/fo4-assault/handoff.md` and Alexandria `fo4-parts-index`, Assaultron plate armor; its parts are about power-armor wide and deep but 60 to 70 percent of its height, so they would be scaled up about 1.4 to 1.65 times in height and refitted to the power armor skeleton; not tried). Left to build: the base PAX holotape (terminal menu; untested), the training helmet (hat) into the PAX build with its recipe and a found copy, the Scrappy tape and the Super T45 tape on the proven pickup-sets-a-global mechanism, and where each is found (all in Sanctuary for testing).
 
 | Item | State |
 |---|---|
@@ -72,8 +74,8 @@ Scrappy balance (2026-12-01, merged): Machete and Sledgehammer recipes, each arm
 
 ## Open
 Release and lore:
-1. Which training options ship, beyond the helmet recipe?
-2. ~~Does Super T45 hold back the first release?~~ Resolved (owner, 2026-12-02): it ships, with the Scrappy Raider; two to three sets in all. Open: which is the third set, or only two?
+1. ~~Which training options ship?~~ Resolved (owner, 2026-12-03): Stability Compensators x2, Crushing Blows, Servo Control x2, armor wear x2. Settled 2026-12-03: Crushing Blows needs Basher 1; Servo Control needs Sniper 1 and costs Agility. Still open: Servo Control rank 2's prerequisite, the wear option's name, stat and prerequisite.
+2. ~~Does Super T45 hold back the first release?~~ Resolved (owner, 2026-12-02): it ships, with the Scrappy Raider. ~~Third set?~~ Resolved (owner, 2026-12-03): none; two sets.
 3. Final places for the tapes and the found helmet. For testing, all tapes go in Sanctuary and move later (owner, 2026-11-29). Raider tape suggestion: near Outpost Zimonja.
 4. Is the hat needed after training?
 5. Does a section tape gate anything besides recipes?

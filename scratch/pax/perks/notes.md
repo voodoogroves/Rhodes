@@ -262,6 +262,21 @@ Proposed stats, unconfirmed:
 - Read in game: `fPowerArmorPCArmorDamageMultiplier` is 1.00 (NPC setting 3.0, see [`power-armor-durability.md`](power-armor-durability.md)). That setting is global, so it cannot follow a perk rank without a script.
 - Method open. Untested lead (inferred): the perk entry point `Mod Incoming Limb Damage`, conditioned on wearing power armor, if piece wear follows limb damage (the exe has `fPowerArmorLimbDamage...` settings).
 
+## First release training options (owner, 2026-12-03; replaces the tables above where they differ; design only)
+
+Sold on the master holotape's Advanced Training menu (`../lore/notes.md`); each pays a named base stat by 1 per rank.
+
+| Training | Ranks | Effect | Cost | Prerequisite |
+|---|---|---|---|---|
+| **Stability Compensators** (was Stagger Compensation) | 2 | Incoming stagger one step down, then two | Agility | Adamantium Skeleton 1, then 2 (rank 1 for rank 2) |
+| **Crushing Blows** | 1 | 10% of armor ignored | Perception | Basher 1 (`00065DF9`; owner confirmed 2026-12-03) |
+| **Servo Control** | 2 | 2% then 4% scope stability | Agility (owner, 2026-12-03; was Charisma) | Sniper 1 (`0004C92A`, PER 8; "hold your breath longer when aiming with scopes"; owner's pick 2026-12-03, rank 2 prerequisite open) |
+| **Armor wear reduction** (name open) | 2 | Wear taken at 75%, then 50% of normal | Open (Endurance suggested; free now Suit Intrusion is cut) | Open |
+
+- **Guard stance (Roll with the Punches) waits for a later phase** (owner, 2026-12-03). Not in release one: Suit Lockpick, Fire Suppression, Suit Intrusion, Actuator Overclock.
+- Armor wear is the weak one: the only method lead is `Mod Incoming Limb Damage` conditioned on power armor, untested. It needs its own test perk first; if it does not slow wear, drop it from release one rather than ship an option that does nothing.
+- Stability Compensators works in steps (vanilla Pneumatic adds -1); whether a multiply works on that entry is unknown.
+
 ## Open questions
 
 - Spending a real perk point: how does a new perk get offered? Adding to the vanilla perk chart may not be possible without changing the interface; a holotape or terminal would need script.
