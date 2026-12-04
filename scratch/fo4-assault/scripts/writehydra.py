@@ -65,6 +65,7 @@ EXTRA = {"kfury": {"armleftarmor": "02", "armrightarmor": "02"}}
 # ("plate", scale): the Raider arm piece (tier 02) shrunk onto the forearm; ("metal", "lite" | "mid" | "heavy"): the vanilla metal armor's forearm (no elbow piece).
 CUFF_BY_KIT = {"w10": ("metal", "heavy"), "w09": ("metal", "heavy"), "kgorgon": ("metal", "heavy"), "kfury": ("metal", "heavy"),       # the higher-end frames (owner, 2026-12-03)
                "w01": ("metal", "lite"), "kdevil": ("metal", "lite"), "kraider": ("metal", "lite")}                                  # the lower-end frames
+GLOW = True                 # Voltaic's electric glow: the part's animated effect shape, copied with its shader and UV-scroll controllers
 CUFF_MODE = "plate"                 # "plate": the Raider arm piece (tier 02) shrunk onto the right forearm; "ring": the generated band (makecuff.py), too smooth and plain (owner, 2026-12-03)
 PLATE_TIER = "02"
 PLATE_SCALE = 0.6                   # fixed (None: sized so its inner surface sits on the sleeve, which was 0.77: about 70% of the forearm; the owner wanted about half)
@@ -250,6 +251,7 @@ def main():
     for model, parts in models(tier):
         items = []
         uv_med = None
+        glow = []
         for k, entry in enumerate(parts):
             nm, ptier = entry if isinstance(entry, tuple) else (entry, tier)
             path = part_path(nm, ptier)
@@ -283,8 +285,17 @@ def main():
                 return (lambda v: ([f_ass(v)[0], f_ass(v)[1], f_ass(v)[2] * WB.ZS + WB.ZT], 0)), None
 
             for sn in range(len(list(pn.shapes()))):      # a part may hold several shapes (Voltaic has two), each with its own material
-                kind = pn.blocks[WF.raw_shape(pn, nth=sn)["shader"]][0]
-                if kind != "BSLightingShaderProperty":     # Voltaic's first shape is an animated glow (effect shader): not written yet
+                rs0 = WF.raw_shape(pn, nth=sn)
+                kind = pn.blocks[rs0["shader"]][0]
+                if kind == "BSEffectShaderProperty" and GLOW:      # Voltaic's first shape is an animated glow (effect shader, UV-scroll controllers): copied as an effect item
+                    gv, gt, _ = WF.build_geometry([(path, plan)], bi, sn, True)
+                    if "Leg" in model:
+                        gv = [(pull_in(list(vv[0])),) + tuple(vv[1:]) for vv in gv]
+                    gt, turned = WF.fix_winding(gv, gt)
+                    print("  %s / %s #%d: glow, %d vertices, %d triangles (effect shader, turned %d round)" % (model, nm, sn, len(gv), len(gt), turned))
+                    glow.append({"kind": "effect", "name": "%sGlow%d" % (model, len(glow)), "vertices": gv, "tris": gt, "src": pn, "shader": rs0["shader"], "alpha": rs0["alpha"]})
+                    continue
+                if kind != "BSLightingShaderProperty":
                     print("  %s / %s #%d: left out (%s)" % (model, nm, sn, kind))
                     continue
                 v, t, sh = WF.build_geometry([(path, plan)], bi, sn, True)
@@ -311,6 +322,7 @@ def main():
             ct, turned = WF.fix_winding(cv, ct)
             print("  %s / cuff: turned %d round" % (model, turned))
             items.append({"kind": "frame", "name": model + "Cuff", "vertices": cv, "tris": ct, "shader_from": uv_med[2]})
+        items += glow                       # the effect items come after the lit frame (the first item must be a frame)
         if not items:                       # a slot this tier lacks: no empty model
             print("  %s: nothing to write" % model)
             continue

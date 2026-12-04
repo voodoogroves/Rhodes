@@ -16,6 +16,7 @@ or the paint, which would swap our model). Record IDs are fixed and never reused
 Slots (first person flags, slot N = bit N-30): chest 41, left arm 42, right arm 43, left leg 44,
 right leg 45, and the head frame on 54, the slot a hat took without hiding hair in game.
 """
+import os
 import struct
 import sys
 from pathlib import Path
@@ -326,6 +327,28 @@ def hydra_records():
     return frame_records(HYDRA_ARMO, HYDRA_ARMA, HYDRA_PIECES, "Hydra", "Assault Frame - Hydraulic", HYDRA_DESCRIPTION, (660, 34.0, SUIT_RATING, SUIT_RADIATION), True)
 
 
+# The Voltaic frame (the heaviest Automatron tier, `_09`; owner 2026-12-04: "voltaic I for sure want"): coils, discs and a big back unit on the same body. Same shape as the
+# Actuated: no built-in systems, placeholder stats, no recipe. Its glow (the animated effect shapes of the `_09` parts) is not built yet. IDs from 0x03000900.
+VOLT_ARMO, VOLT_ARMA = 0x03000900, 0x03000901
+VOLT_DESCRIPTION = "The Assaultron's heaviest construction frame on its own metal body: coils, discs and a large back unit over the factory plating."
+VOLT_PIECES = ((41, "AssaultVoltaicChest"), (42, "AssaultVoltaicArmLeft"), (43, "AssaultVoltaicArmRight"), (44, "AssaultVoltaicLegLeft"), (45, "AssaultVoltaicLegRight"))
+VOLT_STATS = (600, 30.0, 140, 40)         # value, weight, damage and energy rating, radiation: placeholders
+
+
+# The Unarmored frame (owner, 2026-12-04): just the Assaultron's own body (the chassis model) and the player's gloves, no plates. It claims only the body's slots, so other armor can be
+# worn over it; paint only, no systems. The stats are the chassis's own (150 / 6 / 10 / 5). IDs from 0x03000910.
+UNARM_ARMO, UNARM_ARMA = 0x03000910, 0x03000911
+UNARM_DESCRIPTION = "An Assaultron's own metal body, worn as underarmor: torso, arms and legs, with no plating."
+
+
+def unarmored_records():
+    return chassis_records(UNARM_ARMA, UNARM_ARMO, "AssaultChassis", "AssaultUnarmored", "Assault Frame - Unarmored", UNARM_DESCRIPTION, 0, False, (150, 6.0, 10, 5))
+
+
+def voltaic_records():
+    return frame_records(VOLT_ARMO, VOLT_ARMA, VOLT_PIECES, "Voltaic", "Assault Frame - Voltaic", VOLT_DESCRIPTION, VOLT_STATS, False)
+
+
 def actuated_records():
     return frame_records(ACTU_ARMO, ACTU_ARMA, ACTU_PIECES, "Actuated", "Assault Frame - Actuated", ACTU_DESCRIPTION, ACTU_STATS, False)
 
@@ -509,6 +532,171 @@ def recipe():
         sub("FNAM", struct.pack("<I", RECIPE_UTILITY)), sub("INTV", struct.pack("<HH", 1, 0))]))
 
 
+# ---- The modular frame (owner, 2026-12-04) --------------------------------------------------------------------------------------------------------------------------------------
+# ONE bound ARMO (slots 33 to 45) with workbench slots: **Armor** (each option swaps the whole visible frame by setting AddonIndex, as vanilla's Raider armor Size mods do, and adds
+# DR / ER / RR, built-in effects and a cost; works in game: model, colours and resistances verified), **Paint** (the existing 18 colours) and five lining slots (Chest, Left Arm,
+# Right Arm, Left Leg, Right Leg) whose options are clones of vanilla's METAL armor lining mods (their property lists, names, descriptions, costs and perk gates are read from the
+# game at build time: the effects players already know, in our slots). Every option has a **loose mod** (a `miscmod_` item, as vanilla's mods have): removing a mod hands the item back
+# and installing from it costs nothing again (owner: "switching back is all material costs again, not simply a mod install").
+# IDs: ARMO 0x03000920, keywords 0x03000921 to 27, armor options 0x03000930 to 32 (recipes 0x03000950 to 52), lining mods from 0x03000A00, loose mods from 0x03000B00 (armor options
+# first, linings from 0x03000B10), lining recipes from 0x03000C00. The old bound frames stay in the plugin for comparison in this prototype.
+MODF_ARMO = 0x03000920
+AP_ARMOR, AP_CHEST, AP_LARM, AP_RARM, AP_LLEG, AP_RLEG, MA_FRAME = (0x03000921 + k for k in range(7))
+OMOD_ARMOR, OMOD_LINING, COBJ_MOD, COBJ_LINING = 0x03000930, 0x03000A00, 0x03000950, 0x03000C00
+MISC_ARMOR, MISC_LINING = 0x03000B00, 0x03000B10
+MODF_STATS = (150, 6.0, 10, 5)                     # value, weight, damage and energy rating, radiation: the bare frame (the chassis's own)
+ENCH_CHAMELEON, KW_CHAMELEON = 0x001F4D16, 0x001F4D17          # ench_mod_LegendaryArmor_Chameleon, HasLegendary_Armor_Chameleon
+MODF_DESCRIPTION = "An Assaultron's own metal body that takes armor, colour and lining mods at the armor workbench."
+ASSAULT_BUILD = Path(os.environ.get("ASSAULT_BUILD", str(Path.home() / "Games/assault-build")))
+# a loose mod item as vanilla's: a mod-crate model, the object-type-mod keyword, 20 caps and half a pound
+LOOSE_OBND, LOOSE_PTRN, LOOSE_KEYWORD = bytes.fromhex("f2fffcff00000e0005000700"), 0x00248769, 0x00135C17
+LOOSE_MODEL = "Props\\ModsPartBox\\ModCrate.nif"
+LOOSE_MODT = bytes.fromhex("0400000004000000000000000200000001000000a694eaf564647300ccd97ad77ff8ec9664647300")
+# (name, edid, addon group index, its ARMA ids, DR add, ER add, RR add, weight add, value add, enchantments, keywords, [(actor value, amount)], description, components)
+ARMOR_OPTIONS = (
+    ("Stealth", "Stealth", 1, [0x03000809 + k for k in range(5)], 61, 61, 17, 18.0, 360, [ENCH_CHAMELEON], [KW_CHAMELEON], [],
+     "The Assaultron's factory plating, bound in: close-fitting plates and a chameleon field.", ((C_STEEL, 20), (C_LEATHER, 10), (C_ADHESIVE, 6))),
+    ("Actuated", "Actuated", 2, [ACTU_ARMA + k for k in range(5)], 110, 110, 30, 20.0, 350, [], [], [],
+     "The lightest construction frame: a back pack, shoulder pads and leg panels.", ACTU_COMPONENTS),
+    ("Hydraulic", "Hydraulic", 3, [HYDRA_ARMA + k for k in range(5)], 215, 215, 70, 28.0, 510, [ENCH_JUMP, ENCH_FALL], [],
+     [(STRENGTH, 2.0), (ENDURANCE, 2.0), (FALLING_DAMAGE_MOD, 100.0)],
+     "Pistons, hoses and motor discs: Strength and Endurance +2, no falling damage, higher jumps.", RECIPE_COMPONENTS),
+)
+# the five lining slots: (slot name, edid part, attach point, which vanilla metal armor linings fit it)
+LINING_SLOTS = (("Chest", "Chest", AP_CHEST, ("Torso_",)), ("Left Arm", "LArm", AP_LARM, ("LimbArm_", "Limb_")), ("Right Arm", "RArm", AP_RARM, ("LimbArm_", "Limb_")),
+                ("Left Leg", "LLeg", AP_LLEG, ("LimbLeg_", "Limb_")), ("Right Leg", "RLeg", AP_RLEG, ("LimbLeg_", "Limb_")))
+LINING_EXCLUDE = {"LimbLeg_ReducedFallingDamage"}       # the Hydraulic option already carries a falling damage effect: no overlap between the armor option and the linings
+
+
+def load_strings():
+    """Vanilla's text: id -> string, from the extracted Fallout4_en .strings (names) and .dlstrings (descriptions)."""
+    base = ASSAULT_BUILD / "extracted/strings"
+
+    def read(path, lengthed):
+        d = path.read_bytes()
+        n = struct.unpack_from("<I", d, 0)[0]
+        start, out = 8 + 8 * n, {}
+        for i in range(n):
+            sid, off = struct.unpack_from("<II", d, 8 + 8 * i)
+            if lengthed:
+                ln = struct.unpack_from("<I", d, start + off)[0]
+                out[sid] = d[start + off + 4:start + off + 4 + ln].rstrip(b"\0").decode("utf8", "replace")
+            else:
+                out[sid] = d[start + off:d.index(b"\0", start + off)].decode("utf8", "replace")
+        return out
+    try:
+        return read(base / "fallout4_en.strings", False), read(base / "fallout4_en.dlstrings", True)
+    except OSError as e:
+        raise SystemExit("FAIL: vanilla strings not extracted (%s): extract strings/fallout4_en from Fallout4 - Interface.ba2 into %s" % (e, base))
+
+
+def vanilla_metal_linings():
+    """Vanilla's metal armor lining mods, read from the game: key (e.g. 'Torso_Explosion2') -> property count and bytes, name, description and recipe parts."""
+    full, desc = load_strings()
+    prefix = "mod_armor_Metal_Lining_"
+    omods, cobjs = {}, {}
+    for sig, fid, subs in records(str(GAME), {"OMOD", "COBJ"}):
+        d = dict(subs)
+        if sig == "OMOD":
+            e = edid(subs) or ""
+            if e.startswith(prefix) and not e[len(prefix):].startswith("modcol") and "LNAM" in d:
+                omods[fid] = (e[len(prefix):], subs)
+        elif len(d.get("CNAM", b"")) == 4:
+            cobjs[struct.unpack("<I", d["CNAM"])[0]] = subs
+    out = {}
+    for fid, (key, subs) in omods.items():
+        d = dict(subs)
+        data = d["DATA"]
+        count = struct.unpack_from("<I", data, 4)[0]
+        recipe = [(k, v) for k, v in cobjs[fid] if k in ("FVPA", "CTDA", "INTV")] if fid in cobjs else []
+        out[key] = {"count": count, "props": data[len(data) - 24 * count:], "name": full[struct.unpack("<I", d["FULL"])[0]], "desc": desc.get(struct.unpack("<I", d["DESC"])[0], ""), "recipe": recipe}
+    return out
+
+
+def omod_data(attach, props):
+    return struct.pack("<II", 0, len(props)) + bytes(2) + b"ARMO" + bytes(2) + struct.pack("<III", attach, 0, 0) + b"".join(props)
+
+
+def p_int(index, func, value):
+    return struct.pack("<III", 0, func, index) + struct.pack("<II", value, 0) + bytes(4)
+
+
+def p_float(index, func, value):
+    return struct.pack("<III", 1, func, index) + struct.pack("<fI", value, 0) + bytes(4)
+
+
+def p_form(index, formid):
+    return struct.pack("<III", 4, 2, index) + struct.pack("<II", formid, 0x1B8) + bytes(4)
+
+
+def p_pair(index, formid, value):
+    return struct.pack("<III", 6, 2, index) + struct.pack("<If", formid, value) + bytes(4)
+
+
+def loose_mod(formid, edid_, name):
+    """The inventory item a removed mod becomes (a vanilla 'loose mod'), and installing from it costs nothing."""
+    return record("MISC", formid, b"".join([
+        text("EDID", "miscmod_" + edid_), sub("OBND", LOOSE_OBND), sub("PTRN", struct.pack("<I", LOOSE_PTRN)), text("FULL", name),
+        text("MODL", LOOSE_MODEL), sub("MODT", LOOSE_MODT), sub("KSIZ", struct.pack("<I", 1)), sub("KWDA", struct.pack("<I", LOOSE_KEYWORD)),
+        sub("DATA", struct.pack("<if", 20, 0.5))]))
+
+
+def modular_records():
+    """(keywords, armo, omods, cobjs, miscs) of the modular frame."""
+    keywords = [keyword(AP_ARMOR, "ap_Assault_Armor", 2, "Armor")] + [keyword(ap, "ap_Assault_" + e, 2, n + " Lining") for n, e, ap, _ in LINING_SLOTS] + [keyword(MA_FRAME, "ma_Assault_Frame", 5)]
+    # the ARMO: addon group 0 is the bare frame (the body and the gloves); every armor option is its own group that repeats them
+    body, gloves = UNARM_ARMA, WETSUIT_ADDONS[1]
+    groups = [(0, [])] + [(o[2], o[3]) for o in ARMOR_OPTIONS]
+    models = b"".join(sub("INDX", struct.pack("<H", g)) + sub("MODL", struct.pack("<I", a)) for g, extra in groups for a in [body, gloves] + extra)
+    value, weight, rating, rad = MODF_STATS
+    mask = wetsuit_slots()
+    for slot in (41, 42, 43, 44, 45):
+        mask |= 1 << (slot - 30)
+    kws = (OBJECT_TYPE_ARMOR, MA_PAINT, MA_FRAME)
+    aps = (AP_PAINT, AP_ARMOR) + tuple(ap for _, _, ap, _ in LINING_SLOTS)
+    armo = record("ARMO", MODF_ARMO, b"".join([
+        text("EDID", "AssaultFrameModular"), sub("OBND", BOUNDS), sub("PTRN", struct.pack("<I", PREVIEW)), text("FULL", "Assault Frame"),
+        text("MOD2", WETSUIT_GROUND), sub("BOD2", struct.pack("<I", mask)), sub("RNAM", struct.pack("<I", HUMAN)),
+        sub("KSIZ", struct.pack("<I", len(kws))), sub("KWDA", struct.pack("<%dI" % len(kws), *kws)),
+        text("DESC", MODF_DESCRIPTION), models,
+        sub("DATA", struct.pack("<ifi", value, weight, 0)), sub("FNAM", struct.pack("<HHI", rating, 0, 0)),
+        sub("DAMA", struct.pack("<IIII", ENERGY, rating, RADIATION, rad)),
+        sub("APPR", struct.pack("<%dI" % len(aps), *aps))]))
+    omods, cobjs, miscs = [], [], []
+    for i, (name, edid_, group, addons, dr, er, rr, wt, val, enchs, kwl, avs, desc, comps) in enumerate(ARMOR_OPTIONS):
+        props = [p_int(7, 0, group), p_int(6, 2, dr), p_float(4, 2, wt), p_int(5, 2, val), p_pair(9, ENERGY, float(er)), p_pair(9, RADIATION, float(rr))]
+        props += [p_form(0, e) for e in enchs] + [p_form(3, k) for k in kwl] + [p_pair(10, av, amount) for av, amount in avs]
+        omods.append(record("OMOD", OMOD_ARMOR + i, b"".join([
+            text("EDID", "AssaultArmor_" + edid_), text("FULL", name), text("DESC", desc), sub("DATA", omod_data(AP_ARMOR, props)),
+            sub("MNAM", struct.pack("<I", MA_FRAME)), sub("LNAM", struct.pack("<I", MISC_ARMOR + i))])))
+        miscs.append(loose_mod(MISC_ARMOR + i, "AssaultArmor_" + edid_, "Frame Armor: " + name))
+        cobjs.append(record("COBJ", COBJ_MOD + i, b"".join([
+            text("EDID", "co_AssaultMod_Armor_" + edid_), sub("FVPA", b"".join(struct.pack("<II", c, n) for c, n in comps)),
+            sub("CNAM", struct.pack("<I", OMOD_ARMOR + i)), sub("INTV", struct.pack("<HH", 1, 0))])))
+    vanilla = vanilla_metal_linings()
+    j = 0
+    for slot_name, slot_edid, ap, prefixes in LINING_SLOTS:
+        for key in sorted(vanilla):
+            if not key.startswith(prefixes) or key in LINING_EXCLUDE:
+                continue
+            v = vanilla[key]
+            ename = "AssaultLining_%s_%s" % (slot_edid, key)
+            data = struct.pack("<II", 0, v["count"]) + bytes(2) + b"ARMO" + bytes(2) + struct.pack("<III", ap, 0, 0) + v["props"]
+            omods.append(record("OMOD", OMOD_LINING + j, b"".join([
+                text("EDID", ename), text("FULL", v["name"]), text("DESC", v["desc"]), sub("DATA", data),
+                sub("MNAM", struct.pack("<I", MA_FRAME)), sub("LNAM", struct.pack("<I", MISC_LINING + j))])))
+            miscs.append(loose_mod(MISC_LINING + j, ename, "%s (%s)" % (v["name"], slot_name)))
+            cobjs.append(record("COBJ", COBJ_LINING + j, b"".join(
+                [text("EDID", "co_AssaultMod_Lining_%s_%s" % (slot_edid, key))] + [sub(k, val) for k, val in v["recipe"] if k == "FVPA"]
+                + [sub("DESC", bytes(4))] + [sub(k, val) for k, val in v["recipe"] if k == "CTDA"]
+                + [sub("CNAM", struct.pack("<I", OMOD_LINING + j))] + [sub(k, val) for k, val in v["recipe"] if k == "INTV"])))
+            j += 1
+    print("modular frame: %d armor options, %d lining options in %d slots, %d loose mods, ARMO %08X, %d model entries" % (
+        len(ARMOR_OPTIONS), j, len(LINING_SLOTS), len(miscs), MODF_ARMO, sum(len(e) + 2 for _, e in groups)))
+    if OMOD_LINING + j > 0x03000B00 or MISC_LINING + j > 0x03000C00 or COBJ_LINING + j > 0x03001000:
+        raise SystemExit("FAIL: more lining options than the id blocks hold")
+    return keywords, armo, omods, cobjs, miscs
+
 def build():
     """The plugin (owner, 2026-12-03, cleaned up): two frames on the Assaultron's own body, Assault Frame - Stealth (the plates bound in) and Assault Frame - Hydraulic,
     with paint on both and the Hydraulic's built-in systems. Everything from the earlier experiments (the old human-body Hydraulic suit and its pieces, the stealth
@@ -525,16 +713,24 @@ def build():
     ac_arma, ac_armo = actuated_records()
     armas += ac_arma
     armos.append(ac_armo)
+    vo_arma, vo_armo = voltaic_records()
+    armas += vo_arma
+    armos.append(vo_armo)
+    un_arma, un_armo = unarmored_records()
+    armas.append(un_arma)
+    armos.append(un_armo)
     ro_arma, ro_armos = rough_records()
     armas += ro_arma
     armos += ro_armos
     pl_arma, _ = plate_records(base, NON_PLAYABLE)             # only the addons are used: the plates are bound into the Stealth suit
     armas += pl_arma
     p_kws, p_omods, p_cobjs = paint_records()
-    groups = [("KYWD", [keyword_ap()] + p_kws), ("MGEF", [mgef_jump()]),
+    m_kws, m_armo, m_omods, m_cobjs, m_miscs = modular_records()
+    armos.append(m_armo)
+    groups = [("KYWD", [keyword_ap()] + p_kws + m_kws), ("MGEF", [mgef_jump()]),
               ("ENCH", [ench(ENCH_JUMP, "AssaultHydraulicJump", "Hydraulic Jump Assist", MGEF_JUMP, JUMP_MAGNITUDE),
                         ench(ENCH_FALL, "AssaultHydraulicFall", "Hydraulic Shock Absorbers", MGEF_FALLING, 100.0)]),
-              ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()] + p_omods), ("COBJ", [recipe(), recipe_actuated()] + p_cobjs)]
+              ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()] + p_omods + m_omods), ("MISC", m_miscs), ("COBJ", [recipe(), recipe_actuated()] + p_cobjs + m_cobjs)]
     count = sum(len(r) for _, r in groups) + len(groups)
     header = record("TES4", 0, b"".join([
         sub("HEDR", struct.pack("<fiI", 1.0, count, 0x900)), text("CNAM", "voodoogroves"),
