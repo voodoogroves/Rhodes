@@ -459,7 +459,7 @@ def write_piece(container, items, label, out):
         if item["kind"] == "frame":
             src, shader_at = item["shader_from"]
             shader = block_of(src, shader_at)
-            material = src.string(struct.unpack_from("<i", shader, 4)[0])
+            material = item.get("material") or src.string(struct.unpack_from("<i", shader, 4)[0])
             skinned, no_colour = True, True
             vertices, tris = item["vertices"], item["tris"]
             body = b"".join(pack_vertex(v) for v in vertices)

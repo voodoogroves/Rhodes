@@ -52,6 +52,29 @@ WETSUIT_ADDONS = (0x0103A553, 0x0103A554)          # DLC03_AACombatUnderArmorBod
 WETSUIT_GROUND = "DLC03\\Armor\\CombatUnderArmor\\OutfitGO.nif"
 NON_PLAYABLE = 0x00000004                          # record flag
 SUIT_NAME = "Assault Frame - Hydraulic"
+STEALTH_ARMA, STEALTH_ARMO = 0x03000806, 0x03000816       # the stealth set (owner, 2026-12-03): next free IDs, two each for the legs so far
+# slot, name, model, the vanilla combat piece it follows, frame bonus. Worn over any underarmor; each leg is its own piece.
+STEALTH_PIECES = [
+    (44, "Assaultron Stealth Left Leg", "StealthLegLeft", "Armor_Combat_LegLeft", 2),
+    (45, "Assaultron Stealth Right Leg", "StealthLegRight", "Armor_Combat_LegRight", 2),
+]
+CHASSIS_ARMA, CHASSIS_ARMO = 0x03000808, 0x03000818       # the Assaultron chassis: the robot body as underarmor (body slot 33)
+SUIT_BOUND_DESCRIPTION = "An Assaultron's own metal body with its factory armor plating, one suit: torso, arms and legs. The stealth frame."
+CHASSIS_DESCRIPTION = "An Assaultron's own metal body, worn as underarmor: torso, arms and legs. The stealth frame."
+STEALTH_DESCRIPTION = "Assaultron metal legs worn close to the body: thigh, open knee with a dome pod, wrapped shin and a raised heel. Test model."
+# Paint (owner, 2026-12-03): the Automatron workbench's own colours on the frame and plates. A colour is a material-swap record (MSWP) in DLCRobot.esm
+# that maps the part's own material to a remap material; the armor property is MaterialSwaps (index 13), add. Our own attach point and target keyword, so
+# vanilla paint and material mods never swap our models. IDs: keywords 0x03000826 and 27, the 18 mods from 0x03000828, their recipes from 0x0300083A.
+AP_PAINT, MA_PAINT, OMOD_PAINT, COBJ_PAINT = 0x03000826, 0x03000827, 0x03000828, 0x0300083A
+ROBOT_MSWP = 0x02000000       # DLCRobot.esm is our third master: its records start 02
+PAINTS = (("Original", "Original Finish", None, "The plating as it comes: the game's own dark weathered metal."),
+          ("NoPaint", "No Paint", 0x00FE64, "The workbench's unpainted look."),
+          ("GrayDk", "Dark Gray Paint", 0x00AE2D, ""), ("Brown", "Brown Paint", 0x00AE2C, ""), ("Black", "Black Paint", 0x00AE2B, ""),
+          ("GreenDk", "Dark Green Paint", 0x00AE27, ""), ("Pink", "Pink Paint", 0x0103CA, ""), ("Yellow", "Yellow Paint", 0x00AE37, ""),
+          ("White", "White Paint", 0x00AE29, ""), ("Red", "Red Paint", 0x00AE35, ""), ("Orange", "Orange Paint", 0x00AE34, ""),
+          ("Manila", "Manila Paint", 0x00AE31, ""), ("Gray", "Gray Paint", 0x00AE30, ""), ("GreenOlive", "Olive Green Paint", 0x00AE2E, ""),
+          ("BlueLt", "Light Blue Paint", 0x00AE2F, ""), ("BlueDk", "Dark Blue Paint", 0x00AE32, ""), ("Blue", "Blue Paint", 0x00AE36, ""),
+          ("Aqua", "Aqua Paint", 0x00AE33, ""))
 RECIPE = 0x03000825
 # The recipe (owner, 2026-12-02): at the chemistry station, six Hydraulic parts (head, chest, two arms, two legs: 8 steel, 8 rubber, 8 ceramic,
 # 4 adhesive each, as the robot workbench asks) plus the scrap of a sturdy combat set (28 steel, 28 leather, 24 cloth, 12 adhesive). Locked as
@@ -173,6 +196,148 @@ def armo(i, slot, name, base, bonus, parts, flags=0):
     return record("ARMO", BASE_ARMO + i, body, flags)
 
 
+def stealth_records(base):
+    """The stealth set's pieces so far: an ARMA with a model each and a playable ARMO that follows the vanilla combat piece's stats."""
+    out_arma, out_armo = [], []
+    for i, (slot, name, model, vanilla_edid, bonus) in enumerate(STEALTH_PIECES):
+        st = piece_stats(slot, vanilla_edid, bonus, base[vanilla_edid])
+        rating, keywords, attach = st["rating"], st["keywords"], st["attach"]
+        path = "Assault\\Armor\\%s.nif" % model
+        out_arma.append(record("ARMA", STEALTH_ARMA + i, b"".join([
+            text("EDID", "AssaultStealthAddon%d" % i), sub("BOD2", struct.pack("<I", 1 << (slot - 30))), sub("RNAM", struct.pack("<I", HUMAN)),
+            sub("DNAM", bytes.fromhex("000000000200001700000000")),
+            text("MOD2", path), sub("MO2T", NO_HASHES), text("MOD3", path), sub("MO3T", NO_HASHES),
+            b"".join(sub("MODL", struct.pack("<I", r)) for r in OTHER_RACES)])))
+        out_armo.append(record("ARMO", STEALTH_ARMO + i, flags=NON_PLAYABLE, body=b"".join([
+            text("EDID", "AssaultStealth%d" % i), sub("OBND", BOUNDS), sub("PTRN", struct.pack("<I", PREVIEW)), text("FULL", name),
+            text("MOD2", GROUND_MODEL), sub("BOD2", struct.pack("<I", 1 << (slot - 30))), sub("RNAM", struct.pack("<I", HUMAN)),
+            sub("KSIZ", struct.pack("<I", len(keywords))), sub("KWDA", struct.pack("<%dI" % len(keywords), *keywords)),
+            text("DESC", STEALTH_DESCRIPTION),
+            sub("INDX", struct.pack("<H", 0)), sub("MODL", struct.pack("<I", STEALTH_ARMA + i)),
+            sub("DATA", struct.pack("<ifi", st["value"], st["weight"], 0)), sub("FNAM", struct.pack("<HHI", rating, 0, 0)),
+            sub("DAMA", struct.pack("<IIII", ENERGY, rating, RADIATION, st["rad"])),
+            sub("APPR", struct.pack("<%dI" % len(attach), *attach)) if attach else b""])))
+        print("%-30s resist %2d (vanilla %s + %d), radiation %d, value %d, weight %.1f" % (name, rating, vanilla_edid, bonus, st["rad"], st["value"], st["weight"]))
+    return out_arma, out_armo
+
+
+# the base plates over the frame (owner, 2026-12-03): the game's factory Assaultron armor, one piece each; colour variants come later
+PLATE_ARMA, PLATE_ARMO = 0x03000809, 0x03000819
+PLATES = [
+    (41, "Assault Plate - Chest", "AssaultPlateChest", "Armor_Combat_Torso", 4),
+    (42, "Assault Plate - Left Arm", "AssaultPlateArmLeft", "Armor_Combat_ArmLeft", 2),
+    (43, "Assault Plate - Right Arm", "AssaultPlateArmRight", "Armor_Combat_ArmRight", 2),
+    (44, "Assault Plate - Left Leg", "AssaultPlateLegLeft", "Armor_Combat_LegLeft", 2),
+    (45, "Assault Plate - Right Leg", "AssaultPlateLegRight", "Armor_Combat_LegRight", 2),
+]
+PLATE_DESCRIPTION = "Factory Assaultron armor plating, fitted over the Stealth Assault Frame."
+
+
+def chassis_records(arma_id=CHASSIS_ARMA, armo_id=CHASSIS_ARMO, model="AssaultChassis", edid_="AssaultChassis", name="Assault Frame - Stealth", desc=None, flags=0,
+                    plates=False, stats=(150, 6.0, 10, 5), extra_addons=(), extra_slots=(), gloves=None, systems=False):
+    path = "Assault\\Armor\\%s.nif" % model
+    arma = record("ARMA", arma_id, b"".join([
+        text("EDID", edid_ + "Addon"), sub("BOD2", struct.pack("<I", 1 << 3)), sub("RNAM", struct.pack("<I", HUMAN)),
+        sub("DNAM", bytes.fromhex("000000000200001700000000")),
+        text("MOD2", path), sub("MO2T", NO_HASHES), text("MOD3", path), sub("MO3T", NO_HASHES),
+        b"".join(sub("MODL", struct.pack("<I", r)) for r in OTHER_RACES)]))
+    value, weight, rating, rad = stats
+    mask = wetsuit_slots()
+    for slot in extra_slots:
+        mask |= 1 << (slot - 30)
+    if plates:                                  # bound in (owner, 2026-12-03): the suit claims the plates' slots too, so no other armor layers on it
+        for slot, *_ in PLATES:
+            mask |= 1 << (slot - 30)
+    armo = record("ARMO", armo_id, b"".join([
+        text("EDID", edid_), sub("OBND", BOUNDS), sub("PTRN", struct.pack("<I", PREVIEW)), text("FULL", name),
+        text("MOD2", WETSUIT_GROUND), sub("BOD2", struct.pack("<I", mask)), sub("RNAM", struct.pack("<I", HUMAN)),
+        sub("KSIZ", struct.pack("<I", 3 if systems else 2)),
+        sub("KWDA", struct.pack("<3I", OBJECT_TYPE_ARMOR, MA_PAINT, TARGET_KEYWORD) if systems else struct.pack("<2I", OBJECT_TYPE_ARMOR, MA_PAINT)),
+        text("DESC", desc or CHASSIS_DESCRIPTION),
+        sub("INDX", struct.pack("<H", 0)), sub("MODL", struct.pack("<I", arma_id)),
+        sub("INDX", struct.pack("<H", 0)), sub("MODL", struct.pack("<I", gloves or WETSUIT_ADDONS[1])),      # the wetsuit's gloves (or ours)
+        b"".join(sub("INDX", struct.pack("<H", 0)) + sub("MODL", struct.pack("<I", PLATE_ARMA + k)) for k in range(len(PLATES)) if plates),   # the five plates, bound in
+        b"".join(sub("INDX", struct.pack("<H", 0)) + sub("MODL", struct.pack("<I", a)) for a in extra_addons),
+        sub("DATA", struct.pack("<ifi", value, weight, 0)), sub("FNAM", struct.pack("<HHI", rating, 0, 0)),
+        sub("DAMA", struct.pack("<IIII", ENERGY, rating, RADIATION, rad)),
+        sub("APPR", struct.pack("<2I", AP_PAINT, AP_SYSTEMS) if systems else struct.pack("<I", AP_PAINT)),
+        # the default object template: one combination that includes the built-in systems mod (as the old Hydraulic suit had)
+        (sub("OBTE", struct.pack("<I", 1)) + sub("OBTF", b"") + text("FULL", "Hydraulic Systems")
+         + sub("OBTS", struct.pack("<II", 1, 0) + bytes(4) + bytes.fromhex("ffff01000000") + struct.pack("<IBBB", OMOD_SYSTEMS, 0, 0, 1)) + sub("STOP", b"")) if systems else b""]), flags)
+    return arma, armo
+
+
+# The Hydraulic frame on the robot body (experiment, owner 2026-12-03): the Automatron Hydraulic parts mapped onto the body through a shared bone. A test suit:
+# the robot body, the wetsuit gloves and five Hydraulic addons (chest with its back unit and waist ring, two arms, two legs). Head and hands left out.
+HYDRA_ARMO, HYDRA_ARMA = 0x03000850, 0x03000851
+HYDRA_DESCRIPTION = ("The Assaultron's Hydraulic frame on its own metal body: exposed pistons and hoses over the factory plating, in worn yellow, with built-in "
+                     "strength, endurance and jump systems.")
+HYDRA_PIECES = ((41, "AssaultHydraChest"), (42, "AssaultHydraArmLeft"), (43, "AssaultHydraArmRight"), (44, "AssaultHydraLegLeft"), (45, "AssaultHydraLegRight"))
+
+
+def hydra_records():
+    armas = []
+    for i, (slot, model) in enumerate(HYDRA_PIECES):
+        path = "Assault\\Armor\\%s.nif" % model
+        armas.append(record("ARMA", HYDRA_ARMA + i, b"".join([
+            text("EDID", "AssaultHydraAddon%d" % i), sub("BOD2", struct.pack("<I", 1 << (slot - 30))), sub("RNAM", struct.pack("<I", HUMAN)),
+            sub("DNAM", bytes.fromhex("000000000200001700000000")),
+            text("MOD2", path), sub("MO2T", NO_HASHES), text("MOD3", path), sub("MO3T", NO_HASHES),
+            b"".join(sub("MODL", struct.pack("<I", r)) for r in OTHER_RACES)])))
+    body_arma, armo = chassis_records(HYDRA_ARMA + 5, HYDRA_ARMO, "AssaultChassis", "AssaultHydraFrame", "Assault Frame - Hydraulic",
+                              HYDRA_DESCRIPTION, 0, False, (660, 34.0, SUIT_RATING, SUIT_RADIATION),
+                              [HYDRA_ARMA + i for i in range(len(HYDRA_PIECES))], [s for s, _ in HYDRA_PIECES], None, True)
+    armas.append(body_arma)             # this suit's own body addon, the same robot body model
+    return armas, armo
+
+
+# The lower-arm turn test suit (owner, 2026-12-03): the Hydraulic robot-body suit with the body's stub and sleeves, the gloves and the Hydraulic arm armor turned
+# outward about the elbow (armturn.py), so the hands at rest clear the hip hardware. Its own addons and models; the hip hardware is as in the plain test suit.
+TURN_ARMO, TURN_ARMA = 0x03000860, 0x03000861
+
+
+def turn_records():
+    def arma(i, edid_, slot_mask, model):
+        path = "Assault\\Armor\\%s.nif" % model
+        return record("ARMA", TURN_ARMA + i, b"".join([
+            text("EDID", edid_), sub("BOD2", struct.pack("<I", slot_mask)), sub("RNAM", struct.pack("<I", HUMAN)),
+            sub("DNAM", bytes.fromhex("000000000200001700000000")),
+            text("MOD2", path), sub("MO2T", NO_HASHES), text("MOD3", path), sub("MO3T", NO_HASHES),
+            b"".join(sub("MODL", struct.pack("<I", r)) for r in OTHER_RACES)]))
+    # chest (0x851) and legs (0x854, 0x855) are the plain test suit's; the arms and the body and gloves are the turned ones
+    extra = [HYDRA_ARMA + 0, TURN_ARMA + 2, TURN_ARMA + 3, HYDRA_ARMA + 3, HYDRA_ARMA + 4]
+    body_arma, armo = chassis_records(TURN_ARMA + 0, TURN_ARMO, "AssaultChassisTurn", "AssaultHydraTurn", "Assault Frame - Hydraulic (robot body test, arm turn)",
+                                      "The Hydraulic robot-body test with the lower arms turned out a little at the elbow.", 0, False, (660, 34.0, SUIT_RATING, SUIT_RADIATION),
+                                      extra, [s for s, _ in HYDRA_PIECES], TURN_ARMA + 1)
+    armas = [body_arma, arma(1, "AssaultTurnGlovesAddon", (1 << 4) | (1 << 5), "AssaultGlovesTurn"),
+             arma(2, "AssaultTurnArmLeftAddon", 1 << 12, "AssaultHydraArmLeftTurn"), arma(3, "AssaultTurnArmRightAddon", 1 << 13, "AssaultHydraArmRightTurn")]
+    return armas, armo
+
+
+def plate_records(base, flags=0):
+    armas, armos = [], []
+    for i, (slot, name, model, vanilla_edid, bonus) in enumerate(PLATES):
+        st = piece_stats(slot, vanilla_edid, bonus, base[vanilla_edid])
+        rating, keywords, attach = st["rating"], st["keywords"] + [MA_PAINT], st["attach"] + [AP_PAINT]
+        path = "Assault\\Armor\\%s.nif" % model
+        armas.append(record("ARMA", PLATE_ARMA + i, b"".join([
+            text("EDID", "AssaultPlateAddon%d" % i), sub("BOD2", struct.pack("<I", 1 << (slot - 30))), sub("RNAM", struct.pack("<I", HUMAN)),
+            sub("DNAM", bytes.fromhex("000000000200001700000000")),
+            text("MOD2", path), sub("MO2T", NO_HASHES), text("MOD3", path), sub("MO3T", NO_HASHES),
+            b"".join(sub("MODL", struct.pack("<I", r)) for r in OTHER_RACES)])))
+        armos.append(record("ARMO", PLATE_ARMO + i, b"".join([
+            text("EDID", "AssaultPlate%d" % i), sub("OBND", BOUNDS), sub("PTRN", struct.pack("<I", PREVIEW)), text("FULL", name),
+            text("MOD2", GROUND_MODEL), sub("BOD2", struct.pack("<I", 1 << (slot - 30))), sub("RNAM", struct.pack("<I", HUMAN)),
+            sub("KSIZ", struct.pack("<I", len(keywords))), sub("KWDA", struct.pack("<%dI" % len(keywords), *keywords)),
+            text("DESC", PLATE_DESCRIPTION),
+            sub("INDX", struct.pack("<H", 0)), sub("MODL", struct.pack("<I", PLATE_ARMA + i)),
+            sub("DATA", struct.pack("<ifi", st["value"], st["weight"], 0)), sub("FNAM", struct.pack("<HHI", rating, 0, 0)),
+            sub("DAMA", struct.pack("<IIII", ENERGY, rating, RADIATION, st["rad"])),
+            sub("APPR", struct.pack("<%dI" % len(attach), *attach)) if attach else b""]), flags))
+        print("%-30s resist %2d (vanilla %s + %d), value %d, weight %.1f" % (name, rating, vanilla_edid, bonus, st["value"], st["weight"]))
+    return armas, armos
+
+
 def wetsuit_slots():
     """The slots the Marine wetsuit's body and gloves addons occupy, read from Far Harbor."""
     mask = 0
@@ -221,6 +386,31 @@ def suit_armo(stats, wet_mask):
     return record("ARMO", BASE_ARMO + 0, body)
 
 
+def keyword(formid, edid_, kind, full=None):
+    return record("KYWD", formid, b"".join([text("EDID", edid_), sub("CNAM", bytes.fromhex("ffff0000")), sub("TNAM", struct.pack("<I", kind))]
+                                          + ([text("FULL", full)] if full else [])))
+
+
+def paint_records():
+    """The paint keywords, the 18 paint mods (a material swap each) and their free recipes."""
+    kws = [keyword(AP_PAINT, "ap_Assault_Paint", 2, "Paint"), keyword(MA_PAINT, "ma_Assault_Paint", 5)]
+    omods, cobjs = [], []
+    for i, (edid_, name, mswp, desc) in enumerate(PAINTS):
+        props = []
+        if mswp is not None:
+            props.append(struct.pack("<III", 4, 2, 13) + struct.pack("<II", ROBOT_MSWP | mswp, 441) + bytes(4))      # MaterialSwaps, add
+        data = struct.pack("<II", 0, len(props)) + bytes(2) + b"ARMO" + bytes(2) + struct.pack("<III", AP_PAINT, 0, 0) + b"".join(props)
+        omods.append(record("OMOD", OMOD_PAINT + i, b"".join([
+            text("EDID", "AssaultPaint_" + edid_), text("FULL", name), text("DESC", desc or "Paints the Assaultron plating, as the robot workbench does."),
+            sub("DATA", data), sub("MNAM", struct.pack("<I", MA_PAINT))])))
+        cobjs.append(record("COBJ", COBJ_PAINT + i, b"".join([
+            text("EDID", "co_AssaultPaint_" + edid_), sub("DESC", bytes(4)),     # free, as the robot workbench and power armor paints are
+            
+            sub("CNAM", struct.pack("<I", OMOD_PAINT + i)), sub("INTV", struct.pack("<HH", 1, 0))])))
+    print("%d paint mods and recipes (first IDs %08X and %08X)" % (len(PAINTS), OMOD_PAINT, COBJ_PAINT))
+    return kws, omods, cobjs
+
+
 def keyword_ap():
     return record("KYWD", AP_SYSTEMS, b"".join([text("EDID", "ap_Assault_Systems"), sub("CNAM", bytes.fromhex("ffff0000")),
                                                text("DNAM", "Built-in systems of the Assault Hydraulic Suit."),
@@ -262,26 +452,32 @@ def recipe():
     return record("COBJ", RECIPE, b"".join([
         text("EDID", "co_AssaultHydraulicSuit"),
         sub("FVPA", b"".join(struct.pack("<II", c, n) for c, n in RECIPE_COMPONENTS)),
-        text("DESC", "Build the Assaultron Hydraulic frame over a sturdy combat set and the Marine wetsuit."),
+        text("DESC", "Build the Assaultron Hydraulic frame."),
         sub("CTDA", cond_global), sub("CTDA", cond_perk),
-        sub("CNAM", struct.pack("<I", BASE_ARMO)), sub("BNAM", struct.pack("<I", WORKBENCH_CHEMLAB)),
+        sub("CNAM", struct.pack("<I", HYDRA_ARMO)), sub("BNAM", struct.pack("<I", WORKBENCH_CHEMLAB)),
         sub("FNAM", struct.pack("<I", RECIPE_UTILITY)), sub("INTV", struct.pack("<HH", 1, 0))]))
 
 
 def build():
+    """The plugin (owner, 2026-12-03, cleaned up): two frames on the Assaultron's own body, Assault Frame - Stealth (the plates bound in) and Assault Frame - Hydraulic,
+    with paint on both and the Hydraulic's built-in systems. Everything from the earlier experiments (the old human-body Hydraulic suit and its pieces, the stealth
+    legs, the plates as items, the A/B and arm-turn tests) is gone; the model addons of the plates are kept because the Stealth suit wears them."""
     base = vanilla()
-    armas = [arma(i, slot, model) for i, (slot, _, model, _, _) in enumerate(PIECES)]
-    stats = [piece_stats(slot, vanilla_edid, bonus, base.get(vanilla_edid)) for slot, _, _, vanilla_edid, bonus in PIECES]
-    # item 0 is now the whole suit, head frame included (owner, 2026-12-02); items 1 to 5 stay as non-playable records (saves may hold them)
-    armos = [suit_armo(stats, wetsuit_slots())]
-    for i, (slot, name, _, vanilla_edid, bonus) in enumerate(PIECES):
-        if i == 0:
-            continue
-        armos.append(armo(i, slot, name, vanilla_edid, bonus, base.get(vanilla_edid), NON_PLAYABLE))
-    groups = [("KYWD", [keyword_ap()]), ("MGEF", [mgef_jump()]),
+    plate_st = [piece_stats(slot, ve, bonus, base[ve]) for slot, _, _, ve, bonus in PLATES]
+    suit_stats = (150 + sum(s["value"] for s in plate_st), 6.0 + sum(s["weight"] for s in plate_st), 10 + sum(s["rating"] for s in plate_st), 5 + sum(s["rad"] for s in plate_st))
+    print("Assault Frame - Stealth (bound): value %d, weight %.1f, resist %d, radiation %d" % suit_stats)
+    ch_arma, ch_armo = chassis_records(plates=True, stats=suit_stats, desc=SUIT_BOUND_DESCRIPTION)
+    armas, armos = [ch_arma], [ch_armo]
+    hy_arma, hy_armo = hydra_records()
+    armas += hy_arma
+    armos.append(hy_armo)
+    pl_arma, _ = plate_records(base, NON_PLAYABLE)             # only the addons are used: the plates are bound into the Stealth suit
+    armas += pl_arma
+    p_kws, p_omods, p_cobjs = paint_records()
+    groups = [("KYWD", [keyword_ap()] + p_kws), ("MGEF", [mgef_jump()]),
               ("ENCH", [ench(ENCH_JUMP, "AssaultHydraulicJump", "Hydraulic Jump Assist", MGEF_JUMP, JUMP_MAGNITUDE),
                         ench(ENCH_FALL, "AssaultHydraulicFall", "Hydraulic Shock Absorbers", MGEF_FALLING, 100.0)]),
-              ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()]), ("COBJ", [recipe()])]
+              ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()] + p_omods), ("COBJ", [recipe()] + p_cobjs)]
     count = sum(len(r) for _, r in groups) + len(groups)
     header = record("TES4", 0, b"".join([
         sub("HEDR", struct.pack("<fiI", 1.0, count, 0x900)), text("CNAM", "voodoogroves"),
