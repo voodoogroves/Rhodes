@@ -1,5 +1,5 @@
 # Handoff: equip-lock
-Updated: 2026-12-04, from VS Code on Steam Deck
+Updated: 2026-12-04 (evening), from VS Code on Steam Deck. Notes only, nothing built or tested.
 
 ## Design sketch (owner, 2026-12-04)
 
@@ -69,3 +69,22 @@ Chosen shortlist: **cryopod** (upright is fine if external arms can act) and **h
 ## Next
 
 Small prototype: one activator toggles a global and the lock. Then optionally furniture for the pose, based on the Vault 88 chair. Optional first: read Latex Collar Curse scripts, and decompile the Vault 88 chair scripts.
+
+## Design clarified (owner, 2026-12-04, evening; supersedes the sketch where they differ)
+
+- **What is locked:** the **robot body path**, not any frame and not a slot. The one modular Assault Frame is the locked item; Armor mods, linings and paint change freely at the workbench and never touch the lock. (Untested: whether the workbench lets you mod an item that is worn and locked.)
+- **Leaving:** deliberate, gated, maybe easy, but only through the pod. Entering the pod again unlocks the frame, takes it off and returns the human body. Proposed: keep the frame item and its mods in the inventory (they cost materials).
+- **One pod, one toggle:** the pod reads the lock flag to know whether you enter as human or as robot. It is a toggle: same furniture, same exit trigger, either direction.
+- **Occupied state:** the pod you used shows your headless body. Any pod works for the return trip, so a scrapped pod never strands you; only a pod you used shows the body. (Owner: "correct, that works".)
+- **Teaching and gating:** a lab where the surgery can be done first. A small quest there teaches it; finishing it sets a global that unlocks the **buildable pod** recipe once (per-frame recipes: no). Then you build pods in your settlements. Hiding a recipe behind a global: Alexandria `fo4-recipes-and-gates`.
+- **Upgrades:** already gated by perks (the Gate column in `fo4-assault-frame` `docs/tiers.md`); the pod adds no second gate.
+- **Power level:** frames are meant to be **weaker than traditional armor but more fun** (effects and fiction, not DR). Their numbers stay: a tricked-out end-game player has 200 to 250+ base armor plus six mixed legendary effects (more under UCO), so frames at 150 to 200 do not approach that. No change to the `fo4-assault-frame` `docs/tiers.md` numbers.
+
+Optional: store the human outfit at entry and re-equip it on return (the Vertibird pattern stores and restores the prior weapon).
+
+## Open
+
+- Which item or items the pod locks on entry (the frame must already be in the inventory, or the pod gives it).
+- Feedback message or holotape; fade method (`vaultExitCommonWealthSCRIPT.psc`).
+- Lab location (a new door off Vault 111 or another cryo area) and the small quest's shape.
+- Everything under "To test" above still stands, plus: can the workbench mod a worn, locked frame?
