@@ -39,4 +39,9 @@ mkdir -p "$EXTRACT/matcmp" "$EXTRACT/texcmp"
 (cd "$EXTRACT/matcmp" && "$BAUNPACK" "$FO4/Data/Fallout4 - Materials.ba2" -- materials/armor/metal/metalarmor1 >/dev/null)
 for A in "$FO4/Data/Fallout4 - Textures"*.ba2; do (cd "$EXTRACT/texcmp" && "$BAUNPACK" "$A" -- armor/metal/metalarmor1_d actors/sentrybot/wastelandrobotkit_d >/dev/null); done
 python3 -I "$HERE/makeforearm.py" "$EXTRACT" "$MOD"
+# the frame's ground and workbench model (a static copy of the chassis and plates in the shell of the wetsuit's own ground model)
+mkdir -p "$EXTRACT/coast" && (cd "$EXTRACT/coast" && "$BAUNPACK" "$FO4/Data/DLCCoast - Main.ba2" -- dlc03/armor/combatunderarmor/outfitgo.nif >/dev/null)
+python3 -I "$HERE/make_ground.py" "$MOD" "$EXTRACT/coast/meshes/dlc03/armor/combatunderarmor/outfitgo.nif"
+# first-person arm models without the Voltaic hose and the Warmonger shoulder plates
+python3 -I "$HERE/make1st.py" "$MOD"
 echo "built $MOD"

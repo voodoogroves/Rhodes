@@ -51,6 +51,7 @@ BASE_ARMA, BASE_ARMO = 0x03000800, 0x03000810       # the top byte is our own fi
 COAST = Path.home() / ".local/share/Steam/steamapps/common/Fallout 4/Data/DLCCoast.esm"
 WETSUIT_ADDONS = (0x0103A553, 0x0103A554)          # DLC03_AACombatUnderArmorBody and ...Gloves: Far Harbor's own addons
 WETSUIT_GROUND = "DLC03\\Armor\\CombatUnderArmor\\OutfitGO.nif"
+FRAME_GROUND = "Assault\\AssaultFrameGO.nif"          # the modular frame's ground and workbench model (make_ground.py): the headless Assaultron body and factory plates
 NON_PLAYABLE = 0x00000004                          # record flag
 SUIT_NAME = "Assault Frame - Hydraulic"
 STEALTH_ARMA, STEALTH_ARMO = 0x03000806, 0x03000816       # the stealth set (owner, 2026-12-03): next free IDs, two each for the legs so far
@@ -544,7 +545,7 @@ MODF_ARMO = 0x03000920
 AP_ARMOR, AP_CHEST, AP_LARM, AP_RARM, AP_LLEG, AP_RLEG, MA_FRAME = (0x03000921 + k for k in range(7))
 OMOD_ARMOR, OMOD_LINING, COBJ_MOD, COBJ_LINING = 0x03000930, 0x03000A00, 0x03000950, 0x03000C00
 MISC_ARMOR, MISC_LINING = 0x03000B00, 0x03000B10
-MODF_STATS = (150, 6.0, 10, 5)                     # value, weight, damage and energy rating, radiation: the bare frame (the chassis's own)
+MODF_STATS = (150, 6.0, 10, 60)                     # value, weight, damage and energy rating, radiation: the bare frame (the chassis's own)
 ENCH_CHAMELEON, KW_CHAMELEON = 0x001F4D16, 0x001F4D17          # ench_mod_LegendaryArmor_Chameleon, HasLegendary_Armor_Chameleon
 MODF_DESCRIPTION = "An Assaultron's own metal body that takes armor, colour and lining mods at the armor workbench."
 ASSAULT_BUILD = Path(os.environ.get("ASSAULT_BUILD", str(Path.home() / "Games/assault-build")))
@@ -552,16 +553,106 @@ ASSAULT_BUILD = Path(os.environ.get("ASSAULT_BUILD", str(Path.home() / "Games/as
 LOOSE_OBND, LOOSE_PTRN, LOOSE_KEYWORD = bytes.fromhex("f2fffcff00000e0005000700"), 0x00248769, 0x00135C17
 LOOSE_MODEL = "Props\\ModsPartBox\\ModCrate.nif"
 LOOSE_MODT = bytes.fromhex("0400000004000000000000000200000001000000a694eaf564647300ccd97ad77ff8ec9664647300")
-# (name, edid, addon group index, its ARMA ids, DR add, ER add, RR add, weight add, value add, enchantments, keywords, [(actor value, amount)], description, components)
-ARMOR_OPTIONS = (
-    ("Stealth", "Stealth", 1, [0x03000809 + k for k in range(5)], 61, 61, 17, 18.0, 360, [ENCH_CHAMELEON], [KW_CHAMELEON], [],
-     "The Assaultron's factory plating, bound in: close-fitting plates and a chameleon field.", ((C_STEEL, 20), (C_LEATHER, 10), (C_ADHESIVE, 6))),
-    ("Actuated", "Actuated", 2, [ACTU_ARMA + k for k in range(5)], 110, 110, 30, 20.0, 350, [], [], [],
-     "The lightest construction frame: a back pack, shoulder pads and leg panels.", ACTU_COMPONENTS),
-    ("Hydraulic", "Hydraulic", 3, [HYDRA_ARMA + k for k in range(5)], 215, 215, 70, 28.0, 510, [ENCH_JUMP, ENCH_FALL], [],
-     [(STRENGTH, 2.0), (ENDURANCE, 2.0), (FALLING_DAMAGE_MOD, 100.0)],
-     "Pistons, hoses and motor discs: Strength and Endurance +2, no falling damage, higher jumps.", RECIPE_COMPONENTS),
+# The Armor options (owner, 2026-12-04: tiers.md is the spec). Each option: look group, Pip-Boy totals (the build subtracts the frame's own 10 / 10 / 60), weight added, value, effects cloned from
+# vanilla's legendary armor mods (EFFECTS below), recipe parts and the two perks that gate it. The groups: 1 factory plates (Armored, Invader, Infiltrator), 2 Actuated, 3 Hydraulic, 4 Voltaic,
+# 5 Merciless, 6 Devil, 7 Gorgon, 8 Fury, 9 Warmonger, 10 Grim (the Raider look). Effects that need our own records (bleed, poison, irradiate, energy damage, the Chinese suit's stealth, the EMP
+# field) are not built yet. IDs are in this order: do not reorder (saves hold them); the first three were the prototype's.
+FACTORY_ARMA = [0x03000809 + k for k in range(5)]
+FRAME_BASE = (10, 10, 60)                     # damage, energy, radiation of the bare frame (tiers.md: Unarmored 10 / 10 / 60)
+POISON_RESIST, POISON_DT = 25, 0x00060A84     # on the frame itself (owner): Poisoner's amount, the poison damage type
+PERK = {("A", 1): 0x0004B254, ("A", 2): 0x0004B255, ("A", 3): 0x0004B256, ("A", 4): 0x001797EA, ("B", 1): 0x0004B253, ("B", 2): 0x0004B26A, ("B", 3): 0x000264D8,
+        ("S", 1): 0x000264D9, ("S", 2): 0x000264DA, ("S", 3): 0x000264DB, ("S", 4): 0x0016578F, ("R", 1): 0x0004D889, ("R", 2): 0x00065E64, ("R", 3): 0x001ACF96}
+C_SCREWS, C_COPPER, C_ALUMINUM = 0x3D294, 0x1FA9C, 0x1FA91
+FACTORY_COMPS = ((C_STEEL, 24), (C_CERAMIC, 12), (C_ADHESIVE, 12), (C_RUBBER, 18))
+VOLT_COMPS = ((C_STEEL, 24), (C_RUBBER, 24), (C_CERAMIC, 24), (C_ADHESIVE, 12))
+def rough_arma(first): return [first + 1 + k for k in range(5)]
+OPTIONS = (
+    # name, edid, group, ARMA ids, DR, ER, RR, weight, value, effects, extra (enchantments, keywords, actor values), description, recipe, perks
+    ("Armored", "Stealth", 1, FACTORY_ARMA, 71, 71, 60, 18.0, 300, ("bolstering", "troubleshooter"), ([], [], []),
+     "The Assaultron's factory plating, bound in: close-fitting plates. More resistance the lower your health, and 15% less damage from robots.", ACTU_COMPONENTS, (("A", 1), ("S", 1))),
+    ("Actuated", "Actuated", 2, [ACTU_ARMA + k for k in range(5)], 120, 120, 75, 20.0, 400, ("sprinter", "fortifying"), ([], [], []),
+     "The lightest construction frame: a back pack, shoulder pads and leg panels. Faster, and +1 Strength and Endurance.", FACTORY_COMPS, (("A", 2), ("R", 2))),
+    ("Hydraulic", "Hydraulic", 3, [HYDRA_ARMA + k for k in range(5)], 200, 200, 75, 28.0, 550, (), ([ENCH_JUMP, ENCH_FALL], [], [(STRENGTH, 2.0), (ENDURANCE, 2.0), (FALLING_DAMAGE_MOD, 100.0)]),
+     "Pistons, hoses and motor discs: Strength and Endurance +2, no falling damage, higher jumps.", ((C_STEEL, 56), (C_RUBBER, 56), (C_CERAMIC, 56), (C_ADHESIVE, 28)), (("A", 4), ("R", 2))),
+    ("Voltaic", "Voltaic", 4, [VOLT_ARMA + k for k in range(5)], 155, 195, 90, 28.0, 550, ("energy", "emp", "powered", "sharp", "vats",), ([], [], []),
+     "Coils, discs and a big back unit. Faster action points, +1 Charisma and Intelligence, cheaper VATS.", VOLT_COMPS, (("A", 3), ("S", 3))),
+    ("Invader", "Invader", 1, FACTORY_ARMA, 100, 100, 75, 18.0, 400, ("chameleon", "cunning", "cloaking"), ([], [], []),
+     "The factory plating with a stealth field: harder to see while sneaking, +1 Agility and Perception, and a chance to vanish when hit in melee.", FACTORY_COMPS, (("A", 2), ("S", 2))),
+    ("Infiltrator", "Infiltrator", 1, FACTORY_ARMA, 145, 145, 75, 18.0, 550, ("stealth", "powered", "sprinter", "cunning"), ([], [], []),
+     "The factory plating with the best field: a stealth field (50% Chameleon while sneaking, drains action points as you move), faster action points and movement, +1 Agility and Perception.", VOLT_COMPS, (("A", 4), ("S", 3))),
+    ("Grim", "Grim", 10, rough_arma(0x030008C0), 54, 54, 60, 32.0, 300, ("poison", "hunter",), ([], [], []),
+     "Short shoulder caps, a narrow back plate and heavy shin plating: scrap plating (+14 lb of frame). 15% less damage from animals.", ((C_STEEL, 22), (C_SCREWS, 10), (C_COPPER, 16), (C_RUBBER, 2)), (("A", 1), ("B", 1))),
+    ("Merciless", "Merciless", 5, rough_arma(0x03000890), 100, 100, 60, 39.0, 400, ("bleed", "radiation", "fortifying",), ([], [], []),
+     "Ribbed plating and a boxy tank on the back (+21 lb of frame). +1 Strength and Endurance.", ((C_STEEL, 26), (C_SCREWS, 13), (C_COPPER, 14), (C_ADHESIVE, 18)), (("A", 3), ("B", 2))),
+    ("Devil", "Devil", 6, rough_arma(0x030008B0), 63, 63, 60, 39.0, 400, ("bleed", "poison", "assassin",), ([], [], []),
+     "A scrap raider's patchwork (+21 lb of frame). 15% less damage from humans.", ((C_STEEL, 20), (C_SCREWS, 9), (C_COPPER, 17), (C_RUBBER, 4)), (("A", 2), ("B", 2))),
+    ("Gorgon", "Gorgon", 7, rough_arma(0x030008D0), 80, 80, 75, 39.0, 400, ("bleed", "punishing", "freeze",), ([], [], []),
+     "A serrated front, a wide spiked fan on the back, heavy arms and legs (+21 lb of frame). Reflects melee damage, and melee attackers may be frozen.", ((C_STEEL, 14), (C_SCREWS, 11), (C_COPPER, 14), (C_ADHESIVE, 16), (C_RUBBER, 4), (C_ALUMINUM, 10)), (("A", 3), ("B", 1))),
+    ("Fury", "Fury", 8, rough_arma(0x030008E0), 150, 150, 75, 53.0, 550, ("bleed", "radiation", "poison", "fortifying", "sprinter",), ([], [], []),
+     "Gorgon legs, Merciless arms, a close spiked front and the fan back pulled in (+35 lb of frame). Faster, +1 Strength and Endurance.", ((C_STEEL, 12), (C_SCREWS, 12), (C_COPPER, 14), (C_ADHESIVE, 20), (C_RUBBER, 2), (C_ALUMINUM, 15)), (("A", 3), ("B", 3))),
+    ("Warmonger", "Warmonger", 9, rough_arma(0x03000880), 170, 170, 90, 53.0, 550, ("bleed", "radiation", "punishing", "duelist", "burn",), ([], [], []),
+     "Spikes, a wide back drum and long wrapped legs (+35 lb of frame). Reflects melee damage, may disarm and burn attackers.", ((C_STEEL, 2), (C_SCREWS, 13), (C_COPPER, 14), (C_ALUMINUM, 30), (C_ADHESIVE, 24)), (("A", 4), ("B", 3))),
 )
+ARMOR_OPTIONS = OPTIONS
+DROPPED = {"Gorgon"}          # owner, 2026-12-04: too close to the Fury. Its slot (ids) stays reserved; Fury uses its legs and the models stay
+# The workbench description (owner, 2026-12-04): what the option does first, the look in a few words last.
+DESCRIPTIONS = {
+    "Stealth": "Bolstering: more resistance the lower your health. Troubleshooter's: 15% less damage from robots. The factory plating.",
+    "Actuated": "Sprinter's: faster movement. Fortifying: +1 Strength and Endurance. Lean plating with a back pack.",
+    "Hydraulic": "+2 Strength and Endurance, higher jumps, no falling damage. Pistons and hoses.",
+    "Voltaic": "Every hit adds 10% energy damage. An EMP field shocks everything nearby. Powered: faster action points. Sharp: +1 Charisma and Intelligence. Cheaper VATS. Coils and a glowing back unit.",
+    "Invader": "Chameleon: harder to see sneaking and standing still. Cunning: +1 Agility and Perception. Cloaking: may turn invisible when hit in melee. The factory plating.",
+    "Infiltrator": "Stealth field: 50% Chameleon while sneaking (drains 2 action points while moving). Powered, Sprinter's, Cunning. The factory plating.",
+    "Grim": "Melee hits poison the target. Hunter's: 15% less damage from animals. Scrap plating. +14 lb.",
+    "Merciless": "Melee hits make targets bleed and irradiate them. Fortifying: +1 Strength and Endurance. Ribbed plating, boxy back. +21 lb.",
+    "Devil": "Melee hits make targets bleed and poison them. Assassin's: 15% less damage from humans. Scrap patchwork. +21 lb.",
+    "Fury": "Melee hits make targets bleed, irradiate and poison them. Fortifying, Sprinter's. Spiked plating. +35 lb.",
+    "Warmonger": "Melee hits make targets bleed and irradiate them. Punishing: reflects melee damage. Duelist's: may disarm attackers. May set attackers on fire. Spiked plating, wide back. +35 lb.",
+}
+# vanilla legendary armor mods whose effect properties (enchantments, effect keywords, actor values) the options copy: key -> (plugin, mod EDID)
+EFFECTS = {"bolstering": ("Fallout4.esm", "mod_Legendary_Armor_ResistancesInverseHealth"), "sprinter": ("Fallout4.esm", "mod_Legendary_Armor_Speed"),
+           "fortifying": ("Fallout4.esm", "mod_Legendary_Armor_Strength_and_Endurance"), "cunning": ("Fallout4.esm", "mod_Legendary_Armor_Agility_and_Perception"),
+           "sharp": ("Fallout4.esm", "mod_Legendary_Armor_Charisma_and_Intelligence"), "powered": ("Fallout4.esm", "mod_Legendary_Armor_APRegen"),
+           "vats": ("Fallout4.esm", "mod_Legendary_Armor_APCost"), "chameleon": ("Fallout4.esm", "mod_Legendary_Armor_Chameleon"),
+           "duelist": ("Fallout4.esm", "mod_Legendary_Armor_Disarm"), "troubleshooter": ("Fallout4.esm", "mod_Legendary_Armor_LessDMGRobots"),
+           "hunter": ("Fallout4.esm", "mod_Legendary_Armor_LessDMGAnimals"), "assassin": ("Fallout4.esm", "mod_Legendary_Armor_LessDMGHumans"),
+           "freeze": ("DLCCoast.esm", "dlc03_mod_Legendary_Armor_ChanceToFreezeMeleeAttacker"), "punishing": ("Fallout4.esm", "mod_Legendary_Armor_ReflectDamage"),
+           "cloaking": ("DLCCoast.esm", "dlc03_mod_Legendary_Armor_GettingMeleedTriggersInvisibility"), "burn": ("DLCCoast.esm", "dlc03_mod_Legendary_Armor_ChanceToBurnMeleeAttacker")}
+GENERIC_LEGENDARY_KEYWORDS = {0x001CC46A, 0x001B3FAC}       # the "is legendary" markers every legendary mod sets: not copied (our options are not legendary items)
+COAST_PATH = Path.home() / ".local/share/Steam/steamapps/common/Fallout 4/Data/DLCCoast.esm"
+
+
+def vanilla_effects():
+    """key -> the effect properties (24 bytes each) of the vanilla legendary mod: the enchantments, effect keywords and actor values only."""
+    want = {mod: key for key, (_, mod) in EFFECTS.items()}
+    out = {}
+    for path in (GAME, COAST_PATH):
+        for sig, fid, subs in records(str(path), {"OMOD"}):
+            e = edid(subs) or ""
+            if e in want:
+                data = dict(subs)["DATA"]
+                n = struct.unpack_from("<I", data, 4)[0]
+                props = data[len(data) - 24 * n:]
+                keep = []
+                for i in range(n):
+                    pr = props[24 * i:24 * i + 24]
+                    _, _, idx, a, _ = struct.unpack_from("<IIIII", pr)
+                    if idx == 0 or idx == 10 or (idx == 3 and a not in GENERIC_LEGENDARY_KEYWORDS):
+                        keep.append(pr)
+                out[want[e]] = keep
+    missing = set(EFFECTS) - set(out)
+    if missing:
+        raise SystemExit("FAIL: vanilla legendary mods not found: %s" % sorted(missing))
+    return out
+
+
+def perk_condition(perk):
+    """HasPerk (the player has it), as the robot recipes."""
+    c = bytes.fromhex("000000000000803fc0010000") + struct.pack("<I", perk) + bytes.fromhex("0000000002000000" + "14000000ffffffff")
+    assert len(c) == 32
+    return c
+
+
 # the five lining slots: (slot name, edid part, attach point, which vanilla metal armor linings fit it)
 LINING_SLOTS = (("Chest", "Chest", AP_CHEST, ("Torso_",)), ("Left Arm", "LArm", AP_LARM, ("LimbArm_", "Limb_")), ("Right Arm", "RArm", AP_RARM, ("LimbArm_", "Limb_")),
                 ("Left Leg", "LLeg", AP_LLEG, ("LimbLeg_", "Limb_")), ("Right Leg", "RLeg", AP_RLEG, ("LimbLeg_", "Limb_")))
@@ -641,12 +732,85 @@ def loose_mod(formid, edid_, name):
         sub("DATA", struct.pack("<if", 20, 0.5))]))
 
 
+# ---- Our own on-hit effects (owner, 2026-12-04), the PAX method: a constant enchantment on the option adds a hidden perk; the perk applies a spell on a hit (perk entry 51, "apply combat
+# hit spell"), the spell holding the effect entries of a vanilla weapon enchantment unchanged. No script. Bleed, poison and radiation apply on melee hits (a 1H, 2H or unarmed weapon).
+# Energy damage reuses the robot's own perk: an actor value (DLC01Bot_EnergyDamage_AV, set to 10 by the option) times 0.01 of each hit, for every attack. The Overboss field is vanilla's
+# EMP field enchantment (level 4: energy damage to everything near), the same effect Nuka-World's Overboss torso carries.
+OWN_BASE = 0x03000D00
+HIT_SPELL = 0x0014615A                                  # SpellPA_RustyKnuckles: the delivery spell whose type and cast data the hit spells copy
+ADD_PERK_EFFECT, ADD_PERK_ENCH, VANILLA_PERK = 0x001F4423, 0x001F4425, 0x001F4166
+KW_UNARMED, KW_MELEE_1H, KW_MELEE_2H = 0x0005240E, 0x0004A0A4, 0x0004A0A5
+HAS_KEYWORD = 560                                        # condition function
+ROBOT_ENERGY_PERK, ROBOT_ENERGY_AV = 0x02001291, 0x02001292       # DLCRobot.esm's own: the perk (entry reads the actor value) and the value
+ENERGY_AV_AMOUNT = 10.0                                  # the perk reads 1% of each hit per point: 10 is +10% (owner)
+STEALTH_ENCH = 0x03000D28                            # the Infiltrator's stealth enchantment
+EMP_FIELD_ENCH = 0x000BA46C                              # mod_Lining_FieldGen_EMP_CloakEnchantment_4
+# key -> (name, description, vanilla weapon enchantment whose effect entries the hit spell copies)
+HIT_EFFECTS = (("bleed", "Serrated", "Melee hits make the target bleed.", 0x0009733E),
+               ("poison", "Noxious", "Melee hits poison the target.", 0x00085700),
+               ("radiation", "Toxic", "Melee hits irradiate the target.", 0x00063E9F))
+OWN_ENCH = {}                                            # key -> our enchantment id, filled by own_effect_records()
+
+
+def melee_conditions():
+    """Weapon is one-handed, two-handed or unarmed: three keyword checks joined by OR (type bit 0)."""
+    def cond(kw, or_):
+        return sub("CTDA", struct.pack("<B3xfH2xIIIIi", 1 if or_ else 0, 1.0, HAS_KEYWORD, kw, 0, 0, 0, -1))
+    return cond(KW_UNARMED, True) + cond(KW_MELEE_1H, True) + cond(KW_MELEE_2H, False)
+
+
+def own_effect_records():
+    """(spells, perks, mgefs, enchs): one chain per hit effect, and one add-perk chain for the energy damage. Reads vanilla for the copied parts."""
+    wanted = {HIT_SPELL, ADD_PERK_EFFECT, ADD_PERK_ENCH} | {e for *_, e in HIT_EFFECTS}
+    vanilla = {fid: dict(subs) | {"_all": subs} for sig, fid, subs in records(str(GAME), {"MGEF", "ENCH", "SPEL"}) if fid in wanted}
+    if set(vanilla) != wanted:
+        raise SystemExit("FAIL: vanilla records for the on-hit effects not found: %s" % sorted(hex(x) for x in wanted - set(vanilla)))
+    hit = vanilla[HIT_SPELL]
+    add_effect, add_ench = vanilla[ADD_PERK_EFFECT], vanilla[ADD_PERK_ENCH]
+    if add_effect["DATA"].count(struct.pack("<I", VANILLA_PERK)) != 1:
+        raise SystemExit("FAIL: the vanilla add-perk effect is not as expected")
+    spells, perks, mgefs, enchs = [], [], [], []
+
+    def add_perk_chain(base, edid_, name, perk_id):
+        mgefs.append(record("MGEF", base + 2, b"".join([
+            text("EDID", edid_ + "AddPerk"), text("FULL", name), sub("DATA", add_effect["DATA"].replace(struct.pack("<I", VANILLA_PERK), struct.pack("<I", perk_id))),
+            sub("SNDD", b""), sub("DNAM", bytes(4))])))
+        enchs.append(record("ENCH", base + 3, b"".join([
+            text("EDID", edid_ + "Ench"), sub("OBND", bytes(12)), text("FULL", name), sub("ENIT", add_ench["ENIT"]),
+            sub("EFID", struct.pack("<I", base + 2)), sub("EFIT", struct.pack("<fII", 0.0, 0, 0))])))
+    for i, (key, name, desc, vanilla_ench) in enumerate(HIT_EFFECTS):
+        base = OWN_BASE + 8 * i
+        entries = [sub(t, d) for t, d in vanilla[vanilla_ench]["_all"] if t in ("EFID", "EFIT", "CTDA")]
+        spells.append(record("SPEL", base, b"".join([
+            text("EDID", "AssaultHit_" + key), sub("OBND", bytes(12)), text("FULL", name), sub("ETYP", hit["ETYP"]), text("DESC", ""), sub("SPIT", hit["SPIT"])] + entries)))
+        perks.append(record("PERK", base + 1, b"".join([
+            text("EDID", "AssaultPerk_" + key), text("FULL", name), text("DESC", desc), sub("DATA", bytes((0, 0, 1, 0, 1))),
+            sub("PRKE", bytes((2, 0, 0))), sub("DATA", bytes((51, 10, 3))), sub("PRKC", bytes((1,))), melee_conditions(),
+            sub("EPFT", b"\x05"), sub("EPFB", bytes(2)), sub("EPFD", struct.pack("<I", base)), sub("PRKF", b"")])))
+        add_perk_chain(base, "AssaultHit_" + key, name, base + 1)
+        OWN_ENCH[key] = base + 3
+    base = OWN_BASE + 8 * len(HIT_EFFECTS)
+    add_perk_chain(base, "AssaultEnergy", "Voltaic Charge", ROBOT_ENERGY_PERK)
+    OWN_ENCH["energy"] = base + 3
+    OWN_ENCH["emp"] = EMP_FIELD_ENCH
+    # The Chinese stealth suit's stealth, as a constant enchantment (the suit applies a spell with a script; its two effects are vanilla records): Chameleon 50 while sneaking and the player's
+    # action points are above 1 (moving or still), and a 2 point action point drain only while sneaking and moving. Conditions: 14 GetValue (action points 0x2D5), 286 IsSneaking, 25 IsMoving.
+    def cond(func, param, op=0x00):
+        return sub("CTDA", struct.pack("<B3xfH2xIIIIi", op, 1.0, func, param, 0, 0, 0, -1))
+    enchs.append(record("ENCH", STEALTH_ENCH, b"".join([
+        text("EDID", "AssaultInfiltratorField"), sub("OBND", bytes(12)), text("FULL", "Infiltrator Field"), sub("ENIT", add_ench["ENIT"]),
+        sub("EFID", struct.pack("<I", 0x000976E0)), sub("EFIT", struct.pack("<fII", 50.0, 0, 0)), cond(14, 0x2D5, 0x40), cond(286, 0),
+        sub("EFID", struct.pack("<I", 0x0003E060)), sub("EFIT", struct.pack("<fII", 2.0, 0, 0)), cond(25, 0), cond(286, 0)])))
+    OWN_ENCH["stealth"] = STEALTH_ENCH
+    return spells, perks, mgefs, enchs
+
+
 def modular_records():
     """(keywords, armo, omods, cobjs, miscs) of the modular frame."""
     keywords = [keyword(AP_ARMOR, "ap_Assault_Armor", 2, "Armor")] + [keyword(ap, "ap_Assault_" + e, 2, n + " Lining") for n, e, ap, _ in LINING_SLOTS] + [keyword(MA_FRAME, "ma_Assault_Frame", 5)]
     # the ARMO: addon group 0 is the bare frame (the body and the gloves); every armor option is its own group that repeats them
     body, gloves = UNARM_ARMA, WETSUIT_ADDONS[1]
-    groups = [(0, [])] + [(o[2], o[3]) for o in ARMOR_OPTIONS]
+    groups = [(0, [])] + sorted({o[2]: (o[2], o[3]) for o in OPTIONS}.values())
     models = b"".join(sub("INDX", struct.pack("<H", g)) + sub("MODL", struct.pack("<I", a)) for g, extra in groups for a in [body, gloves] + extra)
     value, weight, rating, rad = MODF_STATS
     mask = wetsuit_slots()
@@ -656,23 +820,36 @@ def modular_records():
     aps = (AP_PAINT, AP_ARMOR) + tuple(ap for _, _, ap, _ in LINING_SLOTS)
     armo = record("ARMO", MODF_ARMO, b"".join([
         text("EDID", "AssaultFrameModular"), sub("OBND", BOUNDS), sub("PTRN", struct.pack("<I", PREVIEW)), text("FULL", "Assault Frame"),
-        text("MOD2", WETSUIT_GROUND), sub("BOD2", struct.pack("<I", mask)), sub("RNAM", struct.pack("<I", HUMAN)),
+        text("MOD2", FRAME_GROUND), sub("BOD2", struct.pack("<I", mask)), sub("RNAM", struct.pack("<I", HUMAN)),
         sub("KSIZ", struct.pack("<I", len(kws))), sub("KWDA", struct.pack("<%dI" % len(kws), *kws)),
         text("DESC", MODF_DESCRIPTION), models,
         sub("DATA", struct.pack("<ifi", value, weight, 0)), sub("FNAM", struct.pack("<HHI", rating, 0, 0)),
-        sub("DAMA", struct.pack("<IIII", ENERGY, rating, RADIATION, rad)),
+        sub("DAMA", struct.pack("<IIIIII", ENERGY, rating, RADIATION, rad, POISON_DT, POISON_RESIST)),
         sub("APPR", struct.pack("<%dI" % len(aps), *aps))]))
     omods, cobjs, miscs = [], [], []
-    for i, (name, edid_, group, addons, dr, er, rr, wt, val, enchs, kwl, avs, desc, comps) in enumerate(ARMOR_OPTIONS):
-        props = [p_int(7, 0, group), p_int(6, 2, dr), p_float(4, 2, wt), p_int(5, 2, val), p_pair(9, ENERGY, float(er)), p_pair(9, RADIATION, float(rr))]
+    effects = vanilla_effects()
+    for i, (name, edid_, group, addons, dr, er, rr, wt, val, fx, (enchs, kwl, avs), desc, comps, perks) in enumerate(OPTIONS):
+        if name in DROPPED:
+            continue
+        desc = DESCRIPTIONS.get(edid_, desc)
+        props = [p_int(7, 0, group), p_int(6, 2, dr - FRAME_BASE[0]), p_float(4, 2, wt), p_int(5, 2, val),
+                 p_pair(9, ENERGY, float(er - FRAME_BASE[1])), p_pair(9, RADIATION, float(rr - FRAME_BASE[2]))]
         props += [p_form(0, e) for e in enchs] + [p_form(3, k) for k in kwl] + [p_pair(10, av, amount) for av, amount in avs]
+        for key in fx:
+            if key in OWN_ENCH:
+                props.append(p_form(0, OWN_ENCH[key]))
+                if key == "energy":
+                    props.append(p_pair(10, ROBOT_ENERGY_AV, ENERGY_AV_AMOUNT))
+            else:
+                props += effects[key]
         omods.append(record("OMOD", OMOD_ARMOR + i, b"".join([
             text("EDID", "AssaultArmor_" + edid_), text("FULL", name), text("DESC", desc), sub("DATA", omod_data(AP_ARMOR, props)),
             sub("MNAM", struct.pack("<I", MA_FRAME)), sub("LNAM", struct.pack("<I", MISC_ARMOR + i))])))
         miscs.append(loose_mod(MISC_ARMOR + i, "AssaultArmor_" + edid_, "Frame Armor: " + name))
         cobjs.append(record("COBJ", COBJ_MOD + i, b"".join([
-            text("EDID", "co_AssaultMod_Armor_" + edid_), sub("FVPA", b"".join(struct.pack("<II", c, n) for c, n in comps)),
-            sub("CNAM", struct.pack("<I", OMOD_ARMOR + i)), sub("INTV", struct.pack("<HH", 1, 0))])))
+            text("EDID", "co_AssaultMod_Armor_" + edid_), sub("FVPA", b"".join(struct.pack("<II", c, n) for c, n in comps))]
+            + [sub("CTDA", perk_condition(PERK[pk])) for pk in perks]
+            + [sub("CNAM", struct.pack("<I", OMOD_ARMOR + i)), sub("INTV", struct.pack("<HH", 1, 0))])))
     vanilla = vanilla_metal_linings()
     j = 0
     for slot_name, slot_edid, ap, prefixes in LINING_SLOTS:
@@ -692,7 +869,7 @@ def modular_records():
                 + [sub("CNAM", struct.pack("<I", OMOD_LINING + j))] + [sub(k, val) for k, val in v["recipe"] if k == "INTV"])))
             j += 1
     print("modular frame: %d armor options, %d lining options in %d slots, %d loose mods, ARMO %08X, %d model entries" % (
-        len(ARMOR_OPTIONS), j, len(LINING_SLOTS), len(miscs), MODF_ARMO, sum(len(e) + 2 for _, e in groups)))
+        len(OPTIONS), j, len(LINING_SLOTS), len(miscs), MODF_ARMO, sum(len(e) + 2 for _, e in groups)))
     if OMOD_LINING + j > 0x03000B00 or MISC_LINING + j > 0x03000C00 or COBJ_LINING + j > 0x03001000:
         raise SystemExit("FAIL: more lining options than the id blocks hold")
     return keywords, armo, omods, cobjs, miscs
@@ -725,11 +902,13 @@ def build():
     pl_arma, _ = plate_records(base, NON_PLAYABLE)             # only the addons are used: the plates are bound into the Stealth suit
     armas += pl_arma
     p_kws, p_omods, p_cobjs = paint_records()
+    o_spells, o_perks, o_mgefs, o_enchs = own_effect_records()
     m_kws, m_armo, m_omods, m_cobjs, m_miscs = modular_records()
     armos.append(m_armo)
-    groups = [("KYWD", [keyword_ap()] + p_kws + m_kws), ("MGEF", [mgef_jump()]),
+    groups = [("KYWD", [keyword_ap()] + p_kws + m_kws), ("MGEF", [mgef_jump()] + o_mgefs),
               ("ENCH", [ench(ENCH_JUMP, "AssaultHydraulicJump", "Hydraulic Jump Assist", MGEF_JUMP, JUMP_MAGNITUDE),
-                        ench(ENCH_FALL, "AssaultHydraulicFall", "Hydraulic Shock Absorbers", MGEF_FALLING, 100.0)]),
+                        ench(ENCH_FALL, "AssaultHydraulicFall", "Hydraulic Shock Absorbers", MGEF_FALLING, 100.0)] + o_enchs),
+              ("SPEL", o_spells), ("PERK", o_perks),
               ("ARMO", armos), ("ARMA", armas), ("OMOD", [omod_systems()] + p_omods + m_omods), ("MISC", m_miscs), ("COBJ", [recipe(), recipe_actuated()] + p_cobjs + m_cobjs)]
     count = sum(len(r) for _, r in groups) + len(groups)
     header = record("TES4", 0, b"".join([
