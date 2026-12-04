@@ -18,7 +18,7 @@ All repos are under the GitHub account `voodoogroves`.
 
 ## Brainstorming
 
-Ideas start as `scratch/<idea>/` in Rhodes, one folder or file per idea. It is not known up front whether an idea is one project, so don't promote it to its own repo until it needs one. Current scratch folders: `pax`, `regalia-of-mystery`.
+Ideas start as `scratch/<idea>/` in Rhodes, one folder or file per idea. It is not known up front whether an idea is one project, so don't promote it to its own repo until it needs one. Current scratch folders: see `scratch/`.
 
 ## How work flows
 
