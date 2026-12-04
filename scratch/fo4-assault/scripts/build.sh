@@ -23,7 +23,17 @@ mkdir -p "$EXTRACT/robot" "$EXTRACT/wet" "$EXTRACT/stealth-dominator" "$MOD/Mesh
 # The robot's own body parts and the factory armor plates.
 (cd "$EXTRACT/stealth-dominator" && "$BAUNPACK" "$FO4/Data/DLCRobot - Main.ba2" -- dlc01_legsassaultron dlc01_torsoassaultron dlc01_armleftassaultron dlc01_armrightassaultron legleftarmorassaultronupper legrightarmorassaultronupper >/dev/null)
 (cd "$EXTRACT/stealth-dominator" && "$BAUNPACK" "$FO4/Data/Fallout4 - Meshes.ba2" -- actors/robot/parts/legleftarmorassaultronlow actors/robot/parts/legrightarmorassaultronlow actors/robot/parts/frontarmorassaultron actors/robot/parts/reararmorassaultron actors/robot/parts/armleftassaultronarmor actors/robot/parts/armrightassaultronarmor >/dev/null)
+# the Wasteland plate tiers (the rough frames), in their own folder
+rm -rf "${EXTRACT:?}/wasteland-all"; mkdir -p "$EXTRACT/wasteland-all"
+(cd "$EXTRACT/wasteland-all" && "$BAUNPACK" "$FO4/Data/DLCRobot - Main.ba2" -- assaultronwasteland >/dev/null)
 python3 -I "$HERE/writebody.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor"
 python3 -I "$HERE/writehydra.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor"
+python3 -I "$HERE/writehydra.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor" 01
+for T in w10 w09 w01 kdevil kraider kgorgon kfury; do python3 -I "$HERE/writehydra.py" "$EXTRACT" "$MOD/Meshes/Assault/Armor" $T; done
 python3 -I "$HERE/buildplugin.py" "$MOD/Assault.esp"
+# the forearm armor's recoloured material and texture (the metal armor's, matched to the plating's colour) (the heavy forearm's spike and clasps use it)
+mkdir -p "$EXTRACT/matcmp" "$EXTRACT/texcmp"
+(cd "$EXTRACT/matcmp" && "$BAUNPACK" "$FO4/Data/Fallout4 - Materials.ba2" -- materials/armor/metal/metalarmor1 >/dev/null)
+for A in "$FO4/Data/Fallout4 - Textures"*.ba2; do (cd "$EXTRACT/texcmp" && "$BAUNPACK" "$A" -- armor/metal/metalarmor1_d actors/sentrybot/wastelandrobotkit_d >/dev/null); done
+python3 -I "$HERE/makeforearm.py" "$EXTRACT" "$MOD"
 echo "built $MOD"

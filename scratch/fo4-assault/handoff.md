@@ -1,93 +1,101 @@
 # Handoff: fo4-assault
 
-Updated: 2026-12-03 (night), from VS Code on Steam Deck. Rewritten whole at the end of a long session; the previous, much longer handoff (with every round's detail) is in `~/Games/assault-build/snapshots/baseline-20261203/handoff.md`.
+Updated: 2026-12-04 (after midnight), from VS Code on Steam Deck. Rewritten whole at the end of a long session. The previous handoff is in git history and in `~/Games/assault-build/snapshots/baseline-20261203/handoff.md`; the whole state of this session (mod, scripts, this file) is in `~/Games/assault-build/snapshots/frames-20261204/`.
 
-Working name **FO4-Assault**. Repo: `~/Repos/fo4-assault-frame` (README only so far; the scripts still live here in `scratch/fo4-assault/scripts/` until the owner says to move them). Never commit game assets (`docs/decisions.md`, 2026-11-24); only the owner commits.
+Working name **FO4-Assault**. Repo: `~/Repos/fo4-assault-frame` (README only; the scripts still live here in `scratch/fo4-assault/scripts/` until the owner says to move them). Never commit game assets (`docs/decisions.md`, 2026-11-24); only the owner commits.
 
-## What it is now
+## What it is
 
-**Assaultron frames worn as underarmor, on the Assaultron's own metal body.** The player's body is hidden (body slot 33) and replaced by the game's own robot torso, legs and arms (the robot is the player's height, so one plain shift places them), with the player's head, a wetsuit neck collar, wetsuit forearm sleeves and wetsuit gloves. Each *frame* is one armor record that bundles the body and its plating (slots 33 to 45), so no other armor layers on it (equipping vanilla chest, arm or leg armor takes the whole frame off) and nothing can be worn on a normal body by itself. Vanilla female body only (owner, 2026-12-02); male is untested.
+**Assaultron frames worn as underarmor, on the Assaultron's own metal body** (the game's robot torso, legs and arms replace the player's body; the player's head, wetsuit neck collar, forearm sleeves and gloves stay). Each *frame* is one armor record bundling the body and its plating (slots 33 to 45), so nothing layers on it. Vanilla female body only. Every frame carries the **Paint** slot (18 free robot-workbench colours).
 
-**Two frames (owner, 2026-12-03: separate frames, one per type; Voltaic and Actuated later):**
-| Item | ID | What it is | Stats |
+**Ten frames in the plugin, all installed and seen in game** (console: `help "Assault Frame" 4 ARMO`, then `player.additem <id> 1`; light plugin, ids may show as `fe...`):
+
+| Frame | ARMO | What it is | Owner's verdict |
 |---|---|---|---|
-| **Assault Frame - Stealth** | ARMO `03000818` | the robot body with the game's factory Assaultron armor plates (the Assaultron Dominator's own set) bound in, plus gloves | 71 / 71 / 22 (damage, energy, radiation), weight 24 |
-| **Assault Frame - Hydraulic** | ARMO `03000850` | the Automatron Hydraulic frame (front armor, back power pack, waist ring, legs with hoses and swivels, arm armor) on the same body; no head, no hands | 225 / 225 / 75, built-in systems (see below), recipe at the chemistry station |
+| Stealth | `03000818` | robot body + factory Assaultron plates (71/71/22) | built earlier |
+| Hydraulic | `03000850` | Automatron Hydraulic frame (225/225/75, built-in systems, recipe) | built earlier |
+| Actuated | `03000870` | Automatron `_01`: lean back pack, shoulder pads, leg panels | **good: small, no clipping, moves well** |
+| Warmonger | `03000880` | Wasteland tier 10: spikes, wide back drum, long wrapped legs | legs great, chest workable, shoulders close in; **back is large**; "love it" |
+| Merciless | `03000890` | Wasteland tier 09 | technically good; **front, back and shoulders stick out too far on a person**; may not ship; its big plates may suit a power armor frame |
+| Primal | `030008A0` | Wasteland tier 01: flat shield plates, leg cages | technically good, smaller, legs lightly armored; fit on a human unsure; **its forearm look is the winner** |
+| Devil | `030008B0` | Rust Devil kit (front 04, arms 01 and 04, legs 02 and 05) with Primal's rear (01) | good; front and back stick out a bit |
+| Raider | `030008C0` | symmetric mix: front 05, rear 04, arms 02, legs 06 | good; front and back stick out a bit |
+| Gorgon | `030008D0` | the real Gorgon kit: front 09, rear 08 (wide spiked fan), arms 10 and 09, legs 10 | legs and right arm loved |
+| **Fury** | `030008E0` | the owner's mash-up: front 04, rear 08 pulled to half depth, arms 09 plus the Raider's shoulder cap (tier 02, 85%), Gorgon legs | **"I really like this one"** |
 
-Both carry the **Paint** slot: 18 paint mods (Original Finish, No Paint, Dark Gray, Brown, Black, Dark Green, Pink, Yellow, White, Red, Orange, Manila, Gray, Olive Green, Light Blue, Dark Blue, Blue, Aqua), free, each one the game's own robot-workbench material swap (`DLC01Robot_Base<Colour>`). Naming rule: `Assault Frame - <Type>`.
+Owner: "all of these look good and move good, but I'm not sure we'd use any of them; we may include them for completeness." Naming rule `Assault Frame - <Name>`. **Stats on every new frame are placeholders** (rough frames 400 / 28 / 100 / 30, no recipe; Actuated 500 / 26 / 120 / 35 with a vanilla-cost recipe). Owner, 2026-12-03: "don't worry about recipe, ingredients or values / abilities yet, just the looks."
 
-## State of the build (read before doing anything)
+The Wasteland frames are mix-and-match: the Rust Devils are patchworks, not tier sets (Alexandria `fo4-parts-index`: Devil, Demon, Succubus, Hag, Gorgon kits). **Ignore the helms** (owner), "but they are nice to ground the name".
 
-- **Just built, NOT installed:** the cleanup build (2026-12-03). The owner will install and test it. What is in the owner's game right now is the previous build, which still has the old test items (old Hydraulic suit, stealth legs, plate items, test frames, arm-turn test). Build output: `~/Games/assault-build/Assault/`; the earlier whole state: `~/Games/assault-build/snapshots/baseline-20261203/` (mod, scripts, handoff).
-- The cleanup build has: plugin `Assault.esp` (2 ARMO, 12 ARMA, 19 OMOD, 19 COBJ, 3 KYWD, 1 MGEF, 2 ENCH) and 11 models in `Meshes/Assault/Armor/`: `AssaultChassis` (body), `AssaultPlate{Chest,ArmLeft,ArmRight,LegLeft,LegRight}`, `AssaultHydra{Chest,ArmLeft,ArmRight,LegLeft,LegRight}`. All 11 are byte-identical to the snapshot's, so the tuning is unchanged. Nothing else (no materials, textures or other models): everything is the game's own.
-- **Save before loading the cleanup build**: items from the removed records disappear from a save. Removed (IDs never reused): ARMO `03000810` to `03000817`, `03000819` to `0300081F`, `03000860`; ARMA `03000800` to `03000807`, `0300080E`/`0300080F`, `03000861` to `03000864`.
+## The right forearm piece (all seven rough frames: Warmonger to Fury)
+
+Owner asked for a metal cuff on the right forearm of the rough frames only (not Actuated, Voltaic, Hydraulic). Settled after five tries:
+- **Higher-end frames (Warmonger, Merciless, Gorgon, Fury): the vanilla heavy metal armor right forearm** (`armor/metal/farmr_heavy_1`, extracted to `~/Games/assault-build/extracted/metalarm/`); **lower-end (Primal, Devil, Raider): the light one**. The elbow piece is left out (parts whose middle is not 2 units past the elbow along the forearm axis); mid is the same forearm as light.
+- **Base plate: the frame's own material (so it takes paint), UVs wrapped round the forearm from the middle of the flattest large UV island of Warmonger's back drum** (30 triangles, centre u 0.581 v 0.778, 0.0056 texels per unit: the plating's own, soft, density). `FOREARM_LOOK = "barrel"`.
+- **Heavy forearm's spike and its four clasps** (loose parts 7, 9, 28 and 17, 18, 19, 20 of the heavy mesh) keep the vanilla UVs and use a **recoloured, less saturated copy of the metal armor texture** (`makeforearm.py`; `SPIKE_LOOK = "recolour"`, `SATURATION = 0.5`; the spike does not take paint). Owner: "they look good".
+- Tried and shelved (kept behind switches): a generated smooth ring (`makecuff.py`: too smooth, plain), the Raider arm piece shrunk onto the forearm (`forearm_plate`, scoop-shaped), the frame's material with UVs projected from one triangle (`FOREARM_LOOK = "frame"`: streaky, because the patch spilled past its UV island).
 
 ## Build and install
 
 ```
 cd ~/Repos/Rhodes/scratch/fo4-assault/scripts
-bash build.sh            # extracts from the installed game, writes models and plugin to ~/Games/assault-build/Assault (about a minute)
-bash install-mo2.sh      # game CLOSED: clean install into MO2's mod "Assault"; refuses if Fallout4.exe runs
+bash build.sh            # extracts from the installed game, writes models, plugin, forearm material and texture to ~/Games/assault-build/Assault (a few minutes)
+bash install-mo2.sh      # game CLOSED: clean install into MO2's mod "Assault" (Meshes, Materials, Textures, Assault.esp); refuses if Fallout4.exe runs
 ```
-- Run one build at a time with `ulimit -v 6000000` and a `timeout` (memory habit). The installer does a clean install of our folders (so deleted files do not linger) and keeps `meta.ini`.
-- **Install only with the game closed.** Check from the host: `flatpak-spawn --host pgrep -f 'Fallout4\.ex[e]'`. If it runs, queue a background command that waits for it to exit, backs up `mods/Assault` to `~/Games/assault-build/backup-installed-<time>/`, installs, and verifies with `cmp` (done many times this session). The owner says "game is closed, go ahead and install" each time; they unequip and re-equip to refresh models; a fresh `additem` is only a fallback.
-- Console commands (the owner's console shows only about 6 to 8 lines, hence the cleanup): `help "Assault Frame" 4 ARMO` (two lines now), then `player.additem <id> 1`.
-- Needs Automatron and Far Harbor; `baunpack` (`~/.local/bin`), and the Rhodes scripts `scripts/nif/nifpreview.py`, `scripts/esp/esp.py`, `scripts/fo76utils/esmrec.py`.
+- One build at a time, `ulimit -v 6000000`, a `timeout` (there is now also `scripts/run-build.sh` in Rhodes for this). Long builds: run in the background and wait for the notification.
+- **Install ritual:** the owner says "game is closed, go ahead and install". Check `flatpak-spawn --host pgrep -f 'Fallout4\.ex[e]'`, copy `mods/Assault` to `~/Games/assault-build/backup-installed-<time>/`, run the installer (it `diff`s the result), report the count of model files (51 now). Never install without that go-ahead. They unequip and re-equip to refresh models.
+- Needs Automatron and Far Harbor (Nuka-World was only looked at: the Disciples arms were a candidate, never used). Loose files need the Test profile's `fallout4custom.ini` (`bInvalidateOlderFiles=1`, empty `sResourceDataDirsFinal=`): set.
+- Pictures go in `~/Downloads/assault-frames/` (renders: `rough_*`, `catalog_*`, `kit_*`, `fury.png`, `spike_parts.png`, `chain_parts.png`, `cand_*`...). Game-derived: never commit.
 
 ## Scripts (`scratch/fo4-assault/scripts/`)
 
-**Run by `build.sh`:** `writebody.py` (the body, the plates, the wetsuit sleeves and collar; the arm fit; the soft shoulder), `writehydra.py` (the Hydraulic parts; `HIP_KEEP = 1.0` is a switch for pulling the leg hardware in, off), `buildplugin.py` (the plugin).
-**Libraries they use:** `hydraplace.py` (maps a part into the body's space through a shared bone), `cpoints.py` (reads connect points), `writeframe.py` (NIF writer, vertex packing, `build_geometry`, `BONES` map), `writelegs.py` (helpers: `skin_index`, `find`, `merge`), `fitlib.py` (`Body`, arm and leg fits, `rot_to`), `fitshin.py`/`wrapmock.py` (imported by writelegs; geometry helpers).
-**Picture and check tools (not in the build):** `posesim.py` (bends the arm chain from the real skeleton to check separation), `mockup_warmonger.py` (plates on the body), `fitlegs.py`.
-**History, not run:** `makeshadow.py`, `makeblack.py`, `armturn.py` (the lower-arm turn: see below), `poke.py`.
-Extracted game meshes (game-derived, never committed): `~/Games/assault-build/extracted/{robot,wet,stealth-dominator,warmonger,skeleton,skeleton-robot,gloves,pa,paint,vault,...}`. Study pictures: `~/Downloads/assault-stealth-dominator/` and `~/Downloads/assault-warmonger/` (render pictures; the stealth one is the whole body-layer story).
+**Run by `build.sh`:** `writebody.py` (body, plates, sleeves, collar, arm fit; `arm_fit` now also returns the shoulder joint `Hs`), `writehydra.py` (all the frame parts, see below), `buildplugin.py` (the plugin), `makeforearm.py` (the recoloured forearm material and texture).
+**`writehydra.py TIER`:** `10`/`09`/`01` = Automatron Hydraulic/Voltaic/Actuated parts; `w10 w09 w05 w01` = Wasteland plate frames; `kdevil kraider kgorgon kfury ksuccubus kdevil03` = kits (`KITS`: a tier per slot, from the Rust Devils' templates; `EXTRA`/`EXTRA_SCALE` add a part from another tier, scaled about the shoulder joint; `REAR_SQUASH` pulls the rear plate's depth in about the torso's back edge, `REAR_EDGE = -7`). Writes five models per frame (chest, two arms, two legs); a slot a tier lacks is skipped, never written empty. The right-arm model also gets the forearm piece (`CUFF_BY_KIT`, `metal_forearm`, `barrel_look`, `SPIKE_PARTS`).
+**New libraries/tools this session:** `makecuff.py` (generated ring, shelved), `makeforearm.py`, `renderframe.py` (a build folder's models on the chassis), `renderpart.py` (any model on the chassis), `rendertiers.py`, `rendercatalog.py`, `renderfront.py`, `measurecatalog.py` (placed size of every Wasteland plate option per slot).
+**Changed:** `writeframe.py` (`build_geometry(sources, skin_index, shape_nth, only_nth)` builds one shape of a multi-shape part; `plate_item(..., prefix)` takes a shape-name prefix; `write_piece` honours `item["no_colour"]`), `buildplugin.py` (`frame_records`, `rough_records`, `ROUGH` table; next free ids from `030008F0`).
+Unchanged from the earlier handoff: `hydraplace.py`, `cpoints.py`, `fitlib.py`, `writelegs.py`, `fitshin.py`, `wrapmock.py`, `posesim.py`, `mockup_warmonger.py`, `fitlegs.py`; history: `makeshadow.py`, `makeblack.py`, `armturn.py`, `poke.py`.
 
-## How it is made (the short version; details in Alexandria `fo4-fitting-to-the-player`, `fo4-parts-index`)
+## How it is made (additions to the earlier handoff; the rest is in Alexandria `fo4-fitting-to-the-player`, `fo4-parts-index`)
 
-- **Container:** the Marine wetsuit outfit model (`foutfit.nif`) holds the bone nodes and the skin; every shape is written onto it (`write_piece`), skinned with the container's own skin instance. The robot's bone weights are mapped to human bones (`BONES`); rigid robot parts ride the **swing bone** (`UpperArm_skin`), never the twist bones.
-- **Body:** `dlc01_torsoassaultron`, `dlc01_legsassaultron`, `dlc01_armleft/rightassaultron` with `z' = z * 1.015 - 120.6`. Torso not narrowed. Own UVs and materials (the game's dark weathered Assaultron metal).
-- **Arms:** the robot arm is a 25 unit upper arm and a 6 unit stub (the claw or weapon mount); fitted in two segments on the exact joints read from the skin data (`BSSkin::BoneData`: origin = `-R^T T / s`), the stub aligned by the robot forearm bone's own axis (turned about 35 degrees onto the human forearm), the wetsuit's forearm filling from the stub to the glove (flat cut square to the forearm axis, top ring weighted to the stub's bone, easing over 4 units). **Soft shoulder:** the clavicle-weighted housing parts blend chest-to-collarbone by distance from the body, collarbone share 0.5 (`COLLAR_SHARE`; owner's A/B in game: half, indistinguishable from none in third person, still holds in a block).
-- **Plates:** factory Assaultron armor, no fitting (same shift). **Hydraulic parts:** each part is skinned to the robot skeleton, so it is mapped through a bone it shares with the body (`hydraplace.py`; checked against the factory plates to 0.00 units); connect points do NOT place skinned parts.
-- **Paint:** our own attach point `ap_Assault_Paint` (`03000826`) and target keyword `ma_Assault_Paint` (`03000827`); OMOD property MaterialSwaps (armor property index 13, value type 4 formid, function 2 add, flag 441); recipes have no components (vanilla paints are free).
-- **Hydraulic built-in systems** (OMOD `03000824`, attach point `03000820`, default object template): Strength +2 and Endurance +2; falling damage +100 (ENCH `03000823`); jump height +2.5 (MGEF `03000821`, ENCH `03000822`); Strengthened x3 (limb +60), Weighted, Dense (vanilla enchantments). Keyword `ma_armor_Combat_Torso` (`00121FBD`) is on the Hydraulic so the systems mod attaches.
-- **ID map (our file's number is 03; light plugin, console IDs start `fe...`):** ARMO `818`, `850`; ARMA `808` (body), `809` to `80D` (plates), `851` to `856` (Hydraulic, `856` its body addon); KYWD `820` (systems AP), `826` (paint AP), `827` (paint target); MGEF `821`; ENCH `822`, `823`; OMOD `824` (systems), `828` to `839` (paints); COBJ `825` (Hydraulic recipe), `83A` to `84B` (paint recipes). **Next free: `0300084C` to `0300084F`, then from `03000870`. Never reuse a retired ID.**
+- **The shared-bone method (`hydraplace.py`) places every Wasteland and construction part.** A plain body shift is only right for some (Warmonger's front and rear; the arms and legs); the front and rear of tiers 05, 08 and 09 end at the feet or far out without it.
+- **Voltaic (`_09`) parts have two shapes**: an animated emissive effect shape (`BSEffectShaderProperty` with float controllers, the electric glow) and a normal lit one. The writer handles only lit shaders, so the glow is skipped; the lit shape builds fine (rendered, not in the plugin).
+- **Vanilla player armor needs no fitting**: it shares the wetsuit's skin space and bones, so `plate_item` copies its vertex bytes and weights onto the container (metal armor shapes are named `FArmR_...`, hence the prefix).
+- **Measured plate sizes** (placed, depth y, behind negative): torso depth is about 12 each side. Compact options: front 01 (19 deep), 03 (22), 04 (23); rear 01 (14 deep), 04 (22, only 26 wide), 03 (24); arms 02, 01, 04, 05 (about 20 wide); legs 01, 02, 05. Big: rear 05/07/09 (34 deep), rear 08 (a 110 wide fan, 42 deep), front 09 (35), arms 03/06/08/10 (30+ wide), legs 09/10 (fins 29 behind). Warmonger, Merciless and Sinister share near-identical legs.
 
-## Decisions made with the owner (2026-12-02/03)
+## Decisions made with the owner this session (2026-12-03/04)
 
-- The robot's own body is the body layer (a "body replacer" outfit), not plates over the human body; plates-over-body failed (flat, off the leg, chrome) and is also why Graf's sets look thick.
-- One bound record per frame; separate frames per type; naming `Assault Frame - <Type>`. Old human-body Hydraulic suit dropped.
-- **Take some built-in capabilities off each frame and give each a handful of customisation choices** (mod slots, below); the base stays light.
-- Keep the antenna on the rear plate. No helmet (the game's Assaultron helmet can be worn). Hands: the player's, in wetsuit gloves.
-- **No lower-arm turn, no hip-hardware pull-in; release note instead: "idle animations may clip with larger armor pieces".** (Tried: at rest the hand passes through the Hydraulic hip motor disc; turning the lower arm 10 degrees moves the visible hand about 3 units out but the Pip-Boy sits wrong and held weapons are out of the hand. `armturn.py` and `HIP_KEEP` are the shelved options.) A custom race with its own skeleton is the real long-term route to a different rest pose (power armor does it), maybe later; no Fallout 4 mod was found that swaps idles by worn armor; the Creation Kit "Subgraphs" page was unreadable (403).
-- Vanilla armor over a frame equips but clips (chest worst, then standard-combat arms, shoulders, lower legs; heavy combat armor better): accepted; bound frames make it moot.
-- The Warmonger plates (Wasteland tier 10) fit the robot body natively (the same shift) and could return as a plate tier; the PAX session has since dropped PAX's third set (see `docs/decisions.md`). Not planned for the frames yet.
+- Three Automatron tiers are not three frames: only silhouettes that read as different are built. Stealth, Actuated, Hydraulic done; **Voltaic: owner definitely wants it** (with the glow).
+- Rough set = Warmonger (top), Merciless (middle), Primal (low) first, then more from unseen pieces (Devil with Primal's back, Raider), the Gorgon (to see the fan back), and **Fury**, the owner's mash-up of the parts they like.
+- Fury changes asked for: Gorgon legs, Merciless arm on both sides, a closer front with flair (front 04 chosen), the rear plate's brace shortened and pulled forward (0.5 depth), the Raider's shoulder cap on top of the arms (shrunk 15%), a right-forearm cuff.
+- **Power armor idea:** the big shoulder/arm plates (Merciless, Primal) could fit a power armor frame; PAX's first release is fixed at two sets (`docs/decisions.md`), so this waits for a later release. Not logged.
+- Wanted later (owner, "at some point"): **Unarmored** (the base model with no plates) and **Nukatron** (needs a different, white suit or texture for the hands and neck collar than the wetsuit).
+- The Rust Devils kit table is saved in Alexandria (`fo4-parts-index`, draft branch).
 
 ## Next, in order
 
-1. **Owner installs the cleanup build and tests** (checklist below). Fix what they report.
-2. **Mod slots and presets** (agreed in principle, to tune): named attach points on each frame ("Left Arm Mod", "Right Arm Mod", "Chest Mod", "Leg Mod"; the workbench lists slots by the attach point's name, as our "Paint" proves), each with None plus two mundane options (small armor-rating steps like the metal armor ladder, craftable with steel and adhesive, gated by Armorer ranks as the robot workbench is) and two or three presets reusing the game's own legendary armor effects (vanilla OMODs `mod_Legendary_Armor_*` point at ENCH records we can reference as the Hydraulic suit references vanilla ones): Chameleon, Less Damage Standing Still, Less Damage Blocking/Sprinting, Low Health Slows Time, Reflect Damage, Resistances Rise as Health Falls, Fall Damage Immunity, Speed, AP Regeneration, AP Cost, Strength and Endurance, Agility and Perception, Luck. **Hydraulic keeps Strength +2 and Endurance +2 built in (its identity); the jump assist, fall protection, limb reinforcement, Weighted and Dense become choices** in the leg, arm and chest slots; Stealth keeps none built in (owner to confirm). Offer each preset in one slot only (no stacking). Technical: ARMO OMOD properties seen: Enchantments idx 0, Keywords idx 3, Rating idx 6, AddonIndex idx 7, ActorValues idx 10, ColorRemappingIndex idx 12, MaterialSwaps idx 13; armor mod COBJs have no workbench/category fields (CNAM omod, FVPA, optional perk CTDA, INTV); `omod_systems()` in `buildplugin.py` is the working pattern; test each preset in game (some dynamic ones need conditions on the perk entry, per `fo4-gotchas-records`). A visual add-on needs connect points in our models (not authored; stretch); a model swap per slot is limited because the item has one addon index.
-3. **Voltaic (`_09`) and Actuated (`_01`) frames** by the same shared-bone method (`hydraplace.py` / `writehydra.py` take a tier; the `assaultronconstruction*_09/_01.nif` parts are extracted by `build.sh`'s robot pattern). Hands and head for the Hydraulic were left out.
-4. Release prep: description and notes (the animation-clipping line), licensing per `docs/decisions.md` (2026-11-26), the Alexandria note on animation limits (proposed, not saved: armor cannot change the rest pose; options and what was researched).
-5. Open smaller items: the Stealth frame's gloves/sleeves/collar are the wetsuit's (black) and unpainted by design; first-person arms are not touched; male characters untested (the body is skinned to the female bones; shoulder joints differ); Nukatron colours (separate Nuka-World part models in `meshes/actors/dlc04/nukatron/`, no paint record) not mined; heel (a cup was tried and removed; the robot foot is the foot now, the owner says feet and ankles look good).
+1. **Owner decides what ships** (all ten frames, or fewer; Fury is the favourite). Tune from their screenshots: usually one slot swap per round (slots are independent; the kit table and `CUFF_BY_KIT` are the knobs). Fury's knobs: `REAR_SQUASH["kfury"]` (0.5; try 0.35 or 0.25), `EXTRA_SCALE["kfury"]` (0.85).
+2. **Voltaic**: build `writehydra.py 09` into the plugin (ids from `03000900`); the glow is the open piece of work (an effect-shader shape writer, or leave it plain).
+3. **Unarmored** (quick: the body and gloves, no plates, still paintable) and **Nukatron** (extract Nuka-World's `meshes/actors/dlc04/nukatron/` parts, no paint record; find a white glove and collar source).
+4. **Mod slots and presets** (agreed in principle; values deferred until the looks are done): see the earlier handoff's item 2 text, kept in `~/Games/assault-build/snapshots/baseline-20261203/handoff.md`. `omod_systems()` in `buildplugin.py` is the working pattern; Hydraulic keeps Strength and Endurance +2 built in.
+5. Release prep: description and notes (the "idle animations may clip with larger armor pieces" line, the back plates sticking out), licensing per `docs/decisions.md` (2026-11-26).
+6. Graduate the scripts to `fo4-assault-frame/build/` when the owner says.
 
-## Owner's test checklist for the cleanup build
+## Unverified (say so; do not claim in game)
 
-1. Save; install; `help "Assault Frame" 4 ARMO` shows two lines; add and equip each.
-2. Stealth: one equip gives body, five plates, gloves; vanilla chest, arm or leg armor takes the whole frame off; paint options show at an armor workbench and each is free.
-3. Hydraulic: chest with back unit, waist ring, legs with hoses and swivels follow the animation; arm armor follows the arm; the built-in effects show (Strength and Endurance +2, falling, jump, limb); the recipe at the chemistry station builds it.
-4. Shoulders in a block and running in third person (soft shoulder), the stub and sleeve at the elbow and wrist, the collar at the back of the neck.
-5. Report with screenshots, no menu open, same camera angle when comparing.
+- Paint on the Wasteland frames' plating and on the forearm's base plate (believed to work: same material; the Actuated's yellow was seen); the recoloured spike and clasps do NOT take paint.
+- The barrel wrap is soft (about 11 pixels per unit, the plating's own density); the owner called the result good.
+- Male characters; first-person arms; clipping with capes and backpacks behind the wide backs.
 
 ## Working with the owner (see `refs/working-with-chris.md`, memory notes)
 
-- Terse, opinion first. They test in game and send screenshots; **one change per round**, and when unsure build an A/B pair and let them pick (the shoulder test settled in one trip). Show pictures or numbers before building; say plainly what is unverified. They decide scope ("not bothering" is a fine answer to an expensive fix).
-- **Measure, do not guess:** the arm and shoulder took many rounds until the joints were read from the skin data and the bone hierarchy from `skeleton.nif`; the Hydraulic placement took four tries until the shared-bone method was found and validated on a known part. Check a method on something whose answer is known.
-- Ask before: installing (always), deleting records or files they might hold, saving to Alexandria (propose where, then save). Alexandria notes saved this session (uncommitted, branch `draft`): `fo4-fitting-to-the-player` (robot body as body layer, shared-bone mapping, soft shoulder, joints from skin data), `fo4-gotchas-build`, `fo4-parts-index` (plate tier table, robot paint, Dominator facts).
-- Pre-release: breaking saves for cleanup is acceptable if they are told first.
+- Terse, opinion first; **replies about one screen** (long material goes in a file). They test in game and send screenshots, usually several at once; they may reply "ok" and keep posting. **One change per round**; when unsure, build several options and put them on different frames (it worked well: "put some of the options on different models, I can look at the various ones and say which looks best, your choice").
+- **Measure, do not guess**: render, then measure (placed sizes, UV islands, part extents along the forearm axis), then build. A render shows shape, not texture: say what a render cannot show. Several failures this session were silent (an empty model written for a missing path; a stale picture from a crashed build): check the output, not just the exit code.
+- Borrow the game's own shapes and textures over generated ones (the generated cuff ring failed twice); when a texture is wrong, recolour the authored one before projecting UVs.
+- Ask before: installing (always), deleting files they might hold. Alexandria memory may be written without asking (standing permission); `docs/decisions.md` needs approval.
 
 ## Open questions
 
-- Which presets, which slot, what costs and perk gates (item 2).
-- Does Stealth keep any built-in effect?
-- Hydraulic head frame and hands: wanted back, and how?
-- Graduate scripts to the repo `fo4-assault-frame` (`build/`): when the owner says.
+- Which frames ship; whether the three Wasteland frames that stick out (Merciless, Devil, Raider) stay "for completeness".
+- Voltaic's glow: how far to go.
+- Nukatron: which white suit or texture for the hands and collar.
+- Hydraulic head frame and hands (left out): wanted back?
