@@ -69,11 +69,17 @@ Optional shortcuts. The phase line already steers a session; a keyword at the st
 
 A reset is a rewrite of the spec and the handoff, not another layer. No building while it runs. A note that says "this section wins" means the reset is not finished.
 
+| Who | Does |
+|---|---|
+| **Owner** | Says what changed, approves what is retired, approves the spec |
+| **Opus** | Finds the conflicts, rewrites the spec and handoff, retires the old documents |
+| **A fresh Sonnet session** | The cold read. Sonnet builds from these documents, so they have to be clear to Sonnet; the writer would fill its own gaps. |
+
 1. **Align.** The owner says what we learned and what changes. The session lists every place the documents and code disagree with it.
 2. **Rewrite.** The production spec, the build sheets and the handoff are written fresh. Nothing in them says "supersedes".
-3. **Retire.** Superseded notes and decision lines move to Alexandria `historical/<project>/`. `decisions.md` keeps only what still holds.
+3. **Retire.** Show the owner the list of what would move and wait for a yes. Then superseded notes and decision lines move to Alexandria `historical/<project>/`. `decisions.md` keeps only what still holds.
 4. **List the gaps.** Where the code does not match the spec yet, it becomes a numbered work item, so old code is not read as intent.
-5. **Cold read.** A new session gets **produce** `<item>` and says what it would build, without building. If a retired idea comes back, find the document it came from and return to step 3. When it passes, the handoff's first line becomes `Phase: Production`.
+5. **Cold read.** A new Sonnet session gets **produce** `<item>` and says what it would build, without building. If a retired idea comes back, find the document it came from and return to step 3. When it passes, the handoff's first line becomes `Phase: Production`.
 
 Small tuning in production edits the sheet directly. A change to a shared rule is a reset, however small, and it says what happens to finished items: updated, or left alone on purpose.
 
