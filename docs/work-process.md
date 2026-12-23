@@ -102,6 +102,36 @@ Small tuning in production edits the sheet directly.
 
 **A small change to one shared rule** does not need a reset: edit the rule in the production spec, list the finished items it affects and what happens to each (updated, or left alone on purpose), and get the owner's yes. A change of direction, or one that makes several rules or documents wrong, is a full reset.
 
+## Session habits
+
+From a look back over the saved sessions, 2026-12-23.
+
+- **End at the first compaction.** Finish the piece in hand, then **wrap up** and start a fresh session.
+- **Two misses, then change the method.** After two failed tries at the same thing, stop nudging. Offer a simpler design, ask for a marked-up picture, or suggest dropping it.
+- **A test card with every install.** One short block: what to tick, whether to re-craft the piece, the one thing that changed, what the owner should see.
+- **Agree on directions once.** Say "toward the helmet / hand / center line" plus an amount in units. The owner's dots and arrows on a picture beat words.
+
+## Which model
+
+Opus decides, Sonnet builds. This is a judgment, not a measured result: nearly all work before 2026-12-23 ran on Sonnet. The Pharos verdigris skin is the first trial.
+
+| Sonnet | Opus |
+|---|---|
+| Building from a clear spec or sheet | Resets and spec rewrites |
+| Nudges to placement and color, renders, installs | The first pass on a model merge or a new skin |
+| Recipes, names, text, number tuning | Balance across all the sets; a suit's design approach |
+| Lookups, commits, PRs, handoffs | New mechanisms nobody has proven |
+| Cold reads | Bugs that survive two Sonnet tries |
+
+When Sonnet misses twice, start a fresh Opus session with a short problem statement, not the long history.
+
+**First pass on a merge or a skin,** before building:
+
+1. Find two or three real objects in the game files with the look, show them, and sample their colors.
+2. Map what each part and each grey of the texture controls, and say what stays untouched. For a merge, confirm the center line and the joins.
+3. Say whether a palette can do it or it needs its own texture. A palette turns each grey into one color, so a two-color look (verdigris over bronze) only works if the greys already fall in the right places.
+4. Render options with the real texture on, not flat color. The owner picks one, then it is built.
+
 ## Snags
 
 In any phase: stop and ask. In production this includes anything the spec does not cover. Do not fill the gap with a guess or with an old document.
