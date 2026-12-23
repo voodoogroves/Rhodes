@@ -3,6 +3,7 @@
 Start cold. Read `docs/decisions.md` and `refs/` before acting.
 
 - **Context prep:** the first time a project is named or touched, before acting on it, run `python3 ~/Repos/Rhodes/scripts/memory/memindex.py ~/Repos/<project>`. Read each "Read now" doc whole, then the project README and what it points to; read a lookup whole only when the task matches it. Report in two lines. Spec: `docs/memory-system.md`.
+- **Phase and keywords:** when a message starts with **sketch**, **prototype**, **reset**, **produce**, **stop the line**, **where are we** or **wrap up**, read `docs/work-process.md` and follow that row: it sets the phase, what to read and what to leave alone. Name the phase in the first reply.
 - New knowledge: propose where it belongs (Alexandria memory, the project repo, or `docs/decisions.md`) and wait for approval.
 - On "mine" or "curate" (memory maintenance), follow section 7 of `docs/memory-system.md`.
 - **Where work goes:** Rhodes holds cross-project material (decisions, refs, shared scripts, the memory system) and brainstorming for ideas that have no repo yet. Once a project has a repo, all its work (spec, `docs/handoff.md`, build scripts, tests) goes in that repo, not in Rhodes. Sessions start in `~/Repos`, so name the project and work in its repo. Renders, proofs and throwaway scripts go in the repo's git-ignored `work/` folder (`work/renders/<topic>/`), never `~/Downloads`. Decision: `docs/decisions.md`, 2026-12-04.
