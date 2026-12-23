@@ -46,6 +46,22 @@ A session reads that line first. It sets what is true, what is allowed and what 
 
 Match weight to stakes: a one-item mod needs only the spec.
 
+## Handoffs on a bigger project
+
+One handoff is a bind point once several items are in work: every session reads all of it and every branch edits it. Split it by item (for PAX, one per set).
+
+| File | Answers | Edited by |
+|---|---|---|
+| `docs/handoff.md` | What phase is the project in, and where is each item? The phase line, then one line per item with a link. | A session that starts or finishes an item, or changes its phase |
+| `docs/<item>/handoff.md` | Where is this item now, and what is next? About 20 lines: phase, branch, built, played, next step, open questions. | Only the session working on that item |
+| `docs/<item>/sheet.md` | What should this item be? | The owner approves changes |
+
+- **Only active items have a handoff.** When one is done, what was learned goes to its home, the item's handoff is deleted (git keeps it), and its line in the main one says done.
+- **Shared rules stay out of item handoffs.** They live in the production spec, once.
+- **Reserve shared numbers first.** Before work starts on an item, give it its own block (record ids, for a mod) on `main`, so two branches cannot take the same ones.
+- **Item detail stays in the item's folder,** not in the roadmap, which is the other file every branch edits.
+- A small project keeps the single handoff.
+
 ## Keywords
 
 Optional shortcuts. The phase line already steers a session; a keyword at the start of a message, plus the project or item, says which job this is. The table also shows what each kind of job reads.
@@ -53,12 +69,12 @@ Optional shortcuts. The phase line already steers a session; a keyword at the st
 | Say | Read | Leave alone | Finish with |
 |---|---|---|---|
 | **sketch** `<idea>` | The idea's notes | Build code | Notes updated, open questions in one place |
-| **prototype** `<item>` | Handoff, the item's notes, matching lookups; the production spec if there is one | Other items' notes, the log | What was built, what was played, what we learned |
-| **reset** `<project>` | Everything current: handoff, spec, notes, decisions, the build tables | Nothing | The reset steps below |
-| **produce** `<item>` | Handoff, production spec, that item's sheet, the build map | Notes, roadmap, log, `historical/` | Checks passed, play checklist handed over, handoff rewritten |
+| **prototype** `<item>` | Main handoff, the item's handoff and notes, matching lookups; the production spec if there is one | Other items' handoffs and notes, the log | What was built, what was played, what we learned |
+| **reset** `<project>` | Everything current: every handoff, spec, notes, decisions, the build tables | Nothing | The reset steps below |
+| **produce** `<item>` | Main handoff, production spec, the item's handoff and sheet, the build map | Other items, notes, roadmap, log, `historical/` | Checks passed, play checklist handed over, the item's handoff rewritten |
 | **stop the line** | What is needed to explain the problem | The build | The problem, the options, a recommendation. Then wait. |
-| **where are we** | Handoff only | The rest | Phase, item in hand, next step, open calls. A few lines. |
-| **wrap up** | What changed this session | The rest | Handoff rewritten, facts proposed for a home, what was not verified |
+| **where are we** | Main handoff, plus the item's if one is named | The rest | Phase, item in hand, next step, open calls. A few lines. |
+| **wrap up** | What changed this session | The rest | The item's handoff rewritten (the main one if there is no item), facts proposed for a home, what was not verified |
 
 - Context prep still runs first: its "Read now" docs and `docs/decisions.md` are read in every phase.
 - Already in use and unchanged: **log this**, **mine**, **curate**.
@@ -93,6 +109,7 @@ In any phase: stop and ask. In production this includes anything the spec does n
 |---|---|
 | A retired idea comes back | The cold read, at each reset. Between resets, nothing mechanical. |
 | An item breaks a shared rule | The project's build checks, once they exist. Any rule broken twice becomes a check. |
+| Two branches take the same ids | The block reserved on `main` first; a build check for duplicates, once it exists |
 | A rule goes in unproven | Its **to prove** mark; production waits for it |
 | The phase line is missing or out of date | The first reply names the phase; the owner notices. Easy to script later. |
 | The wrong phase, or too much reading | The first reply names the phase and what was read; the owner notices |
