@@ -8,6 +8,7 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 | Item | State |
 |---|---|
 | **Fetcher** (working name): a grenade that comes back and pulls loose items to you | Idea, below |
+| **Teleport grenade**: throw it and you go where it lands | Idea (owner, 2026-12-24), below |
 | **Arm blades as fist weapons** | Idea, notes in PAX, below |
 | **A mace and/or an axe** | Idea (owner, 2026-12-24) |
 | **A very large wrench** | Idea (owner, 2026-12-24), below |
@@ -37,6 +38,25 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 - [ ] Many items at once: does pulling them stutter? Containers and bodies stay out; another looting mod's author says they often froze the game
 - [ ] It takes the grenade slot, so frags have to be swapped out
 
+### The teleport grenade
+
+**Owner:** throw it, and you go to the spot. **It does not replenish:** each one is used up, so the crafting cost is the price: a complex recipe, and **every grenade takes one synth component**.
+
+**Proven by others, so the idea works in Fallout 4:**
+- *Blink Grenades* (Nexus 19065) moves the player to where the grenade lands. It fixed a permanent falling animation along the way. Its "Infinity" version returns to the inventory after each throw and costs action points, which is the Fetcher's comeback too.
+- *Teleport Grenades and Missiles* (Nexus 50573) says it goes through solid objects.
+- Learn from how they behave; write our own records and scripts.
+
+**Same base as the Fetcher (assistant, untested):** grenade, projectile, explosion, an object left at the landing spot, and a script on it. One moves items to the player, the other moves the player there. Build that base once.
+
+**To check:**
+- [ ] In power armor: does the move work, and does the suit land cleanly?
+- [ ] No stuck falling animation, no fall damage
+- [ ] Landing inside a wall, under the map, or behind a locked door that a quest needs shut
+- [ ] Companions: left behind, or do they catch up?
+- [ ] How many synth components can a player really get? If few, one craft could make two or three grenades (proposed)
+- [ ] Sapper's longer throws make this one much stronger too: is that still fine?
+
 ### Arm blades as fist weapons
 
 Blades that count as unarmed weapons, so the suit keeps the unarmed block. The method and the one thing to check first (which animation type blocks like unarmed) are in `fo4-pax` `docs/attachments/notes.md`, last section. That stays the source until this pack has a repo.
@@ -60,4 +80,5 @@ Test Sapper's longer throws in PAX first. Then a throwaway plugin with only the 
 - A mace, an axe, or both?
 - Do items land at your feet or go straight into your inventory? "Towards you" reads as at your feet.
 - Which loose items count: everything, or only ammo and junk?
+- Teleport grenade: what else goes in the recipe besides the synth component?
 - When does it get its own repo?
