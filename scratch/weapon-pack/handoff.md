@@ -63,7 +63,9 @@ Blades that count as unarmed weapons, so the suit keeps the unarmed block. The m
 
 ### The very large wrench
 
-Sapper's tool bonus in PAX goes by a list of exact weapons, so a brand new weapon would not be on it. One way to keep the two mods apart (assistant, untested): make the wrench a workbench mod for the vanilla **Sledgehammer**, which is two-handed and already on the list. It would then count as a tool with nothing linking the mods.
+Sapper's tool bonus in PAX goes by a list of exact weapons, so a brand new weapon would not be on it. One way to keep the two mods apart (assistant, untested): make the wrench a workbench mod for a vanilla weapon that is already on the list. It would then count as a tool with nothing linking the mods.
+
+**Owner (2026-12-24): the Sledgehammer or the Pipe Wrench, either works.** The Sledgehammer is two-handed, which suits something very large. The Pipe Wrench is one-handed: the natural upgrade, but swung in one hand. Proposed: Sledgehammer first.
 
 ### Power armor mods
 
