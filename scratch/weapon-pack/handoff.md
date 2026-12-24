@@ -1,0 +1,51 @@
+# Handoff: Fallout 4 weapon pack
+Updated: 2026-12-24, from claude.ai on the phone
+
+## State
+
+A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-24). No repo yet, nothing built. The two are loosely coupled: each works without the other, and a PAX suit can make something in the pack better without either one naming the other.
+
+| Item | State |
+|---|---|
+| **Fetcher** (working name): a grenade that comes back and pulls loose items to you | Idea, below |
+| **Arm blades as fist weapons** | Idea, notes in PAX, below |
+
+### The Fetcher
+
+**Owner:**
+- Throw it and you get another.
+- It pulls **loose items** near where it lands toward you. Not enemies.
+- It needs the perk that shows the throwing arc, so the arc is the aim.
+- Low range and speed to start. PAX's Sapper throws farther (its Handy torso speeds up anything thrown), so the grenade gets better in that suit.
+
+**How it might work (assistant, nothing tested):**
+1. The grenade does no damage. Where it lands, its explosion leaves an invisible marker.
+2. A script on the marker finds loose items nearby and moves them to the player. Plain Papyrus, no script extender.
+3. The same script gives the grenade back, so only one is in the air at a time.
+4. The recipe asks for Demolition Expert 2, the vanilla perk that shows the arc.
+
+**Why a grenade:** plain scripts cannot read what is in the crosshairs, and the interact distance is a game-wide setting that needs the script extender to change in play. A grenade knows where it landed.
+
+**To check:**
+- [ ] Can an explosion leave a scripted marker, and does the script run?
+- [ ] A grenade that never goes off is not given back: keep the recipe cheap, or give it back another way
+- [ ] Does a harmless blast anger settlers?
+- [ ] Skip owned items, so it never steals
+- [ ] Many items at once: does pulling them stutter? Containers and bodies stay out; another looting mod's author says they often froze the game
+- [ ] It takes the grenade slot, so frags have to be swapped out
+
+### Arm blades as fist weapons
+
+Blades that count as unarmed weapons, so the suit keeps the unarmed block. The method and the one thing to check first (which animation type blocks like unarmed) are in `fo4-pax` `docs/attachments/notes.md`, last section. That stays the source until this pack has a repo.
+
+## Next
+
+Test Sapper's longer throws in PAX first. Then a throwaway plugin with only the Fetcher: land, pull one item, come back.
+
+## Open questions
+
+- The pack's name, and the Fetcher's.
+- What else goes in it?
+- Do items land at your feet or go straight into your inventory? "Towards you" reads as at your feet.
+- Which loose items count: everything, or only ammo and junk?
+- When does it get its own repo?
