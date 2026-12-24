@@ -9,6 +9,9 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 |---|---|
 | **Fetcher** (working name): a grenade that comes back and pulls loose items to you | Idea, below |
 | **Arm blades as fist weapons** | Idea, notes in PAX, below |
+| **A mace and/or an axe** | Idea (owner, 2026-12-24) |
+| **A very large wrench** | Idea (owner, 2026-12-24), below |
+| **Power armor mods**, at some point | Idea (owner, 2026-12-24), below |
 
 ### The Fetcher
 
@@ -38,14 +41,23 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 
 Blades that count as unarmed weapons, so the suit keeps the unarmed block. The method and the one thing to check first (which animation type blocks like unarmed) are in `fo4-pax` `docs/attachments/notes.md`, last section. That stays the source until this pack has a repo.
 
+### The very large wrench
+
+Sapper's tool bonus in PAX goes by a list of exact weapons, so a brand new weapon would not be on it. One way to keep the two mods apart (assistant, untested): make the wrench a workbench mod for the vanilla **Sledgehammer**, which is two-handed and already on the list. It would then count as a tool with nothing linking the mods.
+
+### Power armor mods
+
+**Owner:** some PAX-style effects as mods you can slot where you want. **The assistant's reading, confirm:** ordinary workbench mods for any power armor, for players who want an effect without wearing the PAX suit. Open: which effects, and whether the suits' special ones (torso and helmet) stay out so the suits keep their identity.
+
 ## Next
 
 Test Sapper's longer throws in PAX first. Then a throwaway plugin with only the Fetcher: land, pull one item, come back.
 
 ## Open questions
 
-- The pack's name, and the Fetcher's.
-- What else goes in it?
+- The pack's name, and the Fetcher's. With power armor mods in it, "weapon pack" may no longer fit.
+- Which effects become power armor mods?
+- A mace, an axe, or both?
 - Do items land at your feet or go straight into your inventory? "Towards you" reads as at your feet.
 - Which loose items count: everything, or only ammo and junk?
 - When does it get its own repo?
