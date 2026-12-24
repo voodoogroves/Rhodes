@@ -40,7 +40,7 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 
 ### The teleport grenade
 
-**Owner:** throw it, and you go to the spot. No earlier written note of it was found.
+**Owner:** throw it, and you go to the spot. **It does not replenish:** each one is used up, so the crafting cost is the price.
 
 **Proven by others, so the idea works in Fallout 4:**
 - *Blink Grenades* (Nexus 19065) moves the player to where the grenade lands. It fixed a permanent falling animation along the way. Its "Infinity" version returns to the inventory after each throw and costs action points, which is the Fetcher's comeback too.
@@ -79,5 +79,5 @@ Test Sapper's longer throws in PAX first. Then a throwaway plugin with only the 
 - A mace, an axe, or both?
 - Do items land at your feet or go straight into your inventory? "Towards you" reads as at your feet.
 - Which loose items count: everything, or only ammo and junk?
-- Teleport grenade: does it come back like the Fetcher, and does it cost action points?
+- Teleport grenade: what does one cost to craft?
 - When does it get its own repo?
