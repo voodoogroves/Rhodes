@@ -15,7 +15,8 @@ flowchart TD
     L -->|"the spec does not allow it"| X{"<b>Stop the line</b><br/>owner decides"}
     X -->|"drop it, stay in spec"| L
     X -->|"try it"| P
-    X -->|"change the spec"| R
+    X -->|"small rule change"| L
+    X -->|"change of direction"| R
     L -->|"release scope is done"| V["<b>Release</b><br/>tag, package, publish"]
 ```
 
@@ -56,9 +57,9 @@ One handoff is a bind point once several items are in work: every session reads 
 | `docs/<item>/handoff.md` | Where is this item now, and what is next? About 20 lines: phase, branch, built, played, next step, open questions. | Only the session working on that item |
 | `docs/<item>/sheet.md` | What should this item be? | The owner approves changes |
 
-- **Only active items have a handoff.** When one is done, what was learned goes to its home, the item's handoff is deleted (git keeps it), and its line in the main one says done.
+- **Only active items have a handoff.** When one is done, what was learned goes to its home, a short dated entry goes at the top of `docs/handoff-log.md`, then the item's handoff is deleted and its line in the main one says done.
 - **Shared rules stay out of item handoffs.** They live in the production spec, once.
-- **Reserve shared numbers first.** Before work starts on an item, give it its own block (record ids, for a mod) on `main`, so two branches cannot take the same ones.
+- **Reserve shared numbers first.** Before work starts on an item, give it its own block (record ids, for a mod), merged by PR to the branch that work starts from, so two branches cannot take the same ones.
 - **Item detail stays in the item's folder,** not in the roadmap, which is the other file every branch edits.
 - A small project keeps the single handoff.
 
@@ -97,7 +98,39 @@ A reset is a rewrite of the spec and the handoff, not another layer. No building
 4. **List the gaps.** Where the code does not match the spec yet, it becomes a numbered work item, so old code is not read as intent.
 5. **Cold read.** A new Sonnet session gets **produce** `<item>` and says what it would build, without building. If a retired idea comes back, find the document it came from and return to step 3. When it passes, the handoff's first line becomes `Phase: Production`.
 
-Small tuning in production edits the sheet directly. A change to a shared rule is a reset, however small, and it says what happens to finished items: updated, or left alone on purpose.
+Small tuning in production edits the sheet directly.
+
+**A small change to one shared rule** does not need a reset: edit the rule in the production spec, list the finished items it affects and what happens to each (updated, or left alone on purpose), and get the owner's yes. A change of direction, or one that makes several rules or documents wrong, is a full reset.
+
+## Session habits
+
+From a look back over the saved sessions, 2026-12-23.
+
+- **End at the first compaction.** Finish the piece in hand, then **wrap up** and start a fresh session.
+- **Two misses, then change the method.** After two failed tries at the same thing, stop nudging. Offer a simpler design, ask for a marked-up picture, or suggest dropping it.
+- **A test card with every install.** One short block: what to tick, whether to re-craft the piece, the one thing that changed, what the owner should see.
+- **Agree on directions once.** Say "toward the helmet / hand / center line" plus an amount in units. The owner's dots and arrows on a picture beat words.
+
+## Which model
+
+Opus decides, Sonnet builds. This is a judgment, not a measured result: nearly all work before 2026-12-23 ran on Sonnet. The Pharos verdigris skin is the first trial.
+
+| Sonnet | Opus |
+|---|---|
+| Building from a clear spec or sheet | Resets and spec rewrites |
+| Nudges to placement and color, renders, installs | The first pass on a model merge or a new skin |
+| Recipes, names, text, number tuning | Balance across all the sets; a suit's design approach |
+| Lookups, commits, PRs, handoffs | New mechanisms nobody has proven |
+| Cold reads | Bugs that survive two Sonnet tries |
+
+When Sonnet misses twice, start a fresh Opus session with a short problem statement, not the long history.
+
+**First pass on a merge or a skin,** before building:
+
+1. Find two or three real objects in the game files with the look, show them, and sample their colors.
+2. Map what each part and each grey of the texture controls, and say what stays untouched. For a merge, confirm the center line and the joins.
+3. Say whether a palette can do it or it needs its own texture. A palette turns each grey into one color, so a two-color look (verdigris over bronze) only works if the greys already fall in the right places.
+4. Render options with the real texture on, not flat color. The owner picks one, then it is built.
 
 ## Snags
 
@@ -109,7 +142,7 @@ In any phase: stop and ask. In production this includes anything the spec does n
 |---|---|
 | A retired idea comes back | The cold read, at each reset. Between resets, nothing mechanical. |
 | An item breaks a shared rule | The project's build checks, once they exist. Any rule broken twice becomes a check. |
-| Two branches take the same ids | The block reserved on `main` first; a build check for duplicates, once it exists |
+| Two branches take the same ids | The block reserved and merged first; a build check for duplicates, once it exists |
 | A rule goes in unproven | Its **to prove** mark; production waits for it |
 | The phase line is missing or out of date | The first reply names the phase; the owner notices. Easy to script later. |
 | The wrong phase, or too much reading | The first reply names the phase and what was read; the owner notices |
