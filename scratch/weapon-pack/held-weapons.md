@@ -6,13 +6,33 @@ Consolidated 2026-12-26 from the PAX notes, the weapon pack handoff, Alexandria 
 
 Tags: *(in game)* played; *(read)* read from game or mod files; *(untested)*; *(proposed)* the assistant's idea, not agreed.
 
+## The goal: a left-arm block
+
+**Owner (2026-12-26):** punching in power armor blocks with the **left arm up**. A baton or machete does more of a right-arm parry. These weapons should block with the left arm. The owner thinks WaFists gets this by accident: marked one-handed, but using the unarmed animations.
+
+**That fits what we know.** Two separate settings are involved: the animation type (WaFists changes it to one-handed) and the keywords (WaFists keeps unarmed). A vanilla sword carries its own animation keyword, `Anims1hmWeapon` *(read)*. If the keyword picks the animations and the type only lets the suit equip it, the owner is right *(untested)*.
+
+**Two ways to get it**
+
+| | A. Fist trick | B. Our own mix |
+|---|---|---|
+| How | One-handed type, unarmed keywords, as WaFists | Our own animation keyword: one-handed swings, unarmed block |
+| Block | Left arm, if the owner is right | Left arm |
+| Swing | Punches | Normal weapon swings |
+| Suits | Arm blades | Mace, axe, one-handed wrench |
+| Work | Small: records only | Bigger: animation setup in the Creation Kit |
+
+B is *(proposed, untested)*. The Creation Kit wiki says animation file names are fixed but their folders can change, and that an "additive" race adds data without editing the original (https://falloutck.uesp.net/wiki/Subgraphs), so `PowerArmorRace` could stay untouched. Unknown: whether the unarmed block blends cleanly with one-handed swings.
+
+A two-handed weapon has both hands on the grip, so a left-arm block would mean letting go. Hardest case, not looked into.
+
 ## The weapons
 
 | Weapon | Owner's idea | Base | State |
 |---|---|---|---|
 | **Arm blades** | Blades that count as fists, so the suit keeps the unarmed block (2026-12-19) | New fist weapon records | Method known from another mod, one test first |
-| **Very large wrench** | A very large wrench; Sledgehammer or Pipe Wrench, either works (2026-12-24) | Workbench mod on one of those | Method untested; Sledgehammer first *(proposed)* |
-| **Mace and/or axe** | One or both (2026-12-24) | Not chosen | A name only |
+| **Very large wrench** | A very large wrench; Sledgehammer or Pipe Wrench, either works (2026-12-24) | Workbench mod on one of those | Method untested. The left-arm block favors the Pipe Wrench *(proposed; replaces Sledgehammer first)* |
+| **Mace and axe** | Both, maybe (2026-12-26) | Not chosen; one-handed fits the block best *(proposed)* | A name only |
 
 ## Arm blades
 
@@ -20,7 +40,7 @@ Tags: *(in game)* played; *(read)* read from game or mod files; *(untested)*; *(
 
 **How.** The WaFists mod (Nexus 25358) makes fist weapons work in the suit with new weapon records: animation type 1 (one-handed sword) instead of 0 (hand to hand), unarmed keywords kept *(read; that this is the cause is inferred)*.
 
-**The catch, test first.** Type 1 may bring back the one-handed block, which defeats the purpose. Find out which type both equips in the suit and blocks like fists *(untested)*.
+**The catch, test first.** See "The goal" above: does type 1 with unarmed keywords block with the left arm?
 
 **Already learned from the worn claws (November).** That was a different approach: always on, raising punch damage. PAX's worn blades today are looks only. These carry over as looks and recipes:
 
@@ -44,13 +64,14 @@ Full claw history, with record ids: fo4-pax `docs/attachments/notes.md`.
 
 Sapper's tool bonus goes by a list of exact weapons, matched by record, so mods and renaming do not matter. A new weapon would miss the bonus. A workbench mod on a listed weapon should keep it, with nothing linking the two mods *(untested; the list condition itself is also unproven)*.
 
-- **Sledgehammer:** two-handed, suits something very large. On the list.
-- **Pipe Wrench:** one-handed, the natural upgrade. On the list.
+- **Pipe Wrench:** one-handed, so the left arm is free to block. On the list. Now the better fit *(proposed)*. It can still be giant: the suit swings it in one hand.
+- **Sledgehammer:** two-handed, so the left-arm block is a problem. On the list.
+- As a workbench mod, the wrench would have to swap the animation keyword on a vanilla weapon *(untested)*.
 - Super Sledge is **off** the list (owner: strong enough already). Do not base it there.
 
 ## Mace and axe
 
-No notes beyond the wish. To settle: one or both, one-handed or two-handed, vanilla base or new weapon, and what each does that a Super Sledge does not.
+Owner (2026-12-26): both, maybe. To settle: one-handed or two-handed, vanilla base or new weapon, and what each does that a Super Sledge does not.
 
 ## How they meet the PAX suits
 
@@ -73,15 +94,25 @@ Loosely coupled: the suit's bonus applies by weapon type, and neither mod names 
 - On-hit effects need no script (the Scrappy arms' bleed and poison worked) *(in game)*.
 - "Melee" perks name one-handed and two-handed only. Unarmed needs its own condition *(in game)*.
 
-## First test
+## First test *(proposed)*
 
-One throwaway plugin with two fist weapons from the same vanilla model, animation types 0 and 1. In the suit: does each equip, and which block does it show? It decides whether arm blades are possible as imagined. *(proposed)*
+In the suit, block with each in third person, then first person:
+
+1. Bare fists, and a machete: the two blocks to compare.
+2. **WaFists' Deathclaw Gauntlet**, if still installed. Left arm up means route A works, with nothing to build. (Needs Far Harbor.)
+3. If it does not, a throwaway plugin with our own fist weapon, changing one setting at a time.
+
+Then try route B on one plain one-handed weapon before making any models.
+
+## Settled (owner, 2026-12-26)
+
+- Mace and axe: both, maybe, plus the giant wrench.
+- Outside power armor: no preference. Fine if they work, fine if not.
+- Guns: no point unless there is a good way to fire or trigger them. None planned.
 
 ## Open questions
 
-1. A mace, an axe, or both?
-2. Power armor only, or usable outside the suit too?
-3. Which arm blade comes first?
-4. One upgradeable arm blade with swappable blades, or a separate weapon for each?
-5. Does a held weapon cost a SPECIAL point, or only items and perks?
-6. Any guns or heavy weapons? None are in the notes.
+1. Is a one-handed giant wrench good, or does it have to be two-handed?
+2. Which arm blade comes first?
+3. One upgradeable arm blade with swappable blades, or a separate weapon for each?
+4. Does a held weapon cost a SPECIAL point, or only items and perks?

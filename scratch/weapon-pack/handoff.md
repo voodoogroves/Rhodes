@@ -12,7 +12,7 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 | **Fetcher** (working name): a grenade that comes back and pulls loose items to you | Idea, below |
 | **Teleport grenade**: throw it and you go where it lands | Idea (owner, 2026-12-24), below |
 | **Arm blades as fist weapons** | Idea, [`held-weapons.md`](held-weapons.md) |
-| **A mace and/or an axe** | Idea (owner, 2026-12-24), [`held-weapons.md`](held-weapons.md) |
+| **A mace and an axe** (both, maybe) | Idea (owner, 2026-12-26), [`held-weapons.md`](held-weapons.md) |
 | **A very large wrench** | Idea (owner, 2026-12-24), [`held-weapons.md`](held-weapons.md) |
 | **Power armor mods**, at some point | Idea (owner, 2026-12-24), below |
 
