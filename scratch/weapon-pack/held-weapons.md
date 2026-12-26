@@ -1,0 +1,131 @@
+# Held weapons for power armor wearers
+
+Consolidated 2026-12-26 from the PAX notes, the weapon pack handoff, Alexandria and past chats. This is the one place for held weapons until the pack has a repo. Nothing here is built.
+
+**Scope (owner, 2026-12-26): held weapons are definitely not in the initial PAX.** They sit in this separate pack (owner, 2026-12-24): each mod works without the other. Grenades are in [`handoff.md`](handoff.md). Weapons mounted on the suit stay in fo4-pax `docs/secondary-weapons/notes.md`.
+
+Tags: *(in game)* played; *(read)* read from game or mod files; *(untested)*; *(proposed)* the assistant's idea, not agreed.
+
+## The goal: a left-arm block
+
+**Owner (2026-12-26):** punching in power armor blocks with the **left arm up**. A baton or machete does more of a right-arm parry. These weapons should block with the left arm. The owner thinks WaFists gets this by accident: marked one-handed, but using the unarmed animations.
+
+**Why, and how far (owner, 2026-12-26):** third person is enough, because that is when you really see the shield. The left-arm block puts the suit's shield arm in front. In PAX that means Bulwark's and Super T-45's shields, Aegis's ram plate and Pharos's shutters. First person is out of scope.
+
+**That fits what we know.** Two separate settings are involved: the animation type (WaFists changes it to one-handed) and the keywords (WaFists keeps unarmed). A vanilla sword carries its own animation keyword, `Anims1hmWeapon` *(read)*. If the keyword picks the animations and the type only lets the suit equip it, the owner is right *(untested)*.
+
+**Two ways to get it**
+
+| | A. Fist trick | B. Our own mix |
+|---|---|---|
+| How | One-handed type, unarmed keywords, as WaFists | Our own animation keyword: normal swings, unarmed block |
+| Block | Left arm, if the owner is right | Left arm |
+| Swing | Punches | Normal weapon swings |
+| Suits | Arm blades | Mace, axe, wrench |
+| Work | Small: records only | Bigger: animation setup in the Creation Kit |
+
+B is *(proposed, untested)*. The Creation Kit wiki says animation file names are fixed but their folders can change, and that an "additive" race adds data without editing the original (https://falloutck.uesp.net/wiki/Subgraphs), so `PowerArmorRace` could stay untouched. Unknown: whether the unarmed block blends cleanly with the weapon swings.
+
+### Two-handed weapons in the suit
+
+**Owner (2026-12-26):** in third person, power armor swings two-handed weapons in one hand, at medium speed, and many power armor players use that. Player posts and two mod pages agree *(web, not tested here)*:
+
+- **Third person:** every melee weapon uses the same swing animations (Nexus 69751), so a two-hander leaves the left arm free. This replaces the earlier worry that it would have to let go of the grip.
+- **First person:** two-handers stay two-handed and slow. Nexus 43798 gives them the one-handed animation there too, so that has been done.
+
+**What it means:**
+- Third person may need only one block change for mace, axe and wrench alike *(inferred)*. It is worth confirming that the block is shared, not only the swings.
+- It must hang on our own keyword. Changing the shared animations would change every melee weapon in the suit.
+- First person would be the harder half for a two-hander, and is out of scope.
+- **Balance:** a "slow" weapon's damage already lands at medium speed in third person. So slow speed is no real cost there: set damage as if the weapon were medium, with the vanilla Super Sledge as the ceiling *(proposed)*.
+
+## The weapons
+
+| Weapon | Owner's idea | Base | State |
+|---|---|---|---|
+| **Arm blades** | Blades that count as fists, so the suit keeps the unarmed block (2026-12-19) | New fist weapon records | Method known from another mod, one test first |
+| **Very large wrench** | A very large wrench; Sledgehammer or Pipe Wrench, either works (2026-12-24) | Workbench mod on one of those | Method untested; either base (owner, again 2026-12-26). Sledgehammer first *(proposed)* |
+| **Mace and axe** | Both, maybe (2026-12-26) | Not chosen; one- or two-handed both possible | A name only |
+
+## Arm blades
+
+**Why a held weapon.** With a melee weapon in hand, the suit blocks with that weapon. Empty hands give the unarmed block, which the owner likes. Worn blades do not change that, so the blades have to be a fist weapon themselves.
+
+**How.** The WaFists mod (Nexus 25358) makes fist weapons work in the suit with new weapon records: animation type 1 (one-handed sword) instead of 0 (hand to hand), unarmed keywords kept *(read; that this is the cause is inferred)*.
+
+**The catch, test first.** See "The goal" above: does type 1 with unarmed keywords block with the left arm?
+
+**Already learned from the worn claws (November).** That was a different approach: always on, raising punch damage. PAX's worn blades today are looks only. These carry over as looks and recipes:
+
+| Blade | Look the owner liked | Recipe idea |
+|---|---|---|
+| Ritual (sacrificial machete) | Angled, two straps with bolt heads; rough and welded-on *(in game)* | Kremvh's Tooth's blade: fit another blade at the workbench and its loose mod is left over *(in game)*; crafting from it not tried |
+| Officer (electric) | Two flat blades, coil and wires; length right *(in game)* | 2 Chinese Officer Swords, plus twice the electrified mod's materials |
+| Assaultron | Three parallel blades, edge down; a rounded robot-like housing later | 3 Assaultron Blades (owner), which are rare: no vendor found *(read)* |
+| Shishkebab | Two angled blades | Not worked out; flames are the main risk |
+| Officer blades in two laser pistol bodies | "Silly and dangerous", mockup only | Not worked out |
+
+- Blade tips should land between the start and end of the fingers (near 45 along the forearm).
+- Fire and shock on hit were wanted on the Shishkebab and electric ones; neither was built.
+- Owner's recipe rule for the claws: ask for the base weapons and charge the materials, no "build a mod and strip it" step. Kremvh's Tooth is the exception the owner chose.
+- The claws were to cost a SPECIAL point for research. Whether that applies to a held weapon is open.
+- The claw models are positioned on the forearm bone as worn parts. A held weapon needs its own model setup, and a first-person view, which the worn claws never had.
+
+Full claw history, with record ids: fo4-pax `docs/attachments/notes.md`.
+
+## The very large wrench
+
+Sapper's tool bonus goes by a list of exact weapons, matched by record, so mods and renaming do not matter. A new weapon would miss the bonus. A workbench mod on a listed weapon should keep it, with nothing linking the two mods *(untested; the list condition itself is also unproven)*.
+
+- **Sledgehammer:** two-handed, already swung in one hand in third person, and the right size for something giant. On the list. First choice *(proposed)*.
+- **Pipe Wrench:** one-handed in both views, On the list.
+- As a workbench mod, the wrench would have to swap the animation keyword on a vanilla weapon *(untested)*.
+- Super Sledge is **off** the list (owner: strong enough already). Do not base it there.
+
+## Mace and axe
+
+Owner (2026-12-26): both, maybe. To settle: one-handed or two-handed, vanilla base or new weapon, and what each does that a Super Sledge does not.
+
+## How they meet the PAX suits
+
+Loosely coupled: the suit's bonus applies by weapon type, and neither mod names the other. From the PAX sheets; the pairings themselves are untested.
+
+| PAX piece | Arm blades (unarmed) | Wrench, mace, axe (melee) |
+|---|---|---|
+| Hydraulic or Optimized Bracers | To check: vanilla unarmed bonus | No, as far as known |
+| Pack Pouncer and Scrappy helmets (punches bleed) | Expected, if the blades keep the unarmed keyword | No |
+| Crushing Blows training (ignore 10% armor) | Yes | Yes |
+| Berserker war cry (+10% melee damage) | To check: "melee" misses fists unless unarmed is added | Yes |
+| Sapper tool bonus | No | Wrench only |
+| Aegis ram plate (blocking a melee hit) | Yes | Yes |
+
+**Watch power creep:** arm blades could stack bracers, bleed, training and their own effect. On-hit bleed or poison is strongest on fast weapons, since every hit adds one, so keep the blades at medium speed *(proposed)*.
+
+## Building facts that carry over
+
+- A weapon's own enchantment field and weapon-level stats did nothing; effects have to arrive through a **weapon mod** *(in game)*.
+- On-hit effects need no script (the Scrappy arms' bleed and poison worked) *(in game)*.
+- "Melee" perks name one-handed and two-handed only. Unarmed needs its own condition *(in game)*.
+
+## First test *(proposed)*
+
+In the suit, block with each in third person:
+
+1. Wear a shield arm (Bulwark or Super T-45). Bare fists, a machete and a Sledgehammer. Do the machete and Sledgehammer block the same way in third person?
+2. **WaFists' Deathclaw Gauntlet**, if still installed. Left arm up means route A works, with nothing to build. (Needs Far Harbor.)
+3. If it does not, a throwaway plugin with our own fist weapon, changing one setting at a time.
+
+Then try route B on one plain one-handed weapon before making any models.
+
+## Settled (owner, 2026-12-26)
+
+- Mace and axe: both, maybe, plus the giant wrench (one- or two-handed, either).
+- Left-arm block: third person only.
+- Outside power armor: no preference. Fine if they work, fine if not.
+- Guns: no point unless there is a good way to fire or trigger them. None planned.
+
+## Open questions
+
+1. Which arm blade comes first?
+2. One upgradeable arm blade with swappable blades, or a separate weapon for each?
+3. Does a held weapon cost a SPECIAL point, or only items and perks?
