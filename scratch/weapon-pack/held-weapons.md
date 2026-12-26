@@ -10,6 +10,8 @@ Tags: *(in game)* played; *(read)* read from game or mod files; *(untested)*; *(
 
 **Owner (2026-12-26):** punching in power armor blocks with the **left arm up**. A baton or machete does more of a right-arm parry. These weapons should block with the left arm. The owner thinks WaFists gets this by accident: marked one-handed, but using the unarmed animations.
 
+**Why, and how far (owner, 2026-12-26):** third person is enough, because that is when you really see the shield. The left-arm block puts the suit's shield arm in front. In PAX that means Bulwark's and Super T-45's shields, Aegis's ram plate and Pharos's shutters. First person is out of scope.
+
 **That fits what we know.** Two separate settings are involved: the animation type (WaFists changes it to one-handed) and the keywords (WaFists keeps unarmed). A vanilla sword carries its own animation keyword, `Anims1hmWeapon` *(read)*. If the keyword picks the animations and the type only lets the suit equip it, the owner is right *(untested)*.
 
 **Two ways to get it**
@@ -34,7 +36,7 @@ B is *(proposed, untested)*. The Creation Kit wiki says animation file names are
 **What it means:**
 - Third person may need only one block change for mace, axe and wrench alike *(inferred)*. It is worth confirming that the block is shared, not only the swings.
 - It must hang on our own keyword. Changing the shared animations would change every melee weapon in the suit.
-- First person is the harder half for a two-hander.
+- First person would be the harder half for a two-hander, and is out of scope.
 - **Balance:** a "slow" weapon's damage already lands at medium speed in third person. So slow speed is no real cost there: set damage as if the weapon were medium, with the vanilla Super Sledge as the ceiling *(proposed)*.
 
 ## The weapons
@@ -76,7 +78,7 @@ Full claw history, with record ids: fo4-pax `docs/attachments/notes.md`.
 Sapper's tool bonus goes by a list of exact weapons, matched by record, so mods and renaming do not matter. A new weapon would miss the bonus. A workbench mod on a listed weapon should keep it, with nothing linking the two mods *(untested; the list condition itself is also unproven)*.
 
 - **Sledgehammer:** two-handed, already swung in one hand in third person, and the right size for something giant. On the list. First choice *(proposed)*.
-- **Pipe Wrench:** one-handed in both views, so simpler if first person matters. On the list.
+- **Pipe Wrench:** one-handed in both views, On the list.
 - As a workbench mod, the wrench would have to swap the animation keyword on a vanilla weapon *(untested)*.
 - Super Sledge is **off** the list (owner: strong enough already). Do not base it there.
 
@@ -107,9 +109,9 @@ Loosely coupled: the suit's bonus applies by weapon type, and neither mod names 
 
 ## First test *(proposed)*
 
-In the suit, block with each in third person, then first person:
+In the suit, block with each in third person:
 
-1. Bare fists, a machete and a Sledgehammer. Do the machete and Sledgehammer block the same way in third person?
+1. Wear a shield arm (Bulwark or Super T-45). Bare fists, a machete and a Sledgehammer. Do the machete and Sledgehammer block the same way in third person?
 2. **WaFists' Deathclaw Gauntlet**, if still installed. Left arm up means route A works, with nothing to build. (Needs Far Harbor.)
 3. If it does not, a throwaway plugin with our own fist weapon, changing one setting at a time.
 
@@ -118,12 +120,12 @@ Then try route B on one plain one-handed weapon before making any models.
 ## Settled (owner, 2026-12-26)
 
 - Mace and axe: both, maybe, plus the giant wrench (one- or two-handed, either).
+- Left-arm block: third person only.
 - Outside power armor: no preference. Fine if they work, fine if not.
 - Guns: no point unless there is a good way to fire or trigger them. None planned.
 
 ## Open questions
 
-1. Does first person have to show the left-arm block too, or is third person enough?
-2. Which arm blade comes first?
-3. One upgradeable arm blade with swappable blades, or a separate weapon for each?
-4. Does a held weapon cost a SPECIAL point, or only items and perks?
+1. Which arm blade comes first?
+2. One upgradeable arm blade with swappable blades, or a separate weapon for each?
+3. Does a held weapon cost a SPECIAL point, or only items and perks?
