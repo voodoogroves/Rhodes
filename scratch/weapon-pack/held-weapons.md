@@ -16,23 +16,34 @@ Tags: *(in game)* played; *(read)* read from game or mod files; *(untested)*; *(
 
 | | A. Fist trick | B. Our own mix |
 |---|---|---|
-| How | One-handed type, unarmed keywords, as WaFists | Our own animation keyword: one-handed swings, unarmed block |
+| How | One-handed type, unarmed keywords, as WaFists | Our own animation keyword: normal swings, unarmed block |
 | Block | Left arm, if the owner is right | Left arm |
 | Swing | Punches | Normal weapon swings |
-| Suits | Arm blades | Mace, axe, one-handed wrench |
+| Suits | Arm blades | Mace, axe, wrench |
 | Work | Small: records only | Bigger: animation setup in the Creation Kit |
 
-B is *(proposed, untested)*. The Creation Kit wiki says animation file names are fixed but their folders can change, and that an "additive" race adds data without editing the original (https://falloutck.uesp.net/wiki/Subgraphs), so `PowerArmorRace` could stay untouched. Unknown: whether the unarmed block blends cleanly with one-handed swings.
+B is *(proposed, untested)*. The Creation Kit wiki says animation file names are fixed but their folders can change, and that an "additive" race adds data without editing the original (https://falloutck.uesp.net/wiki/Subgraphs), so `PowerArmorRace` could stay untouched. Unknown: whether the unarmed block blends cleanly with the weapon swings.
 
-A two-handed weapon has both hands on the grip, so a left-arm block would mean letting go. Hardest case, not looked into.
+### Two-handed weapons in the suit
+
+**Owner (2026-12-26):** in third person, power armor swings two-handed weapons in one hand, at medium speed, and many power armor players use that. Player posts and two mod pages agree *(web, not tested here)*:
+
+- **Third person:** every melee weapon uses the same swing animations (Nexus 69751), so a two-hander leaves the left arm free. This replaces the earlier worry that it would have to let go of the grip.
+- **First person:** two-handers stay two-handed and slow. Nexus 43798 gives them the one-handed animation there too, so that has been done.
+
+**What it means:**
+- Third person may need only one block change for mace, axe and wrench alike *(inferred)*. It is worth confirming that the block is shared, not only the swings.
+- It must hang on our own keyword. Changing the shared animations would change every melee weapon in the suit.
+- First person is the harder half for a two-hander.
+- **Balance:** a "slow" weapon's damage already lands at medium speed in third person. So slow speed is no real cost there: set damage as if the weapon were medium, with the vanilla Super Sledge as the ceiling *(proposed)*.
 
 ## The weapons
 
 | Weapon | Owner's idea | Base | State |
 |---|---|---|---|
 | **Arm blades** | Blades that count as fists, so the suit keeps the unarmed block (2026-12-19) | New fist weapon records | Method known from another mod, one test first |
-| **Very large wrench** | A very large wrench; Sledgehammer or Pipe Wrench, either works (2026-12-24) | Workbench mod on one of those | Method untested. The left-arm block favors the Pipe Wrench *(proposed; replaces Sledgehammer first)* |
-| **Mace and axe** | Both, maybe (2026-12-26) | Not chosen; one-handed fits the block best *(proposed)* | A name only |
+| **Very large wrench** | A very large wrench; Sledgehammer or Pipe Wrench, either works (2026-12-24) | Workbench mod on one of those | Method untested; either base (owner, again 2026-12-26). Sledgehammer first *(proposed)* |
+| **Mace and axe** | Both, maybe (2026-12-26) | Not chosen; one- or two-handed both possible | A name only |
 
 ## Arm blades
 
@@ -64,8 +75,8 @@ Full claw history, with record ids: fo4-pax `docs/attachments/notes.md`.
 
 Sapper's tool bonus goes by a list of exact weapons, matched by record, so mods and renaming do not matter. A new weapon would miss the bonus. A workbench mod on a listed weapon should keep it, with nothing linking the two mods *(untested; the list condition itself is also unproven)*.
 
-- **Pipe Wrench:** one-handed, so the left arm is free to block. On the list. Now the better fit *(proposed)*. It can still be giant: the suit swings it in one hand.
-- **Sledgehammer:** two-handed, so the left-arm block is a problem. On the list.
+- **Sledgehammer:** two-handed, already swung in one hand in third person, and the right size for something giant. On the list. First choice *(proposed)*.
+- **Pipe Wrench:** one-handed in both views, so simpler if first person matters. On the list.
 - As a workbench mod, the wrench would have to swap the animation keyword on a vanilla weapon *(untested)*.
 - Super Sledge is **off** the list (owner: strong enough already). Do not base it there.
 
@@ -98,7 +109,7 @@ Loosely coupled: the suit's bonus applies by weapon type, and neither mod names 
 
 In the suit, block with each in third person, then first person:
 
-1. Bare fists, and a machete: the two blocks to compare.
+1. Bare fists, a machete and a Sledgehammer. Do the machete and Sledgehammer block the same way in third person?
 2. **WaFists' Deathclaw Gauntlet**, if still installed. Left arm up means route A works, with nothing to build. (Needs Far Harbor.)
 3. If it does not, a throwaway plugin with our own fist weapon, changing one setting at a time.
 
@@ -106,13 +117,13 @@ Then try route B on one plain one-handed weapon before making any models.
 
 ## Settled (owner, 2026-12-26)
 
-- Mace and axe: both, maybe, plus the giant wrench.
+- Mace and axe: both, maybe, plus the giant wrench (one- or two-handed, either).
 - Outside power armor: no preference. Fine if they work, fine if not.
 - Guns: no point unless there is a good way to fire or trigger them. None planned.
 
 ## Open questions
 
-1. Is a one-handed giant wrench good, or does it have to be two-handed?
+1. Does first person have to show the left-arm block too, or is third person enough?
 2. Which arm blade comes first?
 3. One upgradeable arm blade with swappable blades, or a separate weapon for each?
 4. Does a held weapon cost a SPECIAL point, or only items and perks?
