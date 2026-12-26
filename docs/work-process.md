@@ -90,7 +90,7 @@ A reset is a rewrite of the spec and the handoff, not another layer. No building
 |---|---|
 | **Owner** | Says what changed, approves what is retired, approves the spec |
 | **Opus** | Finds the conflicts, rewrites the spec and handoff, retires the old documents |
-| **A fresh Sonnet session** | The cold read. Sonnet builds from these documents, so they have to be clear to Sonnet; the writer would fill its own gaps. |
+| **A fresh Sonnet session** | The cold read. The documents have to be clear to a reader who was not there; the writer would fill its own gaps. |
 
 1. **Align.** The owner says what we learned and what changes. The session lists every place the documents and code disagree with it.
 2. **Rewrite.** The production spec, the build sheets and the handoff are written fresh. Nothing in them says "supersedes".
@@ -113,17 +113,24 @@ From a look back over the saved sessions, 2026-12-23.
 
 ## Which model
 
-Opus decides, Sonnet builds. This is a judgment, not a measured result: nearly all work before 2026-12-23 ran on Sonnet. The Pharos verdigris skin is the first trial.
+Opus builds, Sonnet does routine sessions. Measured from the saved sessions on 2026-12-25 (Sonnet 5.5 from 2026-12-09, Opus 5.6 from 2026-12-23):
 
-| Sonnet | Opus |
+| Per merged PR with code in it | Sonnet (40 PRs) | Opus (18 PRs) |
+|---|---|---|
+| Owner's messages | 37 | 11 |
+| Tokens | 21M | 8M |
+| Cost at API list prices | $5.02 | $4.74 |
+
+About the same cost, with a third of the back-and-forth. Opus costs about 3x more per active hour, so it may reach plan limits sooner. This is early evidence: two and a half days of Opus, starting from a fresh balance plan, with some layouts not yet played. **Recheck around 2027-01-08**, counting any rework on those layouts.
+
+| Sonnet, in its own session | Opus |
 |---|---|
-| Building from a clear spec or sheet | Resets and spec rewrites |
-| Nudges to placement and color, renders, installs | The first pass on a model merge or a new skin |
-| Recipes, names, text, number tuning | Balance across all the sets; a suit's design approach |
-| Lookups, commits, PRs, handoffs | New mechanisms nobody has proven |
-| Cold reads | Bugs that survive two Sonnet tries |
+| Lookups, docs and text edits | Building, tuning and installing |
+| Names, descriptions, page copy | Model merges, skins, placement |
+| Cold reads | Balance, resets and spec rewrites |
+| Branch and PR cleanup | New mechanisms nobody has proven |
 
-When Sonnet misses twice, start a fresh Opus session with a short problem statement, not the long history.
+Do not switch models mid-session for a small job like a merge: the new model has to reload the whole context. Finish it where you are.
 
 **First pass on a merge or a skin,** before building:
 
