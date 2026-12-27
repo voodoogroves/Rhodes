@@ -4,7 +4,7 @@ Ideas from a chat on the phone, 2026-12-27. Nothing is built or tested. **(owner
 
 **The question (owner):** why is there no pipe Gatling, or big drum pipe minigun? Perhaps there was no role for one.
 
-**The answer we like (owner: "maybe that is the answer"):** no new gun. Workbench parts turn a pipe gun into a heavy weapon.
+**The answer we like (owner: "maybe that is the answer"):** for the pipe rifle, no new gun. Workbench parts turn it into a heavy weapon. The 4 x 6 revolver below is its own weapon.
 
 **The role (proposed):** the first heavy gun you build yourself, fed by the .38 everyone hoards. A choice, not an upgrade. Raiders could carry it too, Kaiju's crew included.
 
@@ -32,22 +32,48 @@ Ideas from a chat on the phone, 2026-12-27. Nothing is built or tested. **(owner
 
 Automatic fire is about 127 shots per 10 seconds, so 48 rounds last about 4 seconds and 150 about 12.
 
-## 2. The pipe revolver
-**Owner:** the same treatment. Either a fast six-shooter, then the reload, or **4 x 6**: four revolvers turning like a Gatling laser, then the reload.
+## 2. The 4 x 6: four pipe revolvers on a fan motor
+No name yet. "Box Fan" and "Quad Six" are proposed.
 
-- The pipe revolver: 24 damage, .45, 6 rounds, slow, and no capacity mods at all *(web)*.
-- **4 x 6 = 24 rounds (proposed as the one to build).** It is the only capacity upgrade the gun would have, and it looks like nothing else.
-- The fast six could be the same gun's cheap version: a receiver that empties six quickly (proposed).
-- By the same rule as the drum rifle: damage stays the revolver's own, VATS cost goes up (proposed).
-- **Harder than the drum rifle:** it needs automatic fire, which we found no revolver receiver for, a turning cluster, and a reload that makes sense for four cylinders.
+**What it is (owner):** four pipe revolvers turning like a Gatling laser, 24 shots, then the reload. Hold the trigger and it keeps firing.
+
+**How it is built**
+- **Take the rotation from the Gatling laser (owner).** Swap its laser parts for the pipe revolvers and their wood blocks, and the high-tech back for a battery and fan parts.
+- So it is **its own weapon, a copy of the Gatling laser's records (proposed)**, not a workbench mod. That should bring the spin, automatic fire, the heavy pose and Heavy Gunner with it *(untested)*.
+- **Five fans (owner).** One big fan with blades turns the assembly. A small fan motor, a little cone, sits on the back of each cylinder.
+- **The small four are only for show (owner).** Butt the front of the motor housing against the back of the cylinder and size it to fit. Scale evenly, no stretching (proposed).
+- **Reload (owner): a battery and an ammo box.** The box is the game's loose 5mm ammo model, and it shows on the gun too.
+- **Do it as one pack (owner: "love the cheaper version"):** battery and ammo box duct-taped together, swapped in one move with an animation the game already has. A real two-step reload, battery then box, needs new animation; maybe later.
+- Proposed: 5mm crossed out on the box and .45 painted over it.
+
+**Recipe (owner, "at least"):** 4 pipe revolvers, 5 fans, a battery, maybe duct tape, steel. Real junk items where the game has them (proposed).
+
+**Numbers.** The pipe revolver: 24 damage, .45, 6 rounds, slow, no capacity mods *(web)*. Damage stays the revolver's own and VATS cost goes up, as for the drum rifle (proposed).
+
+**Mods (owner: normal; faster with less damage; heavy or a caliber upgrade).** All hold 24. The numbers are proposed:
+
+| Mod | Damage | Shots a second | Damage a load |
+|---|---|---|---|
+| Normal, .45 | 24 | 3 | 576 |
+| Overclocked fan | 18 | 5 | 432 |
+| Heavy caliber, .308 | 36 | 2 | 864 |
+
+A fast six-shooter on a normal pipe revolver was the owner's other idea. Not picked up since; it would need automatic fire, and we found no such receiver for the revolver.
 
 ## Test first
 1. A stock mod with no new model that only swaps the keywords. Does the pose change? Does Heavy Gunner raise the damage, and Commando not?
 2. The automatic receiver adds its own keyword. Can the stock take it off, or do both perks stack? One mod that stacks them on purpose reaches 400% (Nexus 4895) *(web)*.
 3. The heavy pose needs a handle in the right place, or the hands float.
 4. Can the stock open a slot that the big drum needs?
-5. Revolver: can a mod make it fire automatically?
+
+For the 4 x 6:
+5. Are the Gatling laser's barrels separate parts that can be swapped, or one piece?
+6. Does the spin follow the fire rate? It has to slow to about 3 shots a second without looking broken.
+7. Can the big fan's blades ride on the same spin?
+8. The minigun's and the Gatling laser's reloads side by side: whose hands land where the pack sits? Does the minigun's reload work with the Gatling laser's pose?
+9. Is there a good battery item, and a fan, to put in the recipe?
 
 ## Open
 - How many rounds in the drum, and one size or several?
-- The fast six, the 4 x 6, or both?
+- The 4 x 6's name.
+- Which to build first? The 4 x 6 may be the easier one, if a copy of the Gatling laser works.
