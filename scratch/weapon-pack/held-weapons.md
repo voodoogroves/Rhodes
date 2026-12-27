@@ -37,7 +37,7 @@ B is *(proposed, untested)*. The Creation Kit wiki says animation file names are
 - Third person may need only one block change for mace, axe and wrench alike *(inferred)*. It is worth confirming that the block is shared, not only the swings.
 - It must hang on our own keyword. Changing the shared animations would change every melee weapon in the suit.
 - First person would be the harder half for a two-hander, and is out of scope.
-- **Balance:** a "slow" weapon's damage already lands at medium speed in third person. So slow speed is no real cost there: set damage as if the weapon were medium, with the vanilla Super Sledge as the ceiling *(proposed)*.
+- **Balance:** a "slow" weapon's damage already lands at medium speed in third person. So slow speed is no real cost there: set damage as if the weapon were medium, with the vanilla Super Sledge as the baseline.
 
 ## The weapons
 
@@ -71,6 +71,28 @@ B is *(proposed, untested)*. The Creation Kit wiki says animation file names are
 - The claws were to cost a SPECIAL point for research. Whether that applies to a held weapon is open.
 - The claw models are positioned on the forearm bone as worn parts. A held weapon needs its own model setup, and a first-person view, which the worn claws never had.
 
+### What each blade does (2026-12-26, late)
+
+- **Assaultron blades: like the puncturing power fist (owner).** All physical, ignores armor.
+- **Shishkebab: like the heating coil power fist (owner).** Part physical, part fire.
+- **Puncturing is the better power fist mod (owner)**, for the armor penetration. It is 15% *(read)*.
+- **Hydraulic Bracers must not add to these weapons (owner):** far too strong. So the puncher suits stay best with bare fists, and other suits get a punching weapon *(proposed)*.
+- **Starting numbers *(proposed)*:** Assaultron 35 damage and 15% penetration; Shishkebab 20 physical and 20 fire, with no extra burn. One trick a weapon.
+- Officer blades as shock and the ritual blade as bleed were offered; not answered.
+
+| Vanilla *(web)* | Base damage | Speed |
+|---|---|---|
+| Super Sledge | 40 | Slow |
+| Deathclaw Gauntlet | 25 | Medium |
+| Sledgehammer | 23 | Slow |
+| Power Fist | 20 | Medium |
+| Baseball Bat | 16 | Slow |
+
+- The Super Sledge is the baseline (owner), not the ceiling: with Nuka-World's mods, bats and sledgehammers beat it *(web)*.
+- In third person in the suit, fists lose their speed advantage, since everything swings at medium.
+- The gauntlet's extra claw adds damage and a chance to disarm; no stagger or bleed listed *(web)*.
+- Sources disagree on modded damage. Read the real numbers on the Deck.
+
 Full claw history, with record ids: fo4-pax `docs/attachments/notes.md`.
 
 ## The very large wrench
@@ -92,7 +114,7 @@ Loosely coupled: the suit's bonus applies by weapon type, and neither mod names 
 
 | PAX piece | Arm blades (unarmed) | Wrench, mace, axe (melee) |
 |---|---|---|
-| Hydraulic or Optimized Bracers | To check: vanilla unarmed bonus | No, as far as known |
+| Hydraulic or Optimized Bracers | Hydraulic must not add (owner); check whether it does | No, as far as known |
 | Pack Pouncer and Scrappy helmets (punches bleed) | Expected, if the blades keep the unarmed keyword | No |
 | Crushing Blows training (ignore 10% armor) | Yes | Yes |
 | Berserker war cry (+10% melee damage) | To check: "melee" misses fists unless unarmed is added | Yes |
@@ -109,6 +131,8 @@ Loosely coupled: the suit's bonus applies by weapon type, and neither mod names 
 
 ## First test *(proposed)*
 
+With a WaFists gauntlet, also check the damage with and without Hydraulic Bracers, by hitting something and not only by the Pip-Boy.
+
 In the suit, block with each in third person:
 
 1. Wear a shield arm (Bulwark or Super T-45). Bare fists, a machete and a Sledgehammer. Do the machete and Sledgehammer block the same way in third person?
@@ -122,10 +146,10 @@ Then try route B on one plain one-handed weapon before making any models.
 - Mace and axe: both, maybe, plus the giant wrench (one- or two-handed, either).
 - Left-arm block: third person only.
 - Outside power armor: no preference. Fine if they work, fine if not.
-- Guns: no point unless there is a good way to fire or trigger them. None planned.
+- Guns: no point in suit-mounted ones without a good way to fire them. Handheld ones: [`pipe-guns.md`](pipe-guns.md) (2026-12-27).
 
 ## Open questions
 
-1. Which arm blade comes first?
+1. Which arm blade comes first? Assaultron is proposed: plain metal, no flames.
 2. One upgradeable arm blade with swappable blades, or a separate weapon for each?
 3. Does a held weapon cost a SPECIAL point, or only items and perks?
