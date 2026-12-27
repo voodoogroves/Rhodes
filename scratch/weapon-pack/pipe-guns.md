@@ -4,7 +4,7 @@ Ideas from a chat on the phone, 2026-12-27. Nothing is built or tested. **(owner
 
 **The question (owner):** why is there no pipe Gatling, or big drum pipe minigun? Perhaps there was no role for one.
 
-**The answer we like (owner: "maybe that is the answer"):** for the pipe rifle, no new gun. Workbench parts turn it into a heavy weapon. The 4 x 6 revolver below is its own weapon.
+**The answer we like (owner: "maybe that is the answer"):** for the pipe rifle, no new gun. Workbench parts turn it into a heavy weapon. The 4 x 6 revolver and the organ gun below are their own weapons. Each of the game's three pipe guns gets a heavy version: rifle, revolver, bolt-action.
 
 **The role (proposed):** the first heavy gun you build yourself, fed by the .38 everyone hoards. A choice, not an upgrade. Raiders could carry it too, Kaiju's crew included.
 
@@ -60,6 +60,30 @@ No name yet. "Box Fan" and "Quad Six" are proposed.
 
 A fast six-shooter on a normal pipe revolver was the owner's other idea. Not picked up since; it would need automatic fire, and we found no such receiver for the revolver.
 
+## 3. The organ gun: six barrels that play a tune
+**What it is (owner):** a volley gun, called an organ gun. One rapid volley of six shots, then a reload every time.
+
+**How it is built**
+- **A ring of six barrels on the Broadsider's chassis (owner's idea; the ring over a row, 3 x 2 or triangle is agreed by going on with it).** It never turns, so it does not look like the 4 x 6 (proposed).
+- **Barrels from the pipe bolt-action, .308 (proposed).** Long barrels are fine (owner).
+- **Ammo: plain loose .308, no new ammo (owner).** Six fast shots use six rounds, so nothing special is needed.
+- **One loading port, and plumbing carries the rounds to the barrels (owner).**
+- **Horns and pipes on the model, a pipe for each note (owner).** Count the different notes, not all of them; tunes repeat. Pipes shorter than the barrels, all different lengths, between and around them; one or two horns on top, facing forward (proposed). The excuse: gas from the shots blows the pipes (proposed).
+
+**The reload is the real limit (owner).** Like the handmade's clip, the repeating rifle or a revolver (owner). Proposed:
+- Standard: the repeating rifle's, six rounds thumbed into the port, about 5 s.
+- Upgrade: the handmade's clip, about 3 s.
+
+**Numbers.** The pipe bolt-action does 34 *(web)*, so a volley is about 204 if everything hits (proposed; by the drum rifle's rule, damage stays the base gun's own). The Broadsider does 108 *(web)*. VATS cost goes up, as for the others (proposed).
+
+**The tune**
+- **The opening of MacPherson's Lament, sped up (owner)**, played on an existing Fallout horn sound (owner). More than eight notes is fine (owner).
+- MacPherson was a Scottish outlaw and fiddler, hanged in 1700; the story is that he played it before his execution and broke his fiddle *(web)*.
+- **Notes:** the University of Aberdeen has sheet music, as "Macpherson's Rant": https://www.abdn.ac.uk/elphinstone/resources/muckle-sangs/macphersons-rant/ . Versions differ; the owner picks by ear.
+- **The tune is not tied to the shots (proposed):** it starts with the volley and runs on into the reload.
+- Build the notes from the horn. Do not sample a modern recording; the tune is old, recordings are not (proposed).
+- Other tunes as mods, or for a unique: The World Turned Upside Down is also a good name for one (proposed). The owner's list also had Brennan on the Moor and Wild Rover.
+
 ## Test first
 1. A stock mod with no new model that only swaps the keywords. Does the pose change? Does Heavy Gunner raise the damage, and Commando not?
 2. The automatic receiver adds its own keyword. Can the stock take it off, or do both perks stack? One mod that stacks them on purpose reaches 400% (Nexus 4895) *(web)*.
@@ -73,7 +97,15 @@ For the 4 x 6:
 8. The minigun's and the Gatling laser's reloads side by side: whose hands land where the pack sits? Does the minigun's reload work with the Gatling laser's pose?
 9. Is there a good battery item, and a fan, to put in the recipe?
 
+For the organ gun:
+10. Do the repeating rifle's or the handmade's reload hands work with the Broadsider's pose? The big one.
+11. Does one tap fire all six, or only one or two? It should commit to the whole volley.
+12. Does the reload cut off the tune? If so, it has to be a sound of its own.
+13. Which Fallout horn, and can the game shift its pitch, so one sound makes every note?
+14. Can the muzzle flash move around the ring? The middle is fine if not.
+
 ## Open
 - How many rounds in the drum, and one size or several?
 - The 4 x 6's name.
+- The organ gun: how many notes, and so how many pipes?
 - Which to build first? The 4 x 6 may be the easier one, if a copy of the Gatling laser works.
