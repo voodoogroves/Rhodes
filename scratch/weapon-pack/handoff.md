@@ -1,18 +1,22 @@
 # Handoff: Fallout 4 weapon pack
-Updated: 2026-12-24, from claude.ai on the phone
+Updated: 2026-12-27, from claude.ai on the phone
 
 ## State
 
 A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-24). No repo yet, nothing built. The two are loosely coupled: each works without the other, and a PAX suit can make something in the pack better without either one naming the other.
 
+**Held weapons are definitely not in the initial PAX** (owner, 2026-12-26). Their notes are together in [`held-weapons.md`](held-weapons.md).
+
 | Item | State |
 |---|---|
 | **Fetcher** (working name): a grenade that comes back and pulls loose items to you | Idea, below |
 | **Teleport grenade**: throw it and you go where it lands | Idea (owner, 2026-12-24), below |
-| **Arm blades as fist weapons** | Idea, notes in PAX, below |
-| **A mace and/or an axe** | Idea (owner, 2026-12-24) |
-| **A very large wrench** | Idea (owner, 2026-12-24), below |
+| **Arm blades as fist weapons** | Idea, [`held-weapons.md`](held-weapons.md) |
+| **A mace and an axe** (both, maybe) | Idea (owner, 2026-12-26), [`held-weapons.md`](held-weapons.md) |
+| **A very large wrench** | Idea (owner, 2026-12-24), [`held-weapons.md`](held-weapons.md) |
 | **Power armor mods**, at some point | Idea (owner, 2026-12-24), below |
+
+**Moved out (owner, 2026-12-27):** pipe weapons are a mod of their own, [`../pipe-weapons/handoff.md`](../pipe-weapons/handoff.md).
 
 ### The Fetcher
 
@@ -57,16 +61,6 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 - [ ] How many synth components can a player really get? If few, one craft could make two or three grenades (proposed)
 - [ ] Sapper's longer throws make this one much stronger too: is that still fine?
 
-### Arm blades as fist weapons
-
-Blades that count as unarmed weapons, so the suit keeps the unarmed block. The method and the one thing to check first (which animation type blocks like unarmed) are in `fo4-pax` `docs/attachments/notes.md`, last section. That stays the source until this pack has a repo.
-
-### The very large wrench
-
-Sapper's tool bonus in PAX goes by a list of exact weapons, so a brand new weapon would not be on it. One way to keep the two mods apart (assistant, untested): make the wrench a workbench mod for a vanilla weapon that is already on the list. It would then count as a tool with nothing linking the mods.
-
-**Owner (2026-12-24): the Sledgehammer or the Pipe Wrench, either works.** The Sledgehammer is two-handed, which suits something very large. The Pipe Wrench is one-handed: the natural upgrade, but swung in one hand. Proposed: Sledgehammer first.
-
 ### Power armor mods
 
 **Owner:** some PAX-style effects as mods you can slot where you want. **The assistant's reading, confirm:** ordinary workbench mods for any power armor, for players who want an effect without wearing the PAX suit. Open: which effects, and whether the suits' special ones (torso and helmet) stay out so the suits keep their identity.
@@ -79,7 +73,7 @@ Test Sapper's longer throws in PAX first. Then a throwaway plugin with only the 
 
 - The pack's name, and the Fetcher's. With power armor mods in it, "weapon pack" may no longer fit.
 - Which effects become power armor mods?
-- A mace, an axe, or both?
+- Held weapons: their questions are in [`held-weapons.md`](held-weapons.md).
 - Do items land at your feet or go straight into your inventory? "Towards you" reads as at your feet.
 - Which loose items count: everything, or only ammo and junk?
 - Teleport grenade: what else goes in the recipe besides the synth component?
