@@ -14,7 +14,7 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 | **Arm blades as fist weapons** | Idea, [`held-weapons.md`](held-weapons.md) |
 | **A mace and an axe** (both, maybe) | Idea (owner, 2026-12-26), [`held-weapons.md`](held-weapons.md) |
 | **A very large wrench** | Idea (owner, 2026-12-24), [`held-weapons.md`](held-weapons.md) |
-| **Pipe guns as heavy weapons**: a heavy stock, a big drum, a 4 x 6 revolver | Idea (owner, 2026-12-27), [`pipe-guns.md`](pipe-guns.md) |
+| **Pipe guns as heavy weapons**: a heavy stock and big drum, a 4 x 6 revolver, an organ gun that plays a tune | Idea (owner, 2026-12-27), [`pipe-guns.md`](pipe-guns.md) |
 | **Power armor mods**, at some point | Idea (owner, 2026-12-24), below |
 
 ### The Fetcher
