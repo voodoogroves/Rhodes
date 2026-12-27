@@ -14,8 +14,9 @@ A separate Fallout 4 mod, **related to PAX but not part of it** (owner, 2026-12-
 | **Arm blades as fist weapons** | Idea, [`held-weapons.md`](held-weapons.md) |
 | **A mace and an axe** (both, maybe) | Idea (owner, 2026-12-26), [`held-weapons.md`](held-weapons.md) |
 | **A very large wrench** | Idea (owner, 2026-12-24), [`held-weapons.md`](held-weapons.md) |
-| **Pipe guns as heavy weapons**: a heavy stock and big drum, a 4 x 6 revolver, an organ gun that plays a tune | Idea (owner, 2026-12-27), [`pipe-guns.md`](pipe-guns.md) |
 | **Power armor mods**, at some point | Idea (owner, 2026-12-24), below |
+
+**Moved out (owner, 2026-12-27):** pipe weapons are a mod of their own, [`../pipe-weapons/handoff.md`](../pipe-weapons/handoff.md).
 
 ### The Fetcher
 
@@ -72,7 +73,7 @@ Test Sapper's longer throws in PAX first. Then a throwaway plugin with only the 
 
 - The pack's name, and the Fetcher's. With power armor mods in it, "weapon pack" may no longer fit.
 - Which effects become power armor mods?
-- Held weapons and pipe guns: their questions are in [`held-weapons.md`](held-weapons.md) and [`pipe-guns.md`](pipe-guns.md).
+- Held weapons: their questions are in [`held-weapons.md`](held-weapons.md).
 - Do items land at your feet or go straight into your inventory? "Towards you" reads as at your feet.
 - Which loose items count: everything, or only ammo and junk?
 - Teleport grenade: what else goes in the recipe besides the synth component?

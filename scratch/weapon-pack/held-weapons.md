@@ -6,6 +6,16 @@ Consolidated 2026-12-26 from the PAX notes, the weapon pack handoff, Alexandria 
 
 Tags: *(in game)* played; *(read)* read from game or mod files; *(untested)*; *(proposed)* the assistant's idea, not agreed.
 
+## Test result (owner, 2026-12-26)
+
+**Route A works: WaFists' Deathclaw Gauntlet blocks like unarmed in the suit** *(in game)*. Its Chain Fist does not. The gauntlet also works outside power armor. A plain machete and Sledgehammer parry with the right arm, even with `CanUnarmedBlockKeyword` added *(in game)*.
+
+- **The gauntlet's recipe** *(read)*: vanilla's `DeathclawGauntlet` `000D8576`, same models, same keywords; the one gameplay change is `DNAM` byte 54 (animation type), 0 to 1. The rest is names and description. No script and no suit check.
+- **The Chain Fist is a mix** *(read)*: Power Fist model, the Ripper's keywords and the unarmed ones together, and no `CanUnarmedBlockKeyword` `00230326`. So its result does not say which of the two spoils the block.
+- `CanUnarmedBlockKeyword` is on vanilla's fist weapons and is an engine default object (`KeywordCanUnarmedBlock_DO` `0023032F`) *(read)*. **Cheap test for route B:** add it alone to a plain machete and look at the block. **It does not work** *(in game, 2026-12-26)*: still a right-arm parry.
+- **Models** *(read)*: gauntlet, machete and Assaultron Blade are all rigid models under one `WEAPON` node, so a blade can use the gauntlet's records, but it must be moved from the grip to the forearm. The Shishkebab adds flames, a light and a behavior file (`ShishkebabFX`).
+- **Order** *(proposed)*: Assaultron Blade first, Shishkebab second.
+
 ## The goal: a left-arm block
 
 **Owner (2026-12-26):** punching in power armor blocks with the **left arm up**. A baton or machete does more of a right-arm parry. These weapons should block with the left arm. The owner thinks WaFists gets this by accident: marked one-handed, but using the unarmed animations.
@@ -146,7 +156,7 @@ Then try route B on one plain one-handed weapon before making any models.
 - Mace and axe: both, maybe, plus the giant wrench (one- or two-handed, either).
 - Left-arm block: third person only.
 - Outside power armor: no preference. Fine if they work, fine if not.
-- Guns: no point in suit-mounted ones without a good way to fire them. Handheld ones: [`pipe-guns.md`](pipe-guns.md) (2026-12-27).
+- Guns: no point in suit-mounted ones without a good way to fire them. Handheld ones: [`pipe-guns.md`](../pipe-weapons/pipe-guns.md) (2026-12-27).
 
 ## Open questions
 
