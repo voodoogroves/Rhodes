@@ -4,6 +4,8 @@ Consolidated 2026-12-26 from the PAX notes, the weapon pack handoff, Alexandria 
 
 **Scope (owner, 2026-12-26): held weapons are definitely not in the initial PAX.** They sit in this separate pack (owner, 2026-12-24): each mod works without the other. Grenades are in [`handoff.md`](handoff.md). Weapons mounted on the suit stay in fo4-pax `docs/secondary-weapons/notes.md`.
 
+Updated 2026-12-28 from the phone: the pata and the punch gun.
+
 Tags: *(in game)* played; *(read)* read from game or mod files; *(untested)*; *(proposed)* the assistant's idea, not agreed.
 
 ## Test result (owner, 2026-12-26)
@@ -55,6 +57,7 @@ B is *(proposed, untested)*. The Creation Kit wiki says animation file names are
 |---|---|---|---|
 | **Arm blades** | Blades that count as fists, so the suit keeps the unarmed block (2026-12-19) | New fist weapon records | Method known from another mod, one test first |
 | **Very large wrench** | A very large wrench; Sledgehammer or Pipe Wrench, either works (2026-12-24) | Workbench mod on one of those | Method untested; either base (owner, again 2026-12-26). Sledgehammer first *(proposed)* |
+| **Punch gun** | A fist weapon loaded with shotgun shells (2026-12-28) | Not chosen | Idea, below |
 | **Mace and axe** | Both, maybe (2026-12-26) | Not chosen; one- or two-handed both possible | A name only |
 
 ## Arm blades
@@ -103,7 +106,30 @@ B is *(proposed, untested)*. The Creation Kit wiki says animation file names are
 - The gauntlet's extra claw adds damage and a chance to disarm; no stagger or bleed listed *(web)*.
 - Sources disagree on modded damage. Read the real numbers on the Deck.
 
+### The Assaultron blade as a pata (2026-12-28)
+
+**Owner:** wants a holotape for the Assaultron blade gauntlet. The **pata** (or **dandpatta**) "looks great" as a name and model for it; still thinking about it. A blade on the back of the wrist does not seem practical.
+
+- **What it is:** an Indian sword built into a steel gauntlet. The hand holds a grip inside, the cuff braces the forearm, and the blade runs on in line with the fist *(web: [Wikipedia](https://en.wikipedia.org/wiki/Pata_(sword)), [Met Museum](https://www.metmuseum.org/art/collection/search/24325))*.
+- **Look *(proposed)*:** the blade in line with the fist, one solid gauntlet round the hand, not a blade on top of the arm. This differs from the three parallel blades in the table above; the owner has not picked.
+- **Name *(proposed)*:** "Pata" on the weapon, "dandpatta" on the tape. "Death Tooth" for a special version or the tape's title: the Met gives it as the meaning of jamadhar, another name for the katar punch dagger *(web: [Met Museum](https://metmuseum.org/en/art/collection/search/31505))*.
+- **The tape *(proposed)*:** belongs to this pack with its own unlock, and does not count toward PAX's five finds. Near the Fort Hagen satellite array, whose boss chest holds an Assaultron Blade *(read)*. **Not answered by the owner:** this pack, or PAX?
+
 Full claw history, with record ids: fo4-pax `docs/attachments/notes.md`.
+
+## The punch gun (2026-12-28)
+
+**Owner:** remembers one in New Vegas that you loaded with shotgun shells; agreed to note the idea.
+
+- **In the games *(from memory, not checked)*:** New Vegas's Ballistic Fist, a glove with a shotgun built in. It used no ammo. Fallout 4 has none; look on Nexus for other people's first.
+- **The real one:** the US Navy's Sedgley glove gun, or Hand Firing Mechanism Mk 2, from World War II: one .38 round on the back of a work glove, fired by punching *(web: [Forgotten Weapons](https://www.forgottenweapons.com/sedgley-glove-gun/))*.
+
+All *(proposed)*, nothing tested:
+- One or two real shells, fired only on a power attack, then a reload. Normal punches stay ordinary.
+- Names: Mark 2, or Seabee.
+- **Its tape:** in a crate with the invented company's name, on the street outside Pax's office in Boston. The office is a PAX idea (fo4-pax `docs/collection/office.md`); the crate is placed by this pack, so it works without PAX.
+- **The hard part:** the game may not let a fist weapon load ammo. Simpler: a script takes a shell from your inventory on each power attack. Test that first.
+- Check the damage together with PAX's Scrappy, whose torso fires shotguns on a block or bash.
 
 ## The very large wrench
 
@@ -162,4 +188,5 @@ Then try route B on one plain one-handed weapon before making any models.
 
 1. Which arm blade comes first? Assaultron is proposed: plain metal, no flames.
 2. One upgradeable arm blade with swappable blades, or a separate weapon for each?
-3. Does a held weapon cost a SPECIAL point, or only items and perks?
+3. The Assaultron blade: one pata blade, or three parallel ones? And is its tape in this pack or in PAX?
+4. Does a held weapon cost a SPECIAL point, or only items and perks?
