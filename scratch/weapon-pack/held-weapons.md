@@ -127,6 +127,7 @@ Full claw history, with record ids: fo4-pax `docs/attachments/notes.md`.
 All *(proposed)*, nothing tested:
 - One or two real shells, fired only on a power attack, then a reload. Normal punches stay ordinary.
 - Names: Mark 2, or Seabee.
+- **Its tape:** in a crate with the invented company's name, on the street outside Pax's office in Boston. The office is a PAX idea (fo4-pax `docs/collection/office.md`); the crate is placed by this pack, so it works without PAX.
 - **The hard part:** the game may not let a fist weapon load ammo. Simpler: a script takes a shell from your inventory on each power attack. Test that first.
 - Check the damage together with PAX's Scrappy, whose torso fires shotguns on a block or bash.
 
