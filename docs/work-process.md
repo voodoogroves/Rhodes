@@ -60,6 +60,7 @@ One handoff is a bind point once several items are in work: every session reads 
 - **Only active items have a handoff.** When one is done, what was learned goes to its home, a short dated entry goes at the top of `docs/handoff-log.md`, then the item's handoff is deleted and its line in the main one says done.
 - **Shared rules stay out of item handoffs.** They live in the production spec, once.
 - **Reserve shared numbers first.** Before work starts on an item, give it its own block (record ids, for a mod), merged by PR to the branch that work starts from, so two branches cannot take the same ones.
+- **On a new big project, keep all player-facing text in one source place from the start** (owner, 2026-12-31): names, descriptions, messages, quest and terminal words in one file (or one folder holding nothing else), which the build reads. Then a text pass is one sitting in one place. PAX keeps a `text.md` in each item's folder, so its pass means opening about a dozen files, and some on-screen messages sit in scripts. PAX stays as it is: too much rework this close to release.
 - **Item detail stays in the item's folder,** not in the roadmap, which is the other file every branch edits.
 - A small project keeps the single handoff.
 
